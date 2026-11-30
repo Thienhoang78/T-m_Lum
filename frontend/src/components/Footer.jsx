@@ -1,6 +1,7 @@
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 
-const SOON = 'Sắp có'
+// Mục chưa có (soon) và thông tin liên hệ chưa có giá trị (value rỗng) không hiện ra, để không lộ chỗ trống.
+// Có thông tin thật thì điền value / href là hiện.
 
 const COLUMNS = [
   {
@@ -32,37 +33,52 @@ const COLUMNS = [
   },
 ]
 
+const CONTACT = [
+  { label: 'Địa chỉ', value: '' },
+  { label: 'Giờ mở cửa', value: '' },
+  { label: 'Hotline', value: '' },
+]
+
 export default function Footer({ onRegister }) {
+  const { pathname } = useLocation()
+  // trang đặt hàng: bỏ băng rôn đăng ký tài khoản để khách tập trung đặt hàng
+  const promo = !pathname.startsWith('/basic')
+  const contact = CONTACT.filter((c) => c.value)
+  const columns = COLUMNS.map((col) => ({ ...col, links: col.links.filter((l) => !l.soon) })).filter(
+    (col) => col.links.length
+  )
   return (
     <footer className="footer" id="lien-he">
-      <div className="footer-cta fx-glow">
-        <span className="cta-aurora" aria-hidden="true">
-          <i />
-          <i />
-          <i />
-        </span>
-        <div className="footer-cta-copy">
-          <h2 className="display-sm">
-            Ghé studio, <em>dán cho đã</em>.
-          </h2>
-          <p className="lede">Tạo tài khoản để lưu combo yêu thích và theo dõi đơn in của bạn.</p>
+      {promo && (
+        <div className="footer-cta fx-glow">
+          <span className="cta-aurora" aria-hidden="true">
+            <i />
+            <i />
+            <i />
+          </span>
+          <div className="footer-cta-copy">
+            <h2 className="display-sm">
+              Ghé studio, <em>dán cho đã</em>.
+            </h2>
+            <p className="lede">Tạo tài khoản để lưu combo yêu thích và theo dõi đơn in của bạn.</p>
+          </div>
+          <button type="button" className="btn btn-dark btn-shine" onClick={onRegister}>
+            Đăng ký tài khoản
+          </button>
+          <svg className="footer-cta-spark" viewBox="0 0 24 24" aria-hidden="true">
+            <defs>
+              <linearGradient id="footer-spark" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stopColor="#ffc93c" />
+                <stop offset="1" stopColor="#f0609f" />
+              </linearGradient>
+            </defs>
+            <path
+              fill="url(#footer-spark)"
+              d="M12 1.5c.7 5.6 4.9 9.8 10.5 10.5-5.6.7-9.8 4.9-10.5 10.5-.7-5.6-4.9-9.8-10.5-10.5C7.1 11.3 11.3 7.1 12 1.5z"
+            />
+          </svg>
         </div>
-        <button type="button" className="btn btn-dark btn-shine" onClick={onRegister}>
-          Đăng ký tài khoản
-        </button>
-        <svg className="footer-cta-spark" viewBox="0 0 24 24" aria-hidden="true">
-          <defs>
-            <linearGradient id="footer-spark" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stopColor="#ffc93c" />
-              <stop offset="1" stopColor="#f0609f" />
-            </linearGradient>
-          </defs>
-          <path
-            fill="url(#footer-spark)"
-            d="M12 1.5c.7 5.6 4.9 9.8 10.5 10.5-5.6.7-9.8 4.9-10.5 10.5-.7-5.6-4.9-9.8-10.5-10.5C7.1 11.3 11.3 7.1 12 1.5z"
-          />
-        </svg>
-      </div>
+      )}
 
       <div className="footer-grid">
         <div className="footer-brand">
@@ -75,35 +91,25 @@ export default function Footer({ onRegister }) {
             loading="lazy"
           />
           <p className="footer-blurb">Áo thun, túi tote và sticker in chuyển nhiệt theo ý bạn.</p>
-          <dl className="contact">
-            <div>
-              <dt>Địa chỉ</dt>
-              <dd className="pending">Chờ cập nhật</dd>
-            </div>
-            <div>
-              <dt>Giờ mở cửa</dt>
-              <dd className="pending">Chờ cập nhật</dd>
-            </div>
-            <div>
-              <dt>Hotline</dt>
-              <dd className="pending">Chờ cập nhật</dd>
-            </div>
-          </dl>
+          {contact.length > 0 && (
+            <dl className="contact">
+              {contact.map((c) => (
+                <div key={c.label}>
+                  <dt>{c.label}</dt>
+                  <dd>{c.value}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
         </div>
 
-        {COLUMNS.map((col) => (
+        {columns.map((col) => (
           <nav key={col.title} className="footer-col" aria-label={col.title}>
             <h3>{col.title}</h3>
             <ul>
               {col.links.map((l) => (
                 <li key={l.label}>
-                  {l.soon ? (
-                    <span className="soon-link">
-                      {l.label} <span className="soon">{SOON}</span>
-                    </span>
-                  ) : (
-                    <Link to={l.href}>{l.label}</Link>
-                  )}
+                  <Link to={l.href}>{l.label}</Link>
                 </li>
               ))}
             </ul>

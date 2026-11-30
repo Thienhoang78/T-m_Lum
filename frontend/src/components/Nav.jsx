@@ -64,7 +64,71 @@ function AccountMenu({ user, onLogout }) {
   )
 }
 
-// Nav kính dính trên cùng. Rê chuột / tab qua các link thì một viên sáng trượt theo link đó.
+const LINKS = [
+  { label: 'Cách làm', to: '/#cach-lam' },
+  { label: 'Bảng giá', to: '/#combo' },
+  { label: 'Về chúng tôi', to: '/ve-chung-toi' },
+  { label: 'Liên hệ', href: '#lien-he' },
+]
+
+// Điện thoại (màn hẹp): các link chính gom vào nút Menu
+function MobileMenu() {
+  const [open, setOpen] = useState(false)
+  const ref = useRef(null)
+  const { pathname, hash } = useLocation()
+  useEffect(() => setOpen(false), [pathname, hash])
+  useEffect(() => {
+    if (!open) return
+    const close = (e) => {
+      if (e.type === 'keydown' ? e.key === 'Escape' : !ref.current?.contains(e.target)) setOpen(false)
+    }
+    document.addEventListener('pointerdown', close)
+    document.addEventListener('keydown', close)
+    return () => {
+      document.removeEventListener('pointerdown', close)
+      document.removeEventListener('keydown', close)
+    }
+  }, [open])
+  return (
+    <div className="cart nav-menu" ref={ref}>
+      <button
+        type="button"
+        className="nav-menu-btn"
+        aria-expanded={open}
+        aria-controls="nav-menu-panel"
+        onClick={() => setOpen(!open)}
+      >
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+          <path
+            d="M4 7h16M4 12h16M4 17h16"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+          />
+        </svg>
+        <span className="sr-only">Menu</span>
+      </button>
+      {open && (
+        <div className="cart-panel nav-menu-panel" id="nav-menu-panel">
+          {LINKS.map((l) =>
+            l.to ? (
+              <Link key={l.label} to={l.to} className="acct-link">
+                {l.label}
+              </Link>
+            ) : (
+              <a key={l.label} href={l.href} className="acct-link" onClick={() => setOpen(false)}>
+                {l.label}
+              </a>
+            )
+          )}
+        </div>
+      )}
+    </div>
+  )
+}
+
+// Nav kính ở đầu trang (nằm yên, không đi theo khi cuộn). Rê chuột / tab qua các link thì một viên sáng trượt theo link đó.
 // Trên nền tối của đầu trang chủ (html[data-nav-dark]) nav chuyển sang kính tối.
 export default function Nav({ user, onLogin, onRegister, onLogout }) {
   const [pill, setPill] = useState({ x: 0, w: 0, on: false })
@@ -90,28 +154,22 @@ export default function Nav({ user, onLogin, onRegister, onLogout }) {
             style={{ transform: `translateX(${pill.x}px)`, width: pill.w }}
             aria-hidden="true"
           />
-          <li>
-            <Link to="/#cach-lam" {...linkProps}>
-              Cách làm
-            </Link>
-          </li>
-          <li>
-            <Link to="/#combo" {...linkProps}>
-              Bảng giá
-            </Link>
-          </li>
-          <li>
-            <Link to="/ve-chung-toi" {...linkProps}>
-              Về chúng tôi
-            </Link>
-          </li>
-          <li>
-            <a href="#lien-he" {...linkProps}>
-              Liên hệ
-            </a>
-          </li>
+          {LINKS.map((l) => (
+            <li key={l.label}>
+              {l.to ? (
+                <Link to={l.to} {...linkProps}>
+                  {l.label}
+                </Link>
+              ) : (
+                <a href={l.href} {...linkProps}>
+                  {l.label}
+                </a>
+              )}
+            </li>
+          ))}
         </ul>
         <div className="nav-actions">
+          <MobileMenu />
           <CartButton />
           {user ? (
             <AccountMenu user={user} onLogout={onLogout} />
