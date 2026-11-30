@@ -382,6 +382,26 @@ export default function OrderPage({ combos, combo, productKey, products, onProdu
     setStudio(true)
   }
 
+  // Bước 3 (Combo 1): đã chọn gì trong trang thiết kế
+  const methodStatus = pickSet
+    ? chosenSets[0]
+      ? `Đã chọn ${chosenSets[0].name}`
+      : 'Chưa chọn bộ sticker'
+    : allowUpload
+      ? myActive.length
+        ? `Đã tải ${myActive.length} hình`
+        : 'Chưa có hình nào'
+      : allowDraw
+        ? myActive.length
+          ? `Đã vẽ ${myActive.length} hình`
+          : 'Chưa có hình vẽ'
+        : ''
+  const methodHint = pickSet
+    ? `Chọn bộ và xếp sticker trong trang thiết kế${qty > 1 ? `, mỗi ${unit} kèm 1 bộ` : ''}.`
+    : allowUpload
+      ? 'Tải hình lên và xếp lên ' + unit + ' trong trang thiết kế.'
+      : 'Vẽ thẳng lên ' + unit + ' trong trang thiết kế.'
+
   // Dấu ✓ của từng bước
   const samePrice = new Set(combos.map((c) => priceOf(productKey, c.slug))).size === 1
   const stickerDone = choices.length
@@ -442,16 +462,19 @@ export default function OrderPage({ combos, combo, productKey, products, onProdu
             : 'Thêm người nhận (họ tên, số điện thoại) để đặt hàng.'
           : Object.values(addrErr)[0]
     if (choices.length && !choice) e.choice = `${combo.name}: chọn 1 trong 3 cách làm sticker.`
-    else if (pickSet && !setsQty) e.choice = 'Chọn 1 bộ sticker có sẵn của shop.'
-    else if (allowDraw && !myDone.length) e.choice = 'Vẽ ít nhất 1 hình trong Phối thử → Vẽ.'
-    else if (allowUpload && !myDone.length) e.choice = 'Tải lên ít nhất 1 hình của bạn.'
+    else if (pickSet && !setsQty) e.choice = 'Chọn 1 bộ sticker có sẵn trong trang thiết kế.'
+    else if (allowDraw && !myDone.length) e.choice = 'Vẽ ít nhất 1 hình trong trang thiết kế.'
+    else if (allowUpload && !myDone.length) e.choice = 'Tải lên ít nhất 1 hình trong trang thiết kế.'
     if (needsWaiver && !waiverOk) e.waiver = 'Hãy tick đồng ý và ghi họ tên để ký cam kết.'
     setErrors(e)
     setSubmitError(null)
     const first = ['size', 'choice', 'waiver', 'addr'].find((k) => e[k])
     if (first) {
       // cuộn tới và đặt con trỏ vào ô / nút đầu tiên còn thiếu
-      const el = document.getElementById(`${uid}-${first}`)
+      // đã chọn cách làm mà còn thiếu: trỏ về nút Vào trang thiết kế
+      const el = document.getElementById(
+        first === 'choice' && choice ? `${uid}-choice-go` : `${uid}-${first}`
+      )
       const target = el?.matches('input, select, textarea, button')
         ? el
         : el?.querySelector('input, select, textarea, button')
@@ -805,23 +828,29 @@ export default function OrderPage({ combos, combo, productKey, products, onProdu
                         </label>
                       ))}
                     </div>
+                    {/* Chọn cách xong: chỉ một nút vào trang thiết kế; tải hình / chọn bộ làm trong đó */}
+                    {choice ? (
+                      <div className={`tee-method${errors.choice ? ' has-error' : ''}`}>
+                        <p>
+                          <strong>{methodStatus}</strong>
+                          <span>{methodHint}</span>
+                        </p>
+                        <button
+                          type="button"
+                          id={`${uid}-choice-go`}
+                          className="btn btn-brand"
+                          aria-describedby={errors.choice ? `${uid}-choice-err` : undefined}
+                          onClick={openStudio}
+                        >
+                          Vào trang thiết kế
+                        </button>
+                      </div>
+                    ) : null}
                     {errors.choice && (
                       <p className="field-err" id={`${uid}-choice-err`}>
                         {errors.choice}
                       </p>
                     )}
-                    {pickSet && (
-                      <SetPicker
-                        sets={comboSets}
-                        value={setKey}
-                        onZoom={setZoomSet}
-                        onPick={(key) => {
-                          chooseOneSet(key)
-                          if (errors.choice) setErrors((e) => ({ ...e, choice: undefined }))
-                        }}
-                      />
-                    )}
-                    {pickSet && qty > 1 && <p className="upl-hint">Mỗi {unit} kèm 1 bộ đã chọn.</p>}
                   </>
                 ) : (
                   <>
@@ -847,6 +876,7 @@ export default function OrderPage({ combos, combo, productKey, products, onProdu
                     uid={uid}
                     custom={custom}
                     kind={allowDraw ? 'draw' : 'upload'}
+                    manage
                     onDraw={openStudio}
                     waiver={waiver}
                     onWaiver={(w) => {
@@ -938,17 +968,19 @@ export default function OrderPage({ combos, combo, productKey, products, onProdu
                         <strong>Chưa có thiết kế</strong>
                         <span>
                           {allowDraw
-                            ? `Mở Phối thử để vẽ thẳng lên ${unit}.`
+                            ? `Bấm “Vào trang thiết kế” ở bước 3 để vẽ lên ${unit}.`
                             : allowUpload
-                              ? `Mở Phối thử để đặt hình của bạn lên ${unit}.`
+                              ? `Bấm “Vào trang thiết kế” ở bước 3 để đặt hình của bạn lên ${unit}.`
                               : setKey
                                 ? `Xếp sticker ${chosenSets[0]?.name ?? ''} lên ${unit}, xem trước khi đặt.`
                                 : `Chọn cách làm sticker ở bước 3 rồi xếp lên ${unit}.`}
                         </span>
                       </p>
-                      <button type="button" className="btn btn-dark" onClick={openStudio}>
-                        Mở Phối thử
-                      </button>
+                      {!choices.length && (
+                        <button type="button" className="btn btn-dark" onClick={openStudio}>
+                          Mở Phối thử
+                        </button>
+                      )}
                     </div>
                   )}
                   {productKey === 'ao' && (
@@ -1336,6 +1368,13 @@ export default function OrderPage({ combos, combo, productKey, products, onProdu
           allowDraw={allowDraw}
           libraryOn={setsOn}
           librarySets={setKey ? [setKey] : null}
+          pickSet={pickSet}
+          activeSet={setKey}
+          onPickSet={(key) => {
+            chooseOneSet(key)
+            if (errors.choice) setErrors((e) => ({ ...e, choice: undefined }))
+          }}
+          onZoomSet={setZoomSet}
           initial={design}
           onChange={setDesign}
           initialFrames={printFrame}

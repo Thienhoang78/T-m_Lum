@@ -28,12 +28,14 @@ export default function CustomStickers({
   waiver,
   onWaiver,
   waiverError,
+  manage = false, // trang đặt hàng: tải hình / vẽ làm trong trang thiết kế, ở đây chỉ xem lại hình + ký cam kết
 }) {
   const [over, setOver] = useState(false)
   const draw = kind === 'draw'
   const items = custom.items.filter((it) => !!it.drawn === draw)
   const active = custom.active.filter((it) => !!it.drawn === draw)
   const full = custom.active.length >= MAX_CUSTOM_STICKERS
+  if (manage && !items.length) return null
 
   return (
     <OptionGroup
@@ -41,7 +43,7 @@ export default function CustomStickers({
       note={draw ? 'vẽ trong Phối thử' : 'tải lên'}
     >
       <div className="upl">
-        {draw ? (
+        {manage ? null : draw ? (
           <div className="upl-draw">
             <button type="button" className="btn btn-dark btn-sm" onClick={onDraw}>
               {items.length ? 'Mở Phối thử để vẽ tiếp' : 'Mở Phối thử để vẽ'}

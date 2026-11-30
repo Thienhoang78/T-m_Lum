@@ -103,6 +103,11 @@ export default function DesignStudio({
   allowDraw = false, // tab Vẽ
   libraryOn = true, // tab Thư viện
   librarySets = null, // chỉ hiện các bộ này trong Thư viện (null = mọi bộ)
+  // Combo 1 cách "bộ sticker có sẵn": chọn bộ ngay trong Thư viện (thẻ ảnh cả tấm + kính lúp xem to)
+  pickSet = false,
+  activeSet = null, // bộ đang chọn
+  onPickSet,
+  onZoomSet,
   initial,
   onChange,
   initialFrames, // khung A4 từng mặt: { front: 'doc' | 'ngang', back: ... }
@@ -154,7 +159,11 @@ export default function DesignStudio({
   const tools = TOOLS.filter(([key]) => toolOn[key] ?? true)
   const fallbackTool = allowDraw ? 'draw' : allowUpload ? 'upload' : libraryOn ? 'library' : 'product'
   const activeTool = tools.some(([key]) => key === tool) ? tool : fallbackTool
-  const shownSets = librarySets ? stickerSets.filter((st) => librarySets.includes(st.key)) : stickerSets
+  const shownSets = pickSet
+    ? stickerSets.filter((st) => st.key === activeSet)
+    : librarySets
+      ? stickerSets.filter((st) => librarySets.includes(st.key))
+      : stickerSets
   const srcOf = (it) => (it.custom ? customOf(it.custom)?.url : it.art ? stickerArt(it.art)?.src : null)
   const live = items.filter((it) => !it.custom || customOf(it.custom))
   const here = onSide(live, side) // các lớp của mặt đang phối
@@ -184,6 +193,25 @@ export default function DesignStudio({
     const d = dialogRef.current
     if (d && !d.open) d.showModal()
   }, [])
+
+  // Trình phối như một trang riêng: thêm một mục lịch sử để nút Back của trình duyệt đóng trình phối,
+  // quay lại trang đặt hàng. Đóng bằng nút (Xong / ← / Esc / Đặt hàng) thì bỏ mục đó đi.
+  const pushed = useRef(false)
+  useEffect(() => {
+    if (!window.history.state?.studio) window.history.pushState({ ...window.history.state, studio: true }, '')
+    pushed.current = true
+    const onPop = () => {
+      pushed.current = false
+      dialogRef.current?.close()
+    }
+    window.addEventListener('popstate', onPop)
+    return () => window.removeEventListener('popstate', onPop)
+  }, [])
+  const leaveHistory = () => {
+    if (!pushed.current) return
+    pushed.current = false
+    if (window.history.state?.studio) window.history.back()
+  }
 
   // Widget Anywear đang nằm trong trình phối thì trả về body trước khi hộp thoại bị gỡ
   // (layout effect: dọn trước khi React gỡ DOM, useEffect thì đã muộn)
@@ -547,8 +575,18 @@ export default function DesignStudio({
   }
 
   function close() {
-    dialogRef.current?.close()
-    onClose()
+    dialogRef.current?.close() // sự kiện close gọi onClose
+  }
+  // Chọn bộ trong Thư viện (Combo 1): đổi bộ thì bỏ các sticker của bộ cũ khỏi bản phối
+  function pickSetHere(key) {
+    if (key === activeSet) return
+    const old = items.filter((it) => !it.custom && it.set && it.set !== key)
+    if (old.length) {
+      commit((list) => list.filter((it) => !(!it.custom && it.set && it.set !== key)))
+      setFrameNote(`Đã bỏ ${old.length} sticker của bộ cũ.`)
+    }
+    setSelected(null)
+    onPickSet?.(key)
   }
 
   async function download() {
@@ -603,7 +641,10 @@ export default function DesignStudio({
       ref={dialogRef}
       className="studio"
       aria-label="Trình phối sticker"
-      onClose={onClose}
+      onClose={() => {
+        leaveHistory()
+        onClose()
+      }}
       onCancel={(e) => {
         e.preventDefault()
         if (draw) setDraw(null)
@@ -664,7 +705,14 @@ export default function DesignStudio({
         <button type="button" className="btn btn-dark btn-sm studio-done" onClick={close}>
           Xong
         </button>
-        <button type="button" className="btn btn-brand btn-sm" onClick={onOrder}>
+        <button
+          type="button"
+          className="btn btn-brand btn-sm"
+          onClick={() => {
+            leaveHistory()
+            onOrder()
+          }}
+        >
           Đặt hàng
         </button>
       </header>
@@ -739,10 +787,58 @@ export default function DesignStudio({
             {activeTool === 'library' && (
               <>
                 <h2 className="studio-h">Thư viện sticker</h2>
-                <p className="studio-note">
-                  Bấm sticker để đặt lên {product.unit}, kéo để đổi vị trí, nắm chấm trên để xoay. Sticker có
-                  cỡ in cố định nên không phóng to / thu nhỏ.
-                </p>
+                {pickSet && (
+                  <>
+                    <p className="studio-note">Chọn 1 bộ sticker của shop (mỗi {product.unit} kèm 1 bộ).</p>
+                    <div className="studio-setpick" role="radiogroup" aria-label="Chọn bộ sticker">
+                      {stickerSets.map((st) => (
+                        <div key={st.key} className="studio-setpick-card">
+                          <button
+                            type="button"
+                            role="radio"
+                            aria-checked={activeSet === st.key}
+                            className="studio-setpick-btn"
+                            onClick={() => pickSetHere(st.key)}
+                          >
+                            <img src={st.sheet.src} alt="" loading="lazy" draggable={false} />
+                            <span>
+                              <strong>{st.name}</strong>
+                              <small>
+                                {st.stickers.length} sticker
+                                {st.sheets.length > 1 ? ` · ${st.sheets.length} tấm` : ''}
+                              </small>
+                            </span>
+                          </button>
+                          {onZoomSet && (
+                            <button
+                              type="button"
+                              className="studio-setpick-zoom"
+                              aria-label={`Xem to ${st.name} và cỡ từng sticker`}
+                              title="Xem to"
+                              onClick={() => onZoomSet(st)}
+                            >
+                              <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                                <path
+                                  d="M10.5 4a6.5 6.5 0 104.1 11.5L20 21M10.5 7.5v6M7.5 10.5h6"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  strokeWidth="2"
+                                  strokeLinecap="round"
+                                />
+                              </svg>
+                            </button>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </>
+                )}
+                {(!pickSet || activeSet) && (
+                  <p className="studio-note">
+                    Bấm sticker để đặt lên {product.unit}, kéo để đổi vị trí, nắm chấm trên để xoay. Sticker
+                    có cỡ in cố định nên không phóng to / thu nhỏ.
+                  </p>
+                )}
                 {shownSets.map((set) => (
                   <div key={set.key} className="studio-set">
                     <p className="studio-set-head">
@@ -774,7 +870,7 @@ export default function DesignStudio({
                     </div>
                   </div>
                 ))}
-                {usedSets.size > 0 && (
+                {usedSets.size > 0 && !pickSet && (
                   <p className="studio-note">
                     Xoá sticker không tự bỏ bộ khỏi đơn; bỏ bộ ở trang đặt hàng nếu cần.
                   </p>
@@ -1144,7 +1240,9 @@ export default function DesignStudio({
                           setPanelOpen(true)
                         }}
                       >
-                        Mở {shownSets.length === 1 ? shownSets[0].name : 'thư viện sticker'}
+                        {pickSet && !activeSet
+                          ? 'Chọn bộ sticker'
+                          : `Mở ${shownSets.length === 1 ? shownSets[0].name : 'thư viện sticker'}`}
                       </button>
                     )}
                   </div>

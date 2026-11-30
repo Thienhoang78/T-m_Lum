@@ -60,8 +60,8 @@ hình tự tải lên / hình vẽ đổi cỡ được, tối đa **khổ A4** 
 `frontend/src/data/products.js`; mặt túi 35 cm).
 
 **Bộ sticker của shop** (mỗi combo có bộ riêng, ghi ở `combos` trong danh mục):
-Combo 1 (cách "bộ sticker có sẵn"): Bộ Tết (14, tấm A5 từ file .ai), Bộ Dễ thương (20, A4), Bộ chữ cái A–Z (26, A4 ngang),
-Bộ 52 chữ ghép tên (52, 2 tấm A4 ngang); Combo 2 (bộ đi kèm): Bộ Ăn vặt (25) và Bộ Giáng sinh (21), A4.
+Combo 1 (cách "bộ sticker có sẵn", chọn bộ trong trang thiết kế): Bộ Tết (14, tấm A5 từ file .ai), Bộ Dễ thương
+(20, A4), Bộ chữ cái (78 chữ trên 3 tấm A4 ngang: A–Z + 52 chữ ghép tên); Combo 2 (bộ đi kèm): Bộ Ăn vặt (25) và Bộ Giáng sinh (21), A4.
 Tấm gốc nằm ở `print/sticker-sets/<bộ>/` (giữ nguyên để in; từng sticker đủ độ phân giải nền trong suốt nằm cạnh tấm).
 Chạy `python scripts/stickers/build_sets.py` (Pillow, numpy, scipy, PyMuPDF) để cắt lại và tạo ảnh WebP cho web
 (`frontend/public/stickers/`), `frontend/src/data/stickerCatalog.json` và `backend/lib/stickerCatalog.json`. Cỡ in của

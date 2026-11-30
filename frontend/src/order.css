@@ -1092,3 +1092,95 @@ html.addr-lock body {
 .tee-set-sheets {
   margin-bottom: 4px;
 }
+
+/* Combo 1 bước 3: đã chọn gì + nút vào trang thiết kế */
+.tee-method {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: var(--tl-radius);
+  border: 2px dashed var(--tl-ink);
+  background: #fff;
+}
+.tee-method.has-error {
+  border-color: var(--danger);
+}
+.tee-method p {
+  margin: 0;
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  flex: 1 1 200px;
+}
+.tee-method p span {
+  font-size: 0.88rem;
+  color: var(--tl-ink-soft);
+}
+@media (max-width: 480px) {
+  .tee-method .btn {
+    width: 100%;
+  }
+}
+
+/* trang thiết kế: chọn bộ sticker trong Thư viện */
+.studio-setpick {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 8px;
+}
+.studio-setpick-card {
+  position: relative;
+  display: grid;
+}
+.studio-setpick-btn {
+  display: grid;
+  gap: 6px;
+  padding: 8px;
+  border-radius: 12px;
+  border: 2px solid var(--tl-ink);
+  background: #fff;
+  color: var(--tl-ink);
+  font: inherit;
+  text-align: left;
+  box-shadow: 2px 2px 0 var(--tl-ink);
+  cursor: pointer;
+}
+.studio-setpick-btn[aria-checked='true'] {
+  background: var(--tl-yellow);
+  translate: 1px 1px;
+  box-shadow: 1px 1px 0 var(--tl-ink);
+}
+.studio-setpick-btn img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  object-position: top;
+  border-radius: 6px;
+  border: 1px solid var(--tl-rule);
+  background: #fff;
+}
+.studio-setpick-btn span {
+  display: grid;
+  line-height: 1.25;
+}
+.studio-setpick-btn small {
+  color: var(--tl-ink-soft);
+  font-size: 0.78rem;
+}
+.studio-setpick-zoom {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1.5px solid var(--tl-ink);
+  background: #fff;
+  color: var(--tl-ink);
+  cursor: zoom-in;
+}

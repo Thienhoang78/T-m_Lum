@@ -88,21 +88,15 @@ SETS = [
     },
     {
         'key': 'chu-cai',
-        'name': 'Bộ chữ cái A–Z',
+        'name': 'Bộ chữ cái',
         'combos': ['combo-1'],
-        'sheets': [{'file': 'sheet.png', 'w_cm': A4_LAND, 'mode': 'alpha'}],
-        'names': [f'Chữ {c}' for c in 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'],
-    },
-    {
-        'key': 'chu-ghep-ten',
-        'name': 'Bộ 52 chữ ghép tên',
-        'combos': ['combo-1'],
-        # 2 tấm A4 ngang, mỗi tấm 26 chữ (tấm 2 có một chữ T in nằm ngang)
+        # 3 tấm A4 ngang: tấm 1 đủ A–Z; tấm 2 và 3 thêm 52 chữ để ghép tên (tấm 3 có một chữ T in nằm ngang)
         'sheets': [
-            {'file': 'sheet-1.png', 'w_cm': A4_LAND, 'mode': 'alpha'},
+            {'file': 'sheet.png', 'w_cm': A4_LAND, 'mode': 'alpha'},
             {'file': 'sheet-2.png', 'w_cm': A4_LAND, 'mode': 'alpha'},
+            {'file': 'sheet-3.png', 'w_cm': A4_LAND, 'mode': 'alpha'},
         ],
-        'names': [f'Chữ {c}' for c in ['G', 'G', 'G', 'G', 'H', 'H', 'H', 'G', 'G', 'G', 'H', 'H', 'H', 'H', 'D', 'D', 'U', 'U', 'U', 'H', 'O', 'O', 'O', 'O', 'O', 'U', 'N', 'N', 'N', 'N', 'N', 'T', 'N', 'N', 'N', 'N', 'T', 'T', 'A', 'A', 'A', 'A', 'A', 'T', 'I', 'A', 'R', 'S', 'L', 'P', 'Y', 'I']],
+        'names': [f'Chữ {c}' for c in list('ABCDEFGHIJKLMNOPQRSTUVWXYZ') + 'G G G G H H H G G G H H H H D D U U U H O O O O O U N N N N N T N N N N T T A A A A A T I A R S L P Y I'.split()],
     },
 ]
 
