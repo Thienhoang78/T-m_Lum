@@ -228,7 +228,7 @@
 .ed {
   --ed: 6.4s;
   position: sticky;
-  top: calc(var(--nav-h) + 20px);
+  top: var(--sticky-top);
   border-radius: 22px;
   color: #fff;
   background: linear-gradient(180deg, #0f2d4f, var(--night));

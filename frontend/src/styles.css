@@ -3,7 +3,8 @@
    Giao diện sáng, xanh #64b5f6 là màu chủ đạo; chữ trên nền xanh luôn là navy (chữ trắng không đủ tương phản). */
 :root {
   color-scheme: light;
-  --nav-h: 70px; /* chiều cao vùng nav dính (padding + viên thuốc) */
+  --nav-h: 70px; /* chiều cao vùng nav (padding + viên thuốc): dải màu đầu trang kéo lên sau nav */
+  --sticky-top: 20px; /* khoảng cách mép trên của khối dính (ảnh sản phẩm, trình phối mẫu) */
   --brand: #64b5f6; /* màu chủ đạo */
   --brand-strong: #1e88e5; /* hover của phần tử xanh, điểm nhấn */
   --brand-deep: #1565c0; /* link chữ trên nền sáng */
@@ -72,7 +73,7 @@ a {
   overflow: hidden;
   margin-inline: -16px;
   padding-inline: 16px;
-  /* kéo dải xanh lên sau nav dính để nav kính nổi trên nền xanh */
+  /* kéo dải xanh lên sau nav để nav kính nổi trên nền xanh */
   margin-top: calc(-1 * var(--nav-h));
   padding-top: var(--nav-h);
   background: var(--brand);
@@ -149,11 +150,11 @@ a {
   -webkit-backdrop-filter: blur(16px) saturate(140%);
   box-shadow: 0 10px 30px rgba(13, 43, 69, 0.1);
 }
+/* thanh menu nằm yên ở đầu trang, không đi theo khi cuộn */
 .nav-wrap {
-  position: sticky;
-  top: env(safe-area-inset-top, 0px);
+  position: relative;
   z-index: 10;
-  padding: 14px 16px 0;
+  padding: calc(14px + env(safe-area-inset-top, 0px)) 16px 0;
 }
 .nav {
   max-width: 1120px;
