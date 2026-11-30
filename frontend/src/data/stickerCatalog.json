@@ -2,11 +2,21 @@
  {
   "key": "an-vat",
   "name": "Bộ Ăn vặt",
+  "combos": [
+   "combo-2"
+  ],
   "sheet": {
    "src": "/stickers/an-vat/sheet.webp",
    "w": 21.0,
-   "h": 29.7
+   "h": 29.81
   },
+  "sheets": [
+   {
+    "src": "/stickers/an-vat/sheet.webp",
+    "w": 21.0,
+    "h": 29.81
+   }
+  ],
   "stickers": [
    {
     "id": "an-vat-01",
@@ -14,6 +24,7 @@
     "src": "/stickers/an-vat/01.webp",
     "w": 5.62,
     "h": 2.16,
+    "sheet": 0,
     "x": 3.09,
     "y": 1.85
    },
@@ -23,6 +34,7 @@
     "src": "/stickers/an-vat/02.webp",
     "w": 4.85,
     "h": 1.98,
+    "sheet": 0,
     "x": 32.49,
     "y": 2.94
    },
@@ -32,6 +44,7 @@
     "src": "/stickers/an-vat/03.webp",
     "w": 4.41,
     "h": 3.86,
+    "sheet": 0,
     "x": 57.95,
     "y": 1.89
    },
@@ -41,6 +54,7 @@
     "src": "/stickers/an-vat/04.webp",
     "w": 4.07,
     "h": 7.75,
+    "sheet": 0,
     "x": 79.58,
     "y": 3.39
    },
@@ -50,6 +64,7 @@
     "src": "/stickers/an-vat/05.webp",
     "w": 6.03,
     "h": 7.39,
+    "sheet": 0,
     "x": 3.72,
     "y": 10.28
    },
@@ -59,6 +74,7 @@
     "src": "/stickers/an-vat/06.webp",
     "w": 3.83,
     "h": 2.22,
+    "sheet": 0,
     "x": 31.41,
     "y": 12.29
    },
@@ -68,6 +84,7 @@
     "src": "/stickers/an-vat/07.webp",
     "w": 5.35,
     "h": 7.41,
+    "sheet": 0,
     "x": 50.63,
     "y": 16.16
    },
@@ -77,6 +94,7 @@
     "src": "/stickers/an-vat/08.webp",
     "w": 5.11,
     "h": 5.77,
+    "sheet": 0,
     "x": 29.86,
     "y": 22.69
    },
@@ -86,6 +104,7 @@
     "src": "/stickers/an-vat/09.webp",
     "w": 2.27,
     "h": 7.06,
+    "sheet": 0,
     "x": 83.64,
     "y": 30.11
    },
@@ -95,6 +114,7 @@
     "src": "/stickers/an-vat/10.webp",
     "w": 2.9,
     "h": 5.54,
+    "sheet": 0,
     "x": 2.17,
     "y": 33.98
    },
@@ -104,6 +124,7 @@
     "src": "/stickers/an-vat/11.webp",
     "w": 2.35,
     "h": 5.44,
+    "sheet": 0,
     "x": 71.22,
     "y": 36.4
    },
@@ -113,6 +134,7 @@
     "src": "/stickers/an-vat/12.webp",
     "w": 4.13,
     "h": 4.9,
+    "sheet": 0,
     "x": 17.85,
     "y": 43.13
    },
@@ -122,6 +144,7 @@
     "src": "/stickers/an-vat/13.webp",
     "w": 3.57,
     "h": 3.42,
+    "sheet": 0,
     "x": 41.48,
     "y": 41.11
    },
@@ -131,6 +154,7 @@
     "src": "/stickers/an-vat/14.webp",
     "w": 2.11,
     "h": 3.21,
+    "sheet": 0,
     "x": 59.61,
     "y": 42.2
    },
@@ -140,6 +164,7 @@
     "src": "/stickers/an-vat/15.webp",
     "w": 5.84,
     "h": 5.6,
+    "sheet": 0,
     "x": 49.6,
     "y": 54.53
    },
@@ -149,6 +174,7 @@
     "src": "/stickers/an-vat/16.webp",
     "w": 3.38,
     "h": 2.91,
+    "sheet": 0,
     "x": 81.98,
     "y": 57.8
    },
@@ -158,6 +184,7 @@
     "src": "/stickers/an-vat/17.webp",
     "w": 2.64,
     "h": 6.18,
+    "sheet": 0,
     "x": 1.54,
     "y": 61.31
    },
@@ -167,6 +194,7 @@
     "src": "/stickers/an-vat/18.webp",
     "w": 4.64,
     "h": 2.67,
+    "sheet": 0,
     "x": 28.78,
     "y": 60.38
    },
@@ -176,6 +204,7 @@
     "src": "/stickers/an-vat/19.webp",
     "w": 2.1,
     "h": 3.8,
+    "sheet": 0,
     "x": 16.65,
     "y": 64.49
    },
@@ -185,6 +214,7 @@
     "src": "/stickers/an-vat/20.webp",
     "w": 6.38,
     "h": 7.86,
+    "sheet": 0,
     "x": 67.68,
     "y": 70.25
    },
@@ -194,6 +224,7 @@
     "src": "/stickers/an-vat/21.webp",
     "w": 2.74,
     "h": 3.6,
+    "sheet": 0,
     "x": 26.83,
     "y": 71.14
    },
@@ -203,6 +234,7 @@
     "src": "/stickers/an-vat/22.webp",
     "w": 4.25,
     "h": 2.62,
+    "sheet": 0,
     "x": 42.73,
     "y": 74.32
    },
@@ -212,6 +244,7 @@
     "src": "/stickers/an-vat/23.webp",
     "w": 4.11,
     "h": 3.93,
+    "sheet": 0,
     "x": 5.26,
     "y": 84.08
    },
@@ -221,6 +254,7 @@
     "src": "/stickers/an-vat/24.webp",
     "w": 5.03,
     "h": 3.48,
+    "sheet": 0,
     "x": 31.52,
     "y": 85.21
    },
@@ -230,6 +264,7 @@
     "src": "/stickers/an-vat/25.webp",
     "w": 3.33,
     "h": 2.88,
+    "sheet": 0,
     "x": 60.18,
     "y": 87.55
    }
@@ -238,11 +273,21 @@
  {
   "key": "giang-sinh",
   "name": "Bộ Giáng sinh",
+  "combos": [
+   "combo-2"
+  ],
   "sheet": {
    "src": "/stickers/giang-sinh/sheet.webp",
    "w": 21.0,
-   "h": 29.7
+   "h": 29.81
   },
+  "sheets": [
+   {
+    "src": "/stickers/giang-sinh/sheet.webp",
+    "w": 21.0,
+    "h": 29.81
+   }
+  ],
   "stickers": [
    {
     "id": "giang-sinh-01",
@@ -250,6 +295,7 @@
     "src": "/stickers/giang-sinh/01.webp",
     "w": 5.85,
     "h": 6.48,
+    "sheet": 0,
     "x": 4.18,
     "y": 1.81
    },
@@ -259,6 +305,7 @@
     "src": "/stickers/giang-sinh/02.webp",
     "w": 4.54,
     "h": 4.63,
+    "sheet": 0,
     "x": 32.55,
     "y": 1.57
    },
@@ -268,6 +315,7 @@
     "src": "/stickers/giang-sinh/03.webp",
     "w": 1.89,
     "h": 2.57,
+    "sheet": 0,
     "x": 59.38,
     "y": 5.88
    },
@@ -277,6 +325,7 @@
     "src": "/stickers/giang-sinh/04.webp",
     "w": 5.03,
     "h": 5.59,
+    "sheet": 0,
     "x": 73.34,
     "y": 2.66
    },
@@ -286,6 +335,7 @@
     "src": "/stickers/giang-sinh/05.webp",
     "w": 5.47,
     "h": 5.54,
+    "sheet": 0,
     "x": 50.11,
     "y": 17.98
    },
@@ -295,6 +345,7 @@
     "src": "/stickers/giang-sinh/06.webp",
     "w": 6.37,
     "h": 7.12,
+    "sheet": 0,
     "x": 1.43,
     "y": 24.91
    },
@@ -304,6 +355,7 @@
     "src": "/stickers/giang-sinh/07.webp",
     "w": 2.51,
     "h": 2.52,
+    "sheet": 0,
     "x": 34.9,
     "y": 24.63
    },
@@ -313,6 +365,7 @@
     "src": "/stickers/giang-sinh/08.webp",
     "w": 2.92,
     "h": 2.86,
+    "sheet": 0,
     "x": 80.03,
     "y": 22.69
    },
@@ -322,6 +375,7 @@
     "src": "/stickers/giang-sinh/09.webp",
     "w": 3.36,
     "h": 4.52,
+    "sheet": 0,
     "x": 81.18,
     "y": 34.38
    },
@@ -331,6 +385,7 @@
     "src": "/stickers/giang-sinh/10.webp",
     "w": 5.25,
     "h": 5.06,
+    "sheet": 0,
     "x": 29.18,
     "y": 40.27
    },
@@ -340,6 +395,7 @@
     "src": "/stickers/giang-sinh/11.webp",
     "w": 2.81,
     "h": 3.03,
+    "sheet": 0,
     "x": 56.46,
     "y": 39.14
    },
@@ -349,6 +405,7 @@
     "src": "/stickers/giang-sinh/12.webp",
     "w": 3.92,
     "h": 4.28,
+    "sheet": 0,
     "x": 4.69,
     "y": 51.27
    },
@@ -358,6 +415,7 @@
     "src": "/stickers/giang-sinh/13.webp",
     "w": 6.92,
     "h": 10.15,
+    "sheet": 0,
     "x": 64.36,
     "y": 46.55
    },
@@ -367,6 +425,7 @@
     "src": "/stickers/giang-sinh/14.webp",
     "w": 3.11,
     "h": 4.48,
+    "sheet": 0,
     "x": 46.22,
     "y": 62.72
    },
@@ -376,6 +435,7 @@
     "src": "/stickers/giang-sinh/15.webp",
     "w": 1.29,
     "h": 1.67,
+    "sheet": 0,
     "x": 3.83,
     "y": 70.13
    },
@@ -385,6 +445,7 @@
     "src": "/stickers/giang-sinh/16.webp",
     "w": 4.79,
     "h": 8.36,
+    "sheet": 0,
     "x": 4.63,
     "y": 70.13
    },
@@ -394,6 +455,7 @@
     "src": "/stickers/giang-sinh/17.webp",
     "w": 3.87,
     "h": 3.88,
+    "sheet": 0,
     "x": 24.66,
     "y": 64.61
    },
@@ -403,6 +465,7 @@
     "src": "/stickers/giang-sinh/18.webp",
     "w": 3.74,
     "h": 4.57,
+    "sheet": 0,
     "x": 30.78,
     "y": 79.12
    },
@@ -412,6 +475,7 @@
     "src": "/stickers/giang-sinh/19.webp",
     "w": 8.4,
     "h": 5.51,
+    "sheet": 0,
     "x": 58.98,
     "y": 80.05
    },
@@ -421,6 +485,7 @@
     "src": "/stickers/giang-sinh/20.webp",
     "w": 1.96,
     "h": 2.03,
+    "sheet": 0,
     "x": 85.47,
     "y": 78.68
    },
@@ -430,8 +495,1218 @@
     "src": "/stickers/giang-sinh/21.webp",
     "w": 2.09,
     "h": 2.11,
+    "sheet": 0,
     "x": 50.17,
     "y": 85.65
+   }
+  ]
+ },
+ {
+  "key": "tet",
+  "name": "Bộ Tết",
+  "combos": [
+   "combo-1"
+  ],
+  "sheet": {
+   "src": "/stickers/tet/sheet.webp",
+   "w": 14.8,
+   "h": 20.99
+  },
+  "sheets": [
+   {
+    "src": "/stickers/tet/sheet.webp",
+    "w": 14.8,
+    "h": 20.99
+   }
+  ],
+  "stickers": [
+   {
+    "id": "tet-01",
+    "name": "Khay mứt Tết",
+    "src": "/stickers/tet/01.webp",
+    "w": 5.7,
+    "h": 4.89,
+    "sheet": 0,
+    "x": 5.72,
+    "y": 2.22
+   },
+   {
+    "id": "tet-02",
+    "name": "Hộp mứt tròn",
+    "src": "/stickers/tet/02.webp",
+    "w": 4.11,
+    "h": 4.1,
+    "sheet": 0,
+    "x": 56.38,
+    "y": 1.93
+   },
+   {
+    "id": "tet-03",
+    "name": "Bao lì xì",
+    "src": "/stickers/tet/03.webp",
+    "w": 4.06,
+    "h": 4.07,
+    "sheet": 0,
+    "x": 39.91,
+    "y": 17.61
+   },
+   {
+    "id": "tet-04",
+    "name": "Đĩa bánh",
+    "src": "/stickers/tet/04.webp",
+    "w": 3.0,
+    "h": 2.33,
+    "sheet": 0,
+    "x": 77.93,
+    "y": 20.44
+   },
+   {
+    "id": "tet-05",
+    "name": "Nón lá chữ Tết",
+    "src": "/stickers/tet/05.webp",
+    "w": 3.48,
+    "h": 3.31,
+    "sheet": 0,
+    "x": 2.92,
+    "y": 26.84
+   },
+   {
+    "id": "tet-06",
+    "name": "Cành đào",
+    "src": "/stickers/tet/06.webp",
+    "w": 3.8,
+    "h": 1.7,
+    "sheet": 0,
+    "x": 1.72,
+    "y": 45.63
+   },
+   {
+    "id": "tet-07",
+    "name": "Nồi thịt kho trứng",
+    "src": "/stickers/tet/07.webp",
+    "w": 3.81,
+    "h": 3.57,
+    "sheet": 0,
+    "x": 30.76,
+    "y": 37.61
+   },
+   {
+    "id": "tet-08",
+    "name": "Bánh tét",
+    "src": "/stickers/tet/08.webp",
+    "w": 4.7,
+    "h": 4.65,
+    "sheet": 0,
+    "x": 60.21,
+    "y": 33.9
+   },
+   {
+    "id": "tet-09",
+    "name": "Cành mai",
+    "src": "/stickers/tet/09.webp",
+    "w": 3.98,
+    "h": 3.6,
+    "sheet": 0,
+    "x": 3.89,
+    "y": 54.98
+   },
+   {
+    "id": "tet-10",
+    "name": "Bánh tét và dưa món",
+    "src": "/stickers/tet/10.webp",
+    "w": 5.11,
+    "h": 4.32,
+    "sheet": 0,
+    "x": 35.45,
+    "y": 58.12
+   },
+   {
+    "id": "tet-11",
+    "name": "Quà Tết",
+    "src": "/stickers/tet/11.webp",
+    "w": 3.35,
+    "h": 3.17,
+    "sheet": 0,
+    "x": 72.78,
+    "y": 58.77
+   },
+   {
+    "id": "tet-12",
+    "name": "Cây quất",
+    "src": "/stickers/tet/12.webp",
+    "w": 4.74,
+    "h": 4.8,
+    "sheet": 0,
+    "x": 0.51,
+    "y": 74.93
+   },
+   {
+    "id": "tet-13",
+    "name": "Bánh chưng",
+    "src": "/stickers/tet/13.webp",
+    "w": 4.57,
+    "h": 3.93,
+    "sheet": 0,
+    "x": 32.42,
+    "y": 79.4
+   },
+   {
+    "id": "tet-14",
+    "name": "Mâm ngũ quả",
+    "src": "/stickers/tet/14.webp",
+    "w": 5.01,
+    "h": 4.15,
+    "sheet": 0,
+    "x": 65.01,
+    "y": 78.48
+   }
+  ]
+ },
+ {
+  "key": "de-thuong",
+  "name": "Bộ Dễ thương",
+  "combos": [
+   "combo-1"
+  ],
+  "sheet": {
+   "src": "/stickers/de-thuong/sheet.webp",
+   "w": 21.0,
+   "h": 29.71
+  },
+  "sheets": [
+   {
+    "src": "/stickers/de-thuong/sheet.webp",
+    "w": 21.0,
+    "h": 29.71
+   }
+  ],
+  "stickers": [
+   {
+    "id": "de-thuong-01",
+    "name": "Chú ong",
+    "src": "/stickers/de-thuong/01.webp",
+    "w": 4.31,
+    "h": 4.73,
+    "sheet": 0,
+    "x": 1.77,
+    "y": 2.17
+   },
+   {
+    "id": "de-thuong-02",
+    "name": "Chuột bóng bay",
+    "src": "/stickers/de-thuong/02.webp",
+    "w": 5.03,
+    "h": 6.59,
+    "sheet": 0,
+    "x": 21.87,
+    "y": 0.87
+   },
+   {
+    "id": "de-thuong-03",
+    "name": "Ngựa quay",
+    "src": "/stickers/de-thuong/03.webp",
+    "w": 4.5,
+    "h": 8.08,
+    "sheet": 0,
+    "x": 46.53,
+    "y": 2.78
+   },
+   {
+    "id": "de-thuong-04",
+    "name": "Thùng rau",
+    "src": "/stickers/de-thuong/04.webp",
+    "w": 5.18,
+    "h": 3.55,
+    "sheet": 0,
+    "x": 74.2,
+    "y": 1.37
+   },
+   {
+    "id": "de-thuong-05",
+    "name": "Hươu kéo xe gấu",
+    "src": "/stickers/de-thuong/05.webp",
+    "w": 5.93,
+    "h": 5.92,
+    "sheet": 0,
+    "x": 18.37,
+    "y": 15.27
+   },
+   {
+    "id": "de-thuong-06",
+    "name": "Bánh macaron",
+    "src": "/stickers/de-thuong/06.webp",
+    "w": 6.45,
+    "h": 3.81,
+    "sheet": 0,
+    "x": 67.9,
+    "y": 21.55
+   },
+   {
+    "id": "de-thuong-07",
+    "name": "Bốt điện thoại",
+    "src": "/stickers/de-thuong/07.webp",
+    "w": 3.32,
+    "h": 8.97,
+    "sheet": 0,
+    "x": 1.9,
+    "y": 22.36
+   },
+   {
+    "id": "de-thuong-08",
+    "name": "Vịt bánh mì",
+    "src": "/stickers/de-thuong/08.webp",
+    "w": 3.66,
+    "h": 6.37,
+    "sheet": 0,
+    "x": 20.63,
+    "y": 36.77
+   },
+   {
+    "id": "de-thuong-09",
+    "name": "Gấu lái xe",
+    "src": "/stickers/de-thuong/09.webp",
+    "w": 6.71,
+    "h": 6.29,
+    "sheet": 0,
+    "x": 38.7,
+    "y": 32.41
+   },
+   {
+    "id": "de-thuong-10",
+    "name": "Chậu xương rồng",
+    "src": "/stickers/de-thuong/10.webp",
+    "w": 4.73,
+    "h": 6.83,
+    "sheet": 0,
+    "x": 76.17,
+    "y": 32.37
+   },
+   {
+    "id": "de-thuong-11",
+    "name": "Bánh bông lan vòng",
+    "src": "/stickers/de-thuong/11.webp",
+    "w": 3.83,
+    "h": 2.67,
+    "sheet": 0,
+    "x": 36.93,
+    "y": 55.03
+   },
+   {
+    "id": "de-thuong-12",
+    "name": "Kính mắt",
+    "src": "/stickers/de-thuong/12.webp",
+    "w": 2.04,
+    "h": 6.96,
+    "sheet": 0,
+    "x": 2.23,
+    "y": 58.78
+   },
+   {
+    "id": "de-thuong-13",
+    "name": "Chồng tách trà",
+    "src": "/stickers/de-thuong/13.webp",
+    "w": 3.7,
+    "h": 4.85,
+    "sheet": 0,
+    "x": 13.07,
+    "y": 58.4
+   },
+   {
+    "id": "de-thuong-14",
+    "name": "Ngỗng trắng",
+    "src": "/stickers/de-thuong/14.webp",
+    "w": 6.65,
+    "h": 4.42,
+    "sheet": 0,
+    "x": 51.4,
+    "y": 60.31
+   },
+   {
+    "id": "de-thuong-15",
+    "name": "Bánh waffle",
+    "src": "/stickers/de-thuong/15.webp",
+    "w": 5.0,
+    "h": 4.92,
+    "sheet": 0,
+    "x": 75.53,
+    "y": 55.9
+   },
+   {
+    "id": "de-thuong-16",
+    "name": "Mèo cam",
+    "src": "/stickers/de-thuong/16.webp",
+    "w": 4.06,
+    "h": 4.91,
+    "sheet": 0,
+    "x": 31.53,
+    "y": 66.48
+   },
+   {
+    "id": "de-thuong-17",
+    "name": "Tách nấm",
+    "src": "/stickers/de-thuong/17.webp",
+    "w": 4.38,
+    "h": 2.94,
+    "sheet": 0,
+    "x": 56.43,
+    "y": 76.14
+   },
+   {
+    "id": "de-thuong-18",
+    "name": "Bánh quy xoắn",
+    "src": "/stickers/de-thuong/18.webp",
+    "w": 3.72,
+    "h": 3.7,
+    "sheet": 0,
+    "x": 79.57,
+    "y": 75.48
+   },
+   {
+    "id": "de-thuong-19",
+    "name": "Máy ảnh",
+    "src": "/stickers/de-thuong/19.webp",
+    "w": 8.2,
+    "h": 4.35,
+    "sheet": 0,
+    "x": 2.23,
+    "y": 84.41
+   },
+   {
+    "id": "de-thuong-20",
+    "name": "Đàn guitar",
+    "src": "/stickers/de-thuong/20.webp",
+    "w": 11.45,
+    "h": 3.73,
+    "sheet": 0,
+    "x": 43.37,
+    "y": 85.89
+   }
+  ]
+ },
+ {
+  "key": "chu-cai",
+  "name": "Bộ chữ cái A–Z",
+  "combos": [
+   "combo-1"
+  ],
+  "sheet": {
+   "src": "/stickers/chu-cai/sheet.webp",
+   "w": 29.7,
+   "h": 20.99
+  },
+  "sheets": [
+   {
+    "src": "/stickers/chu-cai/sheet.webp",
+    "w": 29.7,
+    "h": 20.99
+   }
+  ],
+  "stickers": [
+   {
+    "id": "chu-cai-01",
+    "name": "Chữ A",
+    "src": "/stickers/chu-cai/01.webp",
+    "w": 3.86,
+    "h": 4.05,
+    "sheet": 0,
+    "x": 2.88,
+    "y": 4.66
+   },
+   {
+    "id": "chu-cai-02",
+    "name": "Chữ B",
+    "src": "/stickers/chu-cai/02.webp",
+    "w": 3.71,
+    "h": 4.07,
+    "sheet": 0,
+    "x": 17.0,
+    "y": 4.6
+   },
+   {
+    "id": "chu-cai-03",
+    "name": "Chữ C",
+    "src": "/stickers/chu-cai/03.webp",
+    "w": 3.91,
+    "h": 4.06,
+    "sheet": 0,
+    "x": 30.38,
+    "y": 5.19
+   },
+   {
+    "id": "chu-cai-04",
+    "name": "Chữ D",
+    "src": "/stickers/chu-cai/04.webp",
+    "w": 3.81,
+    "h": 4.01,
+    "sheet": 0,
+    "x": 45.33,
+    "y": 6.13
+   },
+   {
+    "id": "chu-cai-05",
+    "name": "Chữ E",
+    "src": "/stickers/chu-cai/05.webp",
+    "w": 3.38,
+    "h": 4.02,
+    "sheet": 0,
+    "x": 60.5,
+    "y": 5.6
+   },
+   {
+    "id": "chu-cai-06",
+    "name": "Chữ F",
+    "src": "/stickers/chu-cai/06.webp",
+    "w": 3.27,
+    "h": 4.02,
+    "sheet": 0,
+    "x": 73.67,
+    "y": 5.66
+   },
+   {
+    "id": "chu-cai-07",
+    "name": "Chữ G",
+    "src": "/stickers/chu-cai/07.webp",
+    "w": 4.02,
+    "h": 4.05,
+    "sheet": 0,
+    "x": 84.67,
+    "y": 6.37
+   },
+   {
+    "id": "chu-cai-08",
+    "name": "Chữ H",
+    "src": "/stickers/chu-cai/08.webp",
+    "w": 3.75,
+    "h": 4.06,
+    "sheet": 0,
+    "x": 3.12,
+    "y": 26.47
+   },
+   {
+    "id": "chu-cai-09",
+    "name": "Chữ I",
+    "src": "/stickers/chu-cai/09.webp",
+    "w": 2.1,
+    "h": 4.03,
+    "sheet": 0,
+    "x": 17.0,
+    "y": 26.59
+   },
+   {
+    "id": "chu-cai-10",
+    "name": "Chữ J",
+    "src": "/stickers/chu-cai/10.webp",
+    "w": 3.11,
+    "h": 4.03,
+    "sheet": 0,
+    "x": 24.71,
+    "y": 26.71
+   },
+   {
+    "id": "chu-cai-11",
+    "name": "Chữ K",
+    "src": "/stickers/chu-cai/11.webp",
+    "w": 3.49,
+    "h": 4.05,
+    "sheet": 0,
+    "x": 37.21,
+    "y": 27.24
+   },
+   {
+    "id": "chu-cai-12",
+    "name": "Chữ L",
+    "src": "/stickers/chu-cai/12.webp",
+    "w": 3.23,
+    "h": 4.06,
+    "sheet": 0,
+    "x": 50.0,
+    "y": 27.83
+   },
+   {
+    "id": "chu-cai-13",
+    "name": "Chữ M",
+    "src": "/stickers/chu-cai/13.webp",
+    "w": 5.01,
+    "h": 4.07,
+    "sheet": 0,
+    "x": 62.83,
+    "y": 27.95
+   },
+   {
+    "id": "chu-cai-14",
+    "name": "Chữ N",
+    "src": "/stickers/chu-cai/14.webp",
+    "w": 3.86,
+    "h": 4.03,
+    "sheet": 0,
+    "x": 84.29,
+    "y": 29.42
+   },
+   {
+    "id": "chu-cai-15",
+    "name": "Chữ O",
+    "src": "/stickers/chu-cai/15.webp",
+    "w": 4.24,
+    "h": 4.06,
+    "sheet": 0,
+    "x": 2.62,
+    "y": 50.0
+   },
+   {
+    "id": "chu-cai-16",
+    "name": "Chữ P",
+    "src": "/stickers/chu-cai/16.webp",
+    "w": 3.17,
+    "h": 4.07,
+    "sheet": 0,
+    "x": 21.21,
+    "y": 50.77
+   },
+   {
+    "id": "chu-cai-17",
+    "name": "Chữ Q",
+    "src": "/stickers/chu-cai/17.webp",
+    "w": 4.1,
+    "h": 4.06,
+    "sheet": 0,
+    "x": 35.17,
+    "y": 52.3
+   },
+   {
+    "id": "chu-cai-18",
+    "name": "Chữ R",
+    "src": "/stickers/chu-cai/18.webp",
+    "w": 3.54,
+    "h": 4.06,
+    "sheet": 0,
+    "x": 53.54,
+    "y": 51.53
+   },
+   {
+    "id": "chu-cai-19",
+    "name": "Chữ S",
+    "src": "/stickers/chu-cai/19.webp",
+    "w": 3.84,
+    "h": 4.03,
+    "sheet": 0,
+    "x": 68.21,
+    "y": 51.71
+   },
+   {
+    "id": "chu-cai-20",
+    "name": "Chữ T",
+    "src": "/stickers/chu-cai/20.webp",
+    "w": 3.84,
+    "h": 4.05,
+    "sheet": 0,
+    "x": 82.46,
+    "y": 51.95
+   },
+   {
+    "id": "chu-cai-21",
+    "name": "Chữ U",
+    "src": "/stickers/chu-cai/21.webp",
+    "w": 3.89,
+    "h": 4.05,
+    "sheet": 0,
+    "x": 3.79,
+    "y": 74.76
+   },
+   {
+    "id": "chu-cai-22",
+    "name": "Chữ V",
+    "src": "/stickers/chu-cai/22.webp",
+    "w": 4.41,
+    "h": 4.03,
+    "sheet": 0,
+    "x": 18.08,
+    "y": 77.54
+   },
+   {
+    "id": "chu-cai-23",
+    "name": "Chữ W",
+    "src": "/stickers/chu-cai/23.webp",
+    "w": 4.93,
+    "h": 3.92,
+    "sheet": 0,
+    "x": 34.29,
+    "y": 77.89
+   },
+   {
+    "id": "chu-cai-24",
+    "name": "Chữ X",
+    "src": "/stickers/chu-cai/24.webp",
+    "w": 4.08,
+    "h": 4.05,
+    "sheet": 0,
+    "x": 52.33,
+    "y": 78.01
+   },
+   {
+    "id": "chu-cai-25",
+    "name": "Chữ Y",
+    "src": "/stickers/chu-cai/25.webp",
+    "w": 3.71,
+    "h": 3.98,
+    "sheet": 0,
+    "x": 67.54,
+    "y": 77.95
+   },
+   {
+    "id": "chu-cai-26",
+    "name": "Chữ Z",
+    "src": "/stickers/chu-cai/26.webp",
+    "w": 3.92,
+    "h": 3.95,
+    "sheet": 0,
+    "x": 82.33,
+    "y": 77.71
+   }
+  ]
+ },
+ {
+  "key": "chu-ghep-ten",
+  "name": "Bộ 52 chữ ghép tên",
+  "combos": [
+   "combo-1"
+  ],
+  "sheet": {
+   "src": "/stickers/chu-ghep-ten/sheet.webp",
+   "w": 29.7,
+   "h": 20.98
+  },
+  "sheets": [
+   {
+    "src": "/stickers/chu-ghep-ten/sheet.webp",
+    "w": 29.7,
+    "h": 20.98
+   },
+   {
+    "src": "/stickers/chu-ghep-ten/sheet-2.webp",
+    "w": 29.7,
+    "h": 20.99
+   }
+  ],
+  "stickers": [
+   {
+    "id": "chu-ghep-ten-01",
+    "name": "Chữ G",
+    "src": "/stickers/chu-ghep-ten/01.webp",
+    "w": 4.02,
+    "h": 4.05,
+    "sheet": 0,
+    "x": 1.25,
+    "y": 1.27
+   },
+   {
+    "id": "chu-ghep-ten-02",
+    "name": "Chữ G",
+    "src": "/stickers/chu-ghep-ten/02.webp",
+    "w": 4.02,
+    "h": 4.07,
+    "sheet": 0,
+    "x": 15.45,
+    "y": 1.42
+   },
+   {
+    "id": "chu-ghep-ten-03",
+    "name": "Chữ G",
+    "src": "/stickers/chu-ghep-ten/03.webp",
+    "w": 4.02,
+    "h": 4.05,
+    "sheet": 0,
+    "x": 29.85,
+    "y": 1.27
+   },
+   {
+    "id": "chu-ghep-ten-04",
+    "name": "Chữ G",
+    "src": "/stickers/chu-ghep-ten/04.webp",
+    "w": 4.02,
+    "h": 4.07,
+    "sheet": 0,
+    "x": 44.05,
+    "y": 1.42
+   },
+   {
+    "id": "chu-ghep-ten-05",
+    "name": "Chữ H",
+    "src": "/stickers/chu-ghep-ten/05.webp",
+    "w": 3.76,
+    "h": 4.05,
+    "sheet": 0,
+    "x": 58.65,
+    "y": 1.98
+   },
+   {
+    "id": "chu-ghep-ten-06",
+    "name": "Chữ H",
+    "src": "/stickers/chu-ghep-ten/06.webp",
+    "w": 3.74,
+    "h": 4.05,
+    "sheet": 0,
+    "x": 72.3,
+    "y": 1.98
+   },
+   {
+    "id": "chu-ghep-ten-07",
+    "name": "Chữ H",
+    "src": "/stickers/chu-ghep-ten/07.webp",
+    "w": 3.74,
+    "h": 4.05,
+    "sheet": 0,
+    "x": 85.65,
+    "y": 1.98
+   },
+   {
+    "id": "chu-ghep-ten-08",
+    "name": "Chữ G",
+    "src": "/stickers/chu-ghep-ten/08.webp",
+    "w": 4.02,
+    "h": 4.07,
+    "sheet": 0,
+    "x": 1.5,
+    "y": 26.96
+   },
+   {
+    "id": "chu-ghep-ten-09",
+    "name": "Chữ G",
+    "src": "/stickers/chu-ghep-ten/09.webp",
+    "w": 4.02,
+    "h": 4.05,
+    "sheet": 0,
+    "x": 15.7,
+    "y": 27.18
+   },
+   {
+    "id": "chu-ghep-ten-10",
+    "name": "Chữ G",
+    "src": "/stickers/chu-ghep-ten/10.webp",
+    "w": 4.02,
+    "h": 4.05,
+    "sheet": 0,
+    "x": 30.4,
+    "y": 27.39
+   },
+   {
+    "id": "chu-ghep-ten-11",
+    "name": "Chữ H",
+    "src": "/stickers/chu-ghep-ten/11.webp",
+    "w": 3.74,
+    "h": 4.05,
+    "sheet": 0,
+    "x": 44.95,
+    "y": 27.18
+   },
+   {
+    "id": "chu-ghep-ten-12",
+    "name": "Chữ H",
+    "src": "/stickers/chu-ghep-ten/12.webp",
+    "w": 3.74,
+    "h": 4.05,
+    "sheet": 0,
+    "x": 58.9,
+    "y": 27.18
+   },
+   {
+    "id": "chu-ghep-ten-13",
+    "name": "Chữ H",
+    "src": "/stickers/chu-ghep-ten/13.webp",
+    "w": 3.74,
+    "h": 4.05,
+    "sheet": 0,
+    "x": 72.55,
+    "y": 27.18
+   },
+   {
+    "id": "chu-ghep-ten-14",
+    "name": "Chữ H",
+    "src": "/stickers/chu-ghep-ten/14.webp",
+    "w": 3.76,
+    "h": 4.05,
+    "sheet": 0,
+    "x": 86.1,
+    "y": 26.96
+   },
+   {
+    "id": "chu-ghep-ten-15",
+    "name": "Chữ D",
+    "src": "/stickers/chu-ghep-ten/15.webp",
+    "w": 3.8,
+    "h": 4.01,
+    "sheet": 0,
+    "x": 4.2,
+    "y": 53.79
+   },
+   {
+    "id": "chu-ghep-ten-16",
+    "name": "Chữ D",
+    "src": "/stickers/chu-ghep-ten/16.webp",
+    "w": 3.8,
+    "h": 4.01,
+    "sheet": 0,
+    "x": 19.95,
+    "y": 54.07
+   },
+   {
+    "id": "chu-ghep-ten-17",
+    "name": "Chữ U",
+    "src": "/stickers/chu-ghep-ten/17.webp",
+    "w": 3.88,
+    "h": 4.04,
+    "sheet": 0,
+    "x": 34.9,
+    "y": 54.35
+   },
+   {
+    "id": "chu-ghep-ten-18",
+    "name": "Chữ U",
+    "src": "/stickers/chu-ghep-ten/18.webp",
+    "w": 3.88,
+    "h": 4.04,
+    "sheet": 0,
+    "x": 51.95,
+    "y": 54.99
+   },
+   {
+    "id": "chu-ghep-ten-19",
+    "name": "Chữ U",
+    "src": "/stickers/chu-ghep-ten/19.webp",
+    "w": 3.89,
+    "h": 4.04,
+    "sheet": 0,
+    "x": 68.25,
+    "y": 54.71
+   },
+   {
+    "id": "chu-ghep-ten-20",
+    "name": "Chữ H",
+    "src": "/stickers/chu-ghep-ten/20.webp",
+    "w": 3.74,
+    "h": 4.05,
+    "sheet": 0,
+    "x": 84.65,
+    "y": 51.95
+   },
+   {
+    "id": "chu-ghep-ten-21",
+    "name": "Chữ O",
+    "src": "/stickers/chu-ghep-ten/21.webp",
+    "w": 4.26,
+    "h": 4.05,
+    "sheet": 0,
+    "x": 2.1,
+    "y": 76.36
+   },
+   {
+    "id": "chu-ghep-ten-22",
+    "name": "Chữ O",
+    "src": "/stickers/chu-ghep-ten/22.webp",
+    "w": 4.25,
+    "h": 4.05,
+    "sheet": 0,
+    "x": 18.3,
+    "y": 76.36
+   },
+   {
+    "id": "chu-ghep-ten-23",
+    "name": "Chữ O",
+    "src": "/stickers/chu-ghep-ten/23.webp",
+    "w": 4.25,
+    "h": 4.05,
+    "sheet": 0,
+    "x": 35.0,
+    "y": 76.57
+   },
+   {
+    "id": "chu-ghep-ten-24",
+    "name": "Chữ O",
+    "src": "/stickers/chu-ghep-ten/24.webp",
+    "w": 4.26,
+    "h": 4.05,
+    "sheet": 0,
+    "x": 51.7,
+    "y": 76.57
+   },
+   {
+    "id": "chu-ghep-ten-25",
+    "name": "Chữ O",
+    "src": "/stickers/chu-ghep-ten/25.webp",
+    "w": 4.26,
+    "h": 4.05,
+    "sheet": 0,
+    "x": 68.45,
+    "y": 76.93
+   },
+   {
+    "id": "chu-ghep-ten-26",
+    "name": "Chữ U",
+    "src": "/stickers/chu-ghep-ten/26.webp",
+    "w": 3.89,
+    "h": 4.05,
+    "sheet": 0,
+    "x": 84.8,
+    "y": 76.65
+   },
+   {
+    "id": "chu-ghep-ten-27",
+    "name": "Chữ N",
+    "src": "/stickers/chu-ghep-ten/27.webp",
+    "w": 3.86,
+    "h": 4.05,
+    "sheet": 1,
+    "x": 2.25,
+    "y": 6.19
+   },
+   {
+    "id": "chu-ghep-ten-28",
+    "name": "Chữ N",
+    "src": "/stickers/chu-ghep-ten/28.webp",
+    "w": 3.86,
+    "h": 4.05,
+    "sheet": 1,
+    "x": 16.71,
+    "y": 6.37
+   },
+   {
+    "id": "chu-ghep-ten-29",
+    "name": "Chữ N",
+    "src": "/stickers/chu-ghep-ten/29.webp",
+    "w": 3.86,
+    "h": 4.05,
+    "sheet": 1,
+    "x": 31.42,
+    "y": 6.19
+   },
+   {
+    "id": "chu-ghep-ten-30",
+    "name": "Chữ N",
+    "src": "/stickers/chu-ghep-ten/30.webp",
+    "w": 3.86,
+    "h": 4.05,
+    "sheet": 1,
+    "x": 45.88,
+    "y": 6.37
+   },
+   {
+    "id": "chu-ghep-ten-31",
+    "name": "Chữ N",
+    "src": "/stickers/chu-ghep-ten/31.webp",
+    "w": 3.86,
+    "h": 4.05,
+    "sheet": 1,
+    "x": 60.25,
+    "y": 6.37
+   },
+   {
+    "id": "chu-ghep-ten-32",
+    "name": "Chữ T",
+    "src": "/stickers/chu-ghep-ten/32.webp",
+    "w": 3.82,
+    "h": 4.05,
+    "sheet": 1,
+    "x": 76.96,
+    "y": 8.08
+   },
+   {
+    "id": "chu-ghep-ten-33",
+    "name": "Chữ N",
+    "src": "/stickers/chu-ghep-ten/33.webp",
+    "w": 3.86,
+    "h": 4.03,
+    "sheet": 1,
+    "x": 2.25,
+    "y": 27.36
+   },
+   {
+    "id": "chu-ghep-ten-34",
+    "name": "Chữ N",
+    "src": "/stickers/chu-ghep-ten/34.webp",
+    "w": 3.86,
+    "h": 4.03,
+    "sheet": 1,
+    "x": 16.71,
+    "y": 27.3
+   },
+   {
+    "id": "chu-ghep-ten-35",
+    "name": "Chữ N",
+    "src": "/stickers/chu-ghep-ten/35.webp",
+    "w": 3.86,
+    "h": 4.03,
+    "sheet": 1,
+    "x": 31.42,
+    "y": 27.12
+   },
+   {
+    "id": "chu-ghep-ten-36",
+    "name": "Chữ N",
+    "src": "/stickers/chu-ghep-ten/36.webp",
+    "w": 3.86,
+    "h": 4.03,
+    "sheet": 1,
+    "x": 45.88,
+    "y": 27.3
+   },
+   {
+    "id": "chu-ghep-ten-37",
+    "name": "Chữ T",
+    "src": "/stickers/chu-ghep-ten/37.webp",
+    "w": 3.8,
+    "h": 4.11,
+    "sheet": 1,
+    "x": 61.04,
+    "y": 27.65
+   },
+   {
+    "id": "chu-ghep-ten-38",
+    "name": "Chữ T",
+    "src": "/stickers/chu-ghep-ten/38.webp",
+    "w": 3.71,
+    "h": 4.31,
+    "sheet": 1,
+    "x": 85.25,
+    "y": 26.53
+   },
+   {
+    "id": "chu-ghep-ten-39",
+    "name": "Chữ A",
+    "src": "/stickers/chu-ghep-ten/39.webp",
+    "w": 3.86,
+    "h": 4.05,
+    "sheet": 1,
+    "x": 2.92,
+    "y": 50.88
+   },
+   {
+    "id": "chu-ghep-ten-40",
+    "name": "Chữ A",
+    "src": "/stickers/chu-ghep-ten/40.webp",
+    "w": 3.86,
+    "h": 4.05,
+    "sheet": 1,
+    "x": 18.33,
+    "y": 50.88
+   },
+   {
+    "id": "chu-ghep-ten-41",
+    "name": "Chữ A",
+    "src": "/stickers/chu-ghep-ten/41.webp",
+    "w": 3.86,
+    "h": 4.05,
+    "sheet": 1,
+    "x": 33.04,
+    "y": 50.88
+   },
+   {
+    "id": "chu-ghep-ten-42",
+    "name": "Chữ A",
+    "src": "/stickers/chu-ghep-ten/42.webp",
+    "w": 3.86,
+    "h": 4.05,
+    "sheet": 1,
+    "x": 48.5,
+    "y": 50.88
+   },
+   {
+    "id": "chu-ghep-ten-43",
+    "name": "Chữ A",
+    "src": "/stickers/chu-ghep-ten/43.webp",
+    "w": 3.86,
+    "h": 4.05,
+    "sheet": 1,
+    "x": 63.17,
+    "y": 50.88
+   },
+   {
+    "id": "chu-ghep-ten-44",
+    "name": "Chữ T",
+    "src": "/stickers/chu-ghep-ten/44.webp",
+    "w": 3.82,
+    "h": 4.03,
+    "sheet": 1,
+    "x": 74.79,
+    "y": 46.23
+   },
+   {
+    "id": "chu-ghep-ten-45",
+    "name": "Chữ I",
+    "src": "/stickers/chu-ghep-ten/45.webp",
+    "w": 2.1,
+    "h": 4.03,
+    "sheet": 1,
+    "x": 89.29,
+    "y": 52.65
+   },
+   {
+    "id": "chu-ghep-ten-46",
+    "name": "Chữ A",
+    "src": "/stickers/chu-ghep-ten/46.webp",
+    "w": 3.86,
+    "h": 4.03,
+    "sheet": 1,
+    "x": 3.21,
+    "y": 73.88
+   },
+   {
+    "id": "chu-ghep-ten-47",
+    "name": "Chữ R",
+    "src": "/stickers/chu-ghep-ten/47.webp",
+    "w": 3.55,
+    "h": 4.06,
+    "sheet": 1,
+    "x": 18.62,
+    "y": 74.12
+   },
+   {
+    "id": "chu-ghep-ten-48",
+    "name": "Chữ S",
+    "src": "/stickers/chu-ghep-ten/48.webp",
+    "w": 3.84,
+    "h": 4.05,
+    "sheet": 1,
+    "x": 34.33,
+    "y": 74.12
+   },
+   {
+    "id": "chu-ghep-ten-49",
+    "name": "Chữ L",
+    "src": "/stickers/chu-ghep-ten/49.webp",
+    "w": 3.23,
+    "h": 4.06,
+    "sheet": 1,
+    "x": 49.42,
+    "y": 73.17
+   },
+   {
+    "id": "chu-ghep-ten-50",
+    "name": "Chữ P",
+    "src": "/stickers/chu-ghep-ten/50.webp",
+    "w": 3.17,
+    "h": 4.07,
+    "sheet": 1,
+    "x": 62.67,
+    "y": 74.0
+   },
+   {
+    "id": "chu-ghep-ten-51",
+    "name": "Chữ Y",
+    "src": "/stickers/chu-ghep-ten/51.webp",
+    "w": 3.71,
+    "h": 3.98,
+    "sheet": 1,
+    "x": 75.12,
+    "y": 74.47
+   },
+   {
+    "id": "chu-ghep-ten-52",
+    "name": "Chữ I",
+    "src": "/stickers/chu-ghep-ten/52.webp",
+    "w": 2.12,
+    "h": 4.03,
+    "sheet": 1,
+    "x": 90.21,
+    "y": 75.71
    }
   ]
  }

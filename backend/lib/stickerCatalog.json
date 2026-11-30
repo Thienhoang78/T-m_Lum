@@ -1,6 +1,9 @@
 {
  "an-vat": {
   "name": "Bộ Ăn vặt",
+  "combos": [
+   "combo-2"
+  ],
   "stickers": [
    "an-vat-01",
    "an-vat-02",
@@ -31,6 +34,9 @@
  },
  "giang-sinh": {
   "name": "Bộ Giáng sinh",
+  "combos": [
+   "combo-2"
+  ],
   "stickers": [
    "giang-sinh-01",
    "giang-sinh-02",
@@ -53,6 +59,150 @@
    "giang-sinh-19",
    "giang-sinh-20",
    "giang-sinh-21"
+  ]
+ },
+ "tet": {
+  "name": "Bộ Tết",
+  "combos": [
+   "combo-1"
+  ],
+  "stickers": [
+   "tet-01",
+   "tet-02",
+   "tet-03",
+   "tet-04",
+   "tet-05",
+   "tet-06",
+   "tet-07",
+   "tet-08",
+   "tet-09",
+   "tet-10",
+   "tet-11",
+   "tet-12",
+   "tet-13",
+   "tet-14"
+  ]
+ },
+ "de-thuong": {
+  "name": "Bộ Dễ thương",
+  "combos": [
+   "combo-1"
+  ],
+  "stickers": [
+   "de-thuong-01",
+   "de-thuong-02",
+   "de-thuong-03",
+   "de-thuong-04",
+   "de-thuong-05",
+   "de-thuong-06",
+   "de-thuong-07",
+   "de-thuong-08",
+   "de-thuong-09",
+   "de-thuong-10",
+   "de-thuong-11",
+   "de-thuong-12",
+   "de-thuong-13",
+   "de-thuong-14",
+   "de-thuong-15",
+   "de-thuong-16",
+   "de-thuong-17",
+   "de-thuong-18",
+   "de-thuong-19",
+   "de-thuong-20"
+  ]
+ },
+ "chu-cai": {
+  "name": "Bộ chữ cái A–Z",
+  "combos": [
+   "combo-1"
+  ],
+  "stickers": [
+   "chu-cai-01",
+   "chu-cai-02",
+   "chu-cai-03",
+   "chu-cai-04",
+   "chu-cai-05",
+   "chu-cai-06",
+   "chu-cai-07",
+   "chu-cai-08",
+   "chu-cai-09",
+   "chu-cai-10",
+   "chu-cai-11",
+   "chu-cai-12",
+   "chu-cai-13",
+   "chu-cai-14",
+   "chu-cai-15",
+   "chu-cai-16",
+   "chu-cai-17",
+   "chu-cai-18",
+   "chu-cai-19",
+   "chu-cai-20",
+   "chu-cai-21",
+   "chu-cai-22",
+   "chu-cai-23",
+   "chu-cai-24",
+   "chu-cai-25",
+   "chu-cai-26"
+  ]
+ },
+ "chu-ghep-ten": {
+  "name": "Bộ 52 chữ ghép tên",
+  "combos": [
+   "combo-1"
+  ],
+  "stickers": [
+   "chu-ghep-ten-01",
+   "chu-ghep-ten-02",
+   "chu-ghep-ten-03",
+   "chu-ghep-ten-04",
+   "chu-ghep-ten-05",
+   "chu-ghep-ten-06",
+   "chu-ghep-ten-07",
+   "chu-ghep-ten-08",
+   "chu-ghep-ten-09",
+   "chu-ghep-ten-10",
+   "chu-ghep-ten-11",
+   "chu-ghep-ten-12",
+   "chu-ghep-ten-13",
+   "chu-ghep-ten-14",
+   "chu-ghep-ten-15",
+   "chu-ghep-ten-16",
+   "chu-ghep-ten-17",
+   "chu-ghep-ten-18",
+   "chu-ghep-ten-19",
+   "chu-ghep-ten-20",
+   "chu-ghep-ten-21",
+   "chu-ghep-ten-22",
+   "chu-ghep-ten-23",
+   "chu-ghep-ten-24",
+   "chu-ghep-ten-25",
+   "chu-ghep-ten-26",
+   "chu-ghep-ten-27",
+   "chu-ghep-ten-28",
+   "chu-ghep-ten-29",
+   "chu-ghep-ten-30",
+   "chu-ghep-ten-31",
+   "chu-ghep-ten-32",
+   "chu-ghep-ten-33",
+   "chu-ghep-ten-34",
+   "chu-ghep-ten-35",
+   "chu-ghep-ten-36",
+   "chu-ghep-ten-37",
+   "chu-ghep-ten-38",
+   "chu-ghep-ten-39",
+   "chu-ghep-ten-40",
+   "chu-ghep-ten-41",
+   "chu-ghep-ten-42",
+   "chu-ghep-ten-43",
+   "chu-ghep-ten-44",
+   "chu-ghep-ten-45",
+   "chu-ghep-ten-46",
+   "chu-ghep-ten-47",
+   "chu-ghep-ten-48",
+   "chu-ghep-ten-49",
+   "chu-ghep-ten-50",
+   "chu-ghep-ten-51",
+   "chu-ghep-ten-52"
   ]
  }
 }

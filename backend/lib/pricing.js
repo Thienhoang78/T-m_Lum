@@ -102,6 +102,9 @@ export const VOUCHERS = {
 export const STICKER_SETS = Object.fromEntries(Object.entries(CATALOG).map(([k, v]) => [k, v.name]))
 const ART_SET = new Map(Object.entries(CATALOG).flatMap(([k, v]) => v.stickers.map((id) => [id, k])))
 export const artSetOf = (id) => ART_SET.get(id) ?? null
+// Bộ của một combo (Combo 1: bộ có sẵn để chọn; Combo 2: bộ đi kèm)
+export const setsForCombo = (slug) =>
+  Object.keys(CATALOG).filter((k) => CATALOG[k].combos?.includes(slug) ?? true)
 
 export const DELIVERY = { 'giao-hang': 'Giao tận nơi', studio: 'Nhận tại studio' }
 export const PAYMENTS = {

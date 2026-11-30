@@ -1078,3 +1078,17 @@ html.addr-lock body {
     flex: 1;
   }
 }
+
+/* bộ nhiều tấm (vd. 52 chữ ghép tên: 2 tấm A4 ngang): các tấm xếp chồng trong thẻ và khi xem to */
+.tee-set-sheets,
+.sheet-zoom-sheets {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+.tee-set-sheets .tee-set-sheet {
+  margin-bottom: 0;
+}
+.tee-set-sheets {
+  margin-bottom: 4px;
+}

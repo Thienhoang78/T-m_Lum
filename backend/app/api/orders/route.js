@@ -9,6 +9,7 @@ import {
   STICKER_SETS,
   allowsUploads,
   artSetOf,
+  setsForCombo,
   choicesOf,
   findVoucher,
   priceOf,
@@ -100,10 +101,11 @@ export async function POST(req) {
   if (!choices.length && b.choice) return bad(`${combo.name} đã kèm sẵn bộ sticker.`)
   if (wanted.length && choices.length && choice !== 'bo-sticker')
     return bad(`${combo.name} không chọn bộ sticker theo cách này.`)
-  if (wanted.length > Object.keys(STICKER_SETS).length) return bad('Bộ sticker không hợp lệ.')
+  const comboSets = setsForCombo(combo.slug) // bộ sticker của combo này
+  if (wanted.length > comboSets.length) return bad('Bộ sticker không hợp lệ.')
   const stickerSets = []
   for (const w of wanted) {
-    if (!(w?.key in STICKER_SETS) || stickerSets.some((x) => x.key === w.key))
+    if (!comboSets.includes(w?.key) || stickerSets.some((x) => x.key === w.key))
       return bad('Bộ sticker không hợp lệ.')
     const sq = int(w.qty)
     if (!(sq >= 1 && sq <= 999)) return bad('Số bộ sticker từ 1 đến 999.')
@@ -122,7 +124,7 @@ export async function POST(req) {
   if (!choices.length)
     for (const k of Object.keys(sheets)) {
       const v = b.sheetSets?.[k] ?? 'combo'
-      if (v !== 'combo' && !(v in STICKER_SETS)) return bad('Bộ sticker cho tấm mua thêm không hợp lệ.')
+      if (v !== 'combo' && !comboSets.includes(v)) return bad('Bộ sticker cho tấm mua thêm không hợp lệ.')
       sheetSets[k] = v
     }
 

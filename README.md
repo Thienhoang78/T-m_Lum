@@ -59,18 +59,15 @@ cho đơn từ 500.000₫ hoặc **trong bán kính 3 km quanh studio** (xem dư
 hình tự tải lên / hình vẽ đổi cỡ được, tối đa **khổ A4** (thang cỡ: ngang ngực áo tính 44 cm cho khung A4 cân đối, `widthCm` trong
 `frontend/src/data/products.js`; mặt túi 35 cm).
 
-**Bộ sticker của shop**: Bộ Ăn vặt (25 sticker) và Bộ Giáng sinh (21 sticker), cắt từ tấm A4 gốc
-`print/sticker-sets/<bộ>/sheet.png` (giữ nguyên để in; từng sticker đủ độ phân giải nền trong suốt nằm cạnh tấm). Chạy
-`python scripts/stickers/build_sets.py` (Pillow, numpy, scipy) để cắt lại và tạo ảnh WebP cho web
+**Bộ sticker của shop** (mỗi combo có bộ riêng, ghi ở `combos` trong danh mục):
+Combo 1 (cách "bộ sticker có sẵn"): Bộ Tết (14, tấm A5 từ file .ai), Bộ Dễ thương (20, A4), Bộ chữ cái A–Z (26, A4 ngang),
+Bộ 52 chữ ghép tên (52, 2 tấm A4 ngang); Combo 2 (bộ đi kèm): Bộ Ăn vặt (25) và Bộ Giáng sinh (21), A4.
+Tấm gốc nằm ở `print/sticker-sets/<bộ>/` (giữ nguyên để in; từng sticker đủ độ phân giải nền trong suốt nằm cạnh tấm).
+Chạy `python scripts/stickers/build_sets.py` (Pillow, numpy, scipy, PyMuPDF) để cắt lại và tạo ảnh WebP cho web
 (`frontend/public/stickers/`), `frontend/src/data/stickerCatalog.json` và `backend/lib/stickerCatalog.json`. Cỡ in của
-mỗi sticker lấy theo cỡ thật trên tấm A4 (21 × 29,7 cm). Thêm bộ mới: đặt tấm vào `print/sticker-sets/<khoá>/sheet.png`,
-thêm tên bộ và tên từng sticker vào `SETS` trong script rồi chạy lại; không cần nạp lại database.
-Trình phối luôn hiện **khung in khổ A4 nét đứt** (theo thang cỡ `widthCm`) trên từng mặt (dọc 21 × 29,7 cm hoặc ngang): sticker, hình
-tải lên, hình vẽ chỉ nằm trong khung; vị trí khung ở `printArea` (`frontend/src/data/products.js`), khung từng mặt gửi
-kèm đơn (`printFrame`). Khung không có trong ảnh mockup.
-**Phối thử có mặt trước / mặt sau** (mặt sau áo dựng từ ảnh mặt trước, túi dùng lại ảnh); đơn hàng gửi kèm mockup cả hai mặt. Nội dung combo nằm
-ở `COMBO_COPY` (`frontend/src/data/combos.js`), quy tắc ở `PRICING.chooseIncluded` / `PRICING.uploads` (hai file
-pricing). Hình minh hoạ bộ kit cắt từ bảng giá: `frontend/public/images/kits/`. Link cũ `/combo/...` tự chuyển sang trang mới.
+mỗi sticker lấy theo cỡ thật của tấm (`w_cm`: A4 dọc 21, A4 ngang 29,7, A5 14,8). Thêm bộ mới: đặt tấm vào
+`print/sticker-sets/<khoá>/`, thêm bộ (tên, combo, tấm, tên từng sticker) vào `SETS` trong script rồi chạy lại;
+không cần nạp lại database.
 
 Tính năng **tự tạo hình** (tải hình của bạn lên in thành sticker, hoặc vẽ tay) **chỉ có ở Combo 1** của áo và túi; Combo 2
 ẩn phần tải hình / vẽ (cả trong trình phối), server cũng từ chối đơn có hình tự tải lên ở các combo khác.

@@ -16,7 +16,7 @@ import {
   shipFee,
   vnd,
 } from '../data/pricing.js'
-import { STICKER_SETS, stickerArt } from '../data/stickerSets.js'
+import { STICKER_SETS, paperOf, setsFor, stickerArt } from '../data/stickerSets.js'
 import { patternFor } from '../data/patterns.js'
 import { WAIVER_VERSION } from '../data/consent.js'
 import { keepInArea, normalizeDesign, normalizeItem, onSide } from '../data/design.js'
@@ -182,7 +182,9 @@ function comboCard(c, productKey, unit) {
     return {
       line: `${cap(unit)} in sẵn hoạ tiết đen trắng + 1 bộ sticker`,
       bullets: [
-        `Chọn ${STICKER_SETS.map((st) => st.name).join(' hoặc ')}`,
+        `Chọn ${setsFor(c.slug)
+          .map((st) => st.name)
+          .join(' hoặc ')}`,
         'Hoạ tiết in sẵn đổi theo bộ bạn chọn',
       ],
     }
@@ -209,6 +211,7 @@ export default function OrderPage({ combos, combo, productKey, products, onProdu
   const tabs = ['Mô tả', hasSizes ? 'Bảng size' : 'Kích thước', 'Bảo quản']
   const uid = useId()
   const choices = choicesOf(combo.slug) // Combo 1: 3 cách làm sticker, chọn đúng 1
+  const comboSets = setsFor(combo.slug) // bộ sticker của combo này
 
   const [sizeOpen, setSizeOpen] = useState(false)
   const [sizeChoice, setSize] = useState(null)
@@ -303,9 +306,10 @@ export default function OrderPage({ combos, combo, productKey, products, onProdu
   // Bộ sticker của shop: Combo 1 (cách bộ có sẵn) chọn đúng 1 bộ; Combo 2 kèm 1 bộ, mặc định bộ đầu tiên.
   // Mỗi áo / túi 1 bộ
   const setsOn = pickSet || !choices.length
-  const pickedKey = Object.keys(sets).find((k) => STICKER_SETS.some((st) => st.key === k)) ?? null
-  const setKey = setsOn ? (pickedKey ?? (choices.length ? null : (STICKER_SETS[0]?.key ?? null))) : null
-  const chosenSets = setKey ? STICKER_SETS.filter((st) => st.key === setKey) : []
+  // bộ đã chọn phải thuộc combo đang xem (đổi Combo 1 ↔ 2 thì chọn lại)
+  const pickedKey = Object.keys(sets).find((k) => comboSets.some((st) => st.key === k)) ?? null
+  const setKey = setsOn ? (pickedKey ?? (choices.length ? null : (comboSets[0]?.key ?? null))) : null
+  const chosenSets = setKey ? comboSets.filter((st) => st.key === setKey) : []
   const setsQty = chosenSets.length ? qty : 0
   const chooseOneSet = (key) => setSets({ [key]: 1 })
   // Dùng sticker của một bộ trong trình phối: bộ đó thành bộ được chọn (Combo 1, cách bộ sticker có sẵn)
@@ -362,7 +366,7 @@ export default function OrderPage({ combos, combo, productKey, products, onProdu
 
   // Ảnh món tự xếp thử 4 sticker của bộ đang chọn khi khách chưa phối (chỉ để xem, không vào đơn;
   // mở Phối thử thì các sticker này thành bản phối để khách sửa / giữ)
-  const previewSet = setKey ? STICKER_SETS.find((st) => st.key === setKey) : null
+  const previewSet = setKey ? comboSets.find((st) => st.key === setKey) : null
   const patternMask = usePatternMask(patternArt?.src ?? null)
   const autoPreview = useMemo(
     () =>
@@ -808,6 +812,7 @@ export default function OrderPage({ combos, combo, productKey, products, onProdu
                     )}
                     {pickSet && (
                       <SetPicker
+                        sets={comboSets}
                         value={setKey}
                         onZoom={setZoomSet}
                         onPick={(key) => {
@@ -820,7 +825,7 @@ export default function OrderPage({ combos, combo, productKey, products, onProdu
                   </>
                 ) : (
                   <>
-                    <SetPicker value={setKey} onPick={chooseOneSet} onZoom={setZoomSet} />
+                    <SetPicker sets={comboSets} value={setKey} onPick={chooseOneSet} onZoom={setZoomSet} />
                     {combos.some((c) => choicesOf(c.slug).length) && (
                       <p className="kit-upload-off">
                         Muốn tự vẽ hay in hình của riêng bạn?{' '}
@@ -860,7 +865,9 @@ export default function OrderPage({ combos, combo, productKey, products, onProdu
                   <p className="upl-hint sheet-note">
                     {choices.length
                       ? choice
-                        ? `In lại nội dung bạn đã chọn (${CHOICES[choice].name.toLowerCase()}) trên khổ A5 / A4.`
+                        ? pickSet && chosenSets[0]
+                          ? `In lại ${chosenSets[0].name} trên khổ A5 / A4.`
+                          : `In lại nội dung bạn đã chọn (${CHOICES[choice].name.toLowerCase()}) trên khổ A5 / A4.`
                         : 'In lại nội dung bạn chọn ở trên trên khổ A5 / A4.'
                       : 'Mặc định in bộ đi kèm; đổi sang bộ khác cho từng khổ nếu thích.'}
                   </p>
@@ -889,7 +896,7 @@ export default function OrderPage({ combos, combo, productKey, products, onProdu
                             <option value="combo">
                               Bộ đi kèm{chosenSets[0] ? ` (${chosenSets[0].name})` : ` ${combo.name}`}
                             </option>
-                            {STICKER_SETS.map((st) => (
+                            {comboSets.map((st) => (
                               <option key={st.key} value={st.key}>
                                 {st.name}
                               </option>
@@ -1321,7 +1328,7 @@ export default function OrderPage({ combos, combo, productKey, products, onProdu
           onCombo={pickCombo}
           color={color}
           patternArt={patternArt}
-          stickerSets={STICKER_SETS}
+          stickerSets={comboSets}
           chosenSets={setKey ? { [setKey]: qty } : {}}
           onUseSet={useSet}
           custom={custom}
@@ -1410,16 +1417,16 @@ function ChoiceThumb({ kind }) {
     )
   return (
     <span className="choice-thumb is-sheet" aria-hidden="true">
-      <img src={STICKER_SETS[0]?.sheet.src} alt="" loading="lazy" />
+      <img src={setsFor('combo-1')[0]?.sheet.src} alt="" loading="lazy" />
     </span>
   )
 }
 
 // Chọn 1 bộ sticker của shop: mỗi thẻ là ảnh xem trước cả tấm A4 của bộ; nút kính lúp để xem to
-function SetPicker({ value, onPick, onZoom }) {
+function SetPicker({ sets, value, onPick, onZoom }) {
   return (
     <div className="tee-sets" role="radiogroup" aria-label="Bộ sticker">
-      {STICKER_SETS.map((st) => (
+      {sets.map((st) => (
         <div key={st.key} className="tee-set-card">
           <button
             type="button"
@@ -1428,17 +1435,28 @@ function SetPicker({ value, onPick, onZoom }) {
             aria-checked={value === st.key}
             onClick={() => onPick(st.key)}
           >
-            <img
-              className="tee-set-sheet"
-              src={st.sheet.src}
-              alt={`Cả tấm ${st.name}`}
-              width="700"
-              height="994"
-              loading="lazy"
-              draggable={false}
-            />
+            <span className="tee-set-sheets">
+              {st.sheets.map((sh, i) => (
+                <img
+                  key={sh.src}
+                  className="tee-set-sheet"
+                  src={sh.src}
+                  alt={st.sheets.length > 1 ? `${st.name}, tấm ${i + 1}` : `Cả tấm ${st.name}`}
+                  width="700"
+                  height={Math.round((700 * sh.h) / sh.w)}
+                  style={{ aspectRatio: `${sh.w} / ${sh.h}` }}
+                  loading="lazy"
+                  draggable={false}
+                />
+              ))}
+            </span>
             <span className="tee-set-name">{st.name}</span>
-            <span className="tee-set-price">{st.stickers.length} sticker · tấm A4</span>
+            <span className="tee-set-price">
+              {st.stickers.length} sticker ·{' '}
+              {st.sheets.length > 1
+                ? `${st.sheets.length} tấm ${paperOf(st.sheet)}`
+                : `tấm ${paperOf(st.sheet)}`}
+            </span>
             <span className="tee-set-pick">{value === st.key ? '✓ Đã chọn' : 'Chọn bộ này'}</span>
           </button>
           <button
@@ -1476,20 +1494,29 @@ function SheetZoom({ set, onClose }) {
     <dialog ref={ref} className="sheet-zoom" aria-label={`${set.name}, cả tấm A4`} onClose={onClose}>
       <div className="sheet-zoom-head">
         <h2>
-          {set.name} <small>Tấm A4 21 × 29,7 cm · {set.stickers.length} sticker</small>
+          {set.name}{' '}
+          <small>
+            {set.sheets.map((sh) => `${paperOf(sh)} ${cm(sh.w)} × ${cm(sh.h)} cm`).join(' + ')} ·{' '}
+            {set.stickers.length} sticker
+          </small>
         </h2>
         <button type="button" className="btn btn-dark btn-sm" onClick={() => ref.current.close()}>
           Đóng
         </button>
       </div>
       <div className="sheet-zoom-body">
-        <img
-          className="sheet-zoom-sheet"
-          src={set.sheet.src}
-          alt={`Cả tấm ${set.name}`}
-          width="700"
-          height="994"
-        />
+        <div className="sheet-zoom-sheets">
+          {set.sheets.map((sh, i) => (
+            <img
+              key={sh.src}
+              className="sheet-zoom-sheet"
+              src={sh.src}
+              alt={set.sheets.length > 1 ? `${set.name}, tấm ${i + 1}` : `Cả tấm ${set.name}`}
+              width="700"
+              height={Math.round((700 * sh.h) / sh.w)}
+            />
+          ))}
+        </div>
         <ul className="sheet-zoom-list">
           {set.stickers.map((st) => (
             <li key={st.id}>
