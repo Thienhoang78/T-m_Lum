@@ -24,13 +24,14 @@ import { useCustomStickers } from '../data/useCustomStickers.js'
 import { SizeChart, Stepper } from '../components/ProductParts.jsx'
 import Sticker from '../components/Sticker.jsx'
 import PaymentBox from '../components/PaymentBox.jsx'
-import NearbyShip from '../components/NearbyShip.jsx'
 import ProductVisual from '../components/ProductVisual.jsx'
 import DesignStudio from '../components/DesignStudio.jsx'
 import LiveTryOn from '../components/LiveTryOn.jsx'
 import { renderMockup } from '../data/mockup.js'
 import { ANYWEAR_PRIVACY_URL, anywearEnabled, useAnywearTryOn } from '../data/anywear.js'
 import CustomStickers from '../components/CustomStickers.jsx'
+import { AddressCard } from '../components/AddressBox.jsx'
+import { PHONE_RE, addressErrors, loadSavedAddress } from '../data/address.js'
 
 // Trang đặt hàng áo hoặc túi (trắng) trong bộ kit cơ bản – in chuyển nhiệt (Combo 1 / Combo 2).
 // Tên + giá, ảnh món (xem mặt trước / mặt sau, tự xếp thử sticker của bộ đang chọn) rồi 5 bước đánh số:
@@ -38,7 +39,6 @@ import CustomStickers from '../components/CustomStickers.jsx'
 // mua thêm A5 / A4) → 4 Thiết kế của bạn (Phối thử, Live mặc thử) → 5 Nhận hàng & thanh toán → Đặt hàng.
 // Điện thoại: thanh dính đáy với tạm tính và việc tiếp theo.
 // Sticker không tính tiền riêng; phí giao theo tỉnh (xem data/pricing.js).
-const PHONE_RE = /^0\d{9}$/
 const EMPTY_CUSTOMER = { name: '', phone: '', address: '', note: '' }
 const clampInt = (n, lo, hi) => Math.min(hi, Math.max(lo, Math.floor(Number(n)) || lo))
 const SIDES = [
@@ -68,13 +68,9 @@ function loadFrames(tier) {
   }
 }
 
-function validate({ size, customer, delivery, province }) {
+function validate({ size }) {
   const e = {}
   if (!size) e.size = 'Chọn size.'
-  if (!customer.name.trim()) e.name = 'Nhập họ tên người nhận.'
-  if (!PHONE_RE.test(customer.phone.replace(/\s/g, ''))) e.phone = 'Số điện thoại gồm 10 số, bắt đầu bằng 0.'
-  if (delivery === 'giao-hang' && !province) e.province = 'Chọn tỉnh / thành phố nhận hàng.'
-  if (delivery === 'giao-hang' && !customer.address.trim()) e.address = 'Nhập địa chỉ nhận hàng.'
   return e
 }
 
@@ -226,13 +222,19 @@ export default function OrderPage({ combos, combo, productKey, products, onProdu
   const [sheetSets, setSheetSets] = useState({})
   const [choiceKey, setChoice] = useState(null) // cách làm sticker của Combo 1
   const [side, setSide] = useState('front') // mặt đang xem
+  // địa chỉ đã lưu trên máy này (Lưu cho lần sau) điền sẵn; tài khoản đăng nhập điền tên / SĐT còn trống
+  const [saved] = useState(loadSavedAddress)
   const [customer, setCustomer] = useState(() => ({
     ...EMPTY_CUSTOMER,
-    name: user?.name ?? '',
-    phone: user?.phone ?? '',
+    name: saved?.name || user?.name || '',
+    phone: saved?.phone || user?.phone || '',
+    address: saved?.address || '',
   }))
   const [delivery, setDelivery] = useState('giao-hang')
-  const [province, setProvince] = useState('')
+  const [province, setProvince] = useState(() =>
+    PROVINCES.some((p) => p.key === saved?.province) ? saved.province : ''
+  )
+  const [addrOpen, setAddrOpen] = useState(false) // hộp địa chỉ đang mở: ẩn thanh dính đáy
   const [geo, setGeo] = useState(null) // nơi nhận khách ghim trên bản đồ (miễn phí giao gần studio)
   const [payment, setPayment] = useState('cod')
   const [voucherInput, setVoucherInput] = useState('')
@@ -426,7 +428,15 @@ export default function OrderPage({ combos, combo, productKey, products, onProdu
   }
 
   async function placeOrder() {
-    const e = validate({ size, customer, delivery, province })
+    const e = validate({ size })
+    const addrErr = addressErrors({ ...customer, province }, delivery)
+    if (Object.keys(addrErr).length)
+      e.addr =
+        Object.values(addrErr).length > 1
+          ? delivery === 'giao-hang'
+            ? 'Thêm địa chỉ nhận hàng (họ tên, số điện thoại, tỉnh, địa chỉ) để đặt hàng.'
+            : 'Thêm người nhận (họ tên, số điện thoại) để đặt hàng.'
+          : Object.values(addrErr)[0]
     if (choices.length && !choice) e.choice = `${combo.name}: chọn 1 trong 3 cách làm sticker.`
     else if (pickSet && !setsQty) e.choice = 'Chọn 1 bộ sticker có sẵn của shop.'
     else if (allowDraw && !myDone.length) e.choice = 'Vẽ ít nhất 1 hình trong Phối thử → Vẽ.'
@@ -434,7 +444,7 @@ export default function OrderPage({ combos, combo, productKey, products, onProdu
     if (needsWaiver && !waiverOk) e.waiver = 'Hãy tick đồng ý và ghi họ tên để ký cam kết.'
     setErrors(e)
     setSubmitError(null)
-    const first = ['size', 'choice', 'waiver', 'name', 'phone', 'province', 'address'].find((k) => e[k])
+    const first = ['size', 'choice', 'waiver', 'addr'].find((k) => e[k])
     if (first) {
       // cuộn tới và đặt con trỏ vào ô / nút đầu tiên còn thiếu
       const el = document.getElementById(`${uid}-${first}`)
@@ -968,12 +978,6 @@ export default function OrderPage({ combos, combo, productKey, products, onProdu
               {/* 5. Nhận hàng & thanh toán */}
               <Step n={5} title="Nhận hàng & thanh toán" id={`${uid}-pay`} done={checkoutDone}>
                 <fieldset className="tee-fieldset">
-                  <legend className="opt-label">Người nhận</legend>
-                  {field('name', 'Họ tên', { autoComplete: 'name' })}
-                  {field('phone', 'Số điện thoại', { type: 'tel', inputMode: 'tel', autoComplete: 'tel' })}
-                </fieldset>
-
-                <fieldset className="tee-fieldset">
                   <legend className="opt-label">Hình thức nhận</legend>
                   <div className="tee-radios">
                     {DELIVERY.map((d) => (
@@ -982,7 +986,10 @@ export default function OrderPage({ combos, combo, productKey, products, onProdu
                           type="radio"
                           name={`${uid}-delivery`}
                           checked={delivery === d.key}
-                          onChange={() => setDelivery(d.key)}
+                          onChange={() => {
+                            setDelivery(d.key)
+                            if (errors.addr) setErrors((e) => ({ ...e, addr: undefined }))
+                          }}
                         />
                         <span>
                           {d.label}
@@ -991,42 +998,38 @@ export default function OrderPage({ combos, combo, productKey, products, onProdu
                       </label>
                     ))}
                   </div>
-                  {delivery === 'giao-hang' && (
-                    <>
-                      <div className="field">
-                        <label htmlFor={`${uid}-province`}>Tỉnh / thành phố</label>
-                        <select
-                          id={`${uid}-province`}
-                          value={province}
-                          autoComplete="address-level1"
-                          onChange={(ev) => {
-                            setProvince(ev.target.value)
-                            if (errors.province) setErrors((e) => ({ ...e, province: undefined }))
-                          }}
-                          aria-invalid={!!errors.province}
-                          aria-describedby={errors.province ? `${uid}-province-err` : undefined}
-                        >
-                          <option value="">Chọn tỉnh / thành phố</option>
-                          {PROVINCES.map((p) => (
-                            <option key={p.key} value={p.key}>
-                              {p.name}
-                            </option>
-                          ))}
-                        </select>
-                        {errors.province && (
-                          <p className="field-err" id={`${uid}-province-err`}>
-                            {errors.province}
-                          </p>
-                        )}
-                      </div>
-                      {nearStudio && <NearbyShip geo={geo} onChange={setGeo} q={q} fee={shipFee(province)} />}
-                      {field('address', 'Địa chỉ nhận hàng (số nhà, đường, phường / xã)', {
-                        autoComplete: 'street-address',
-                      })}
-                    </>
-                  )}
-                  {field('note', 'Ghi chú (không bắt buộc)', { as: 'textarea', rows: 2 })}
                 </fieldset>
+
+                {/* Địa chỉ nhận hàng / người nhận: ô tóm tắt, bấm mở hộp nhập riêng */}
+                <AddressCard
+                  id={`${uid}-addr`}
+                  value={{ ...customer, province, geo }}
+                  delivery={delivery}
+                  error={errors.addr}
+                  quoteFor={(prov, g) =>
+                    quote({
+                      product: productKey,
+                      combo: combo.slug,
+                      qty,
+                      sheets,
+                      delivery,
+                      province: prov,
+                      voucher,
+                      geo: g,
+                    })
+                  }
+                  onOpenChange={setAddrOpen}
+                  onSave={(v) => {
+                    setCustomer((c) => ({ ...c, name: v.name, phone: v.phone, address: v.address }))
+                    setProvince(v.province)
+                    setGeo(v.province === STUDIO.province ? (v.geo ?? null) : null)
+                    setErrors((e) => ({ ...e, addr: undefined }))
+                  }}
+                />
+
+                <div className="tee-fieldset">
+                  {field('note', 'Ghi chú cho shop (không bắt buộc)', { as: 'textarea', rows: 2 })}
+                </div>
 
                 <fieldset className="tee-fieldset">
                   <legend className="opt-label">Thanh toán</legend>
@@ -1212,7 +1215,7 @@ export default function OrderPage({ combos, combo, productKey, products, onProdu
       </div>
 
       {/* Điện thoại: thanh dính đáy với tạm tính và việc tiếp theo; ẩn khi nút Đặt hàng thật đang hiện */}
-      {!placed && (
+      {!placed && !addrOpen && (
         <div
           className={`tee-mbar${actionsVisible ? ' is-hidden' : ''}`}
           aria-hidden={actionsVisible || undefined}

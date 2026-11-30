@@ -885,3 +885,196 @@ body:has(.tee-page) {
   -webkit-text-stroke: 2px var(--tl-ink);
   opacity: 0.18;
 }
+
+/* ---------- Địa chỉ nhận hàng: ô tóm tắt + hộp nhập riêng ---------- */
+.addr-card {
+  display: grid;
+  gap: 10px;
+}
+.addr-add {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 16px;
+  border-radius: var(--tl-radius);
+  border: 2px dashed var(--tl-ink);
+  background: #fff;
+  color: var(--tl-ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    translate 0.15s;
+}
+.addr-add span {
+  font-size: 1.3rem;
+  line-height: 1;
+}
+.addr-add:hover {
+  background: var(--tl-pick);
+}
+.addr-card.has-error .addr-add {
+  border-color: var(--danger);
+}
+.addr-sum {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: var(--tl-radius);
+  border: var(--tl-border);
+  background: #fff;
+  box-shadow: var(--tl-shadow);
+}
+.addr-sum p {
+  margin: 0;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.addr-sum .btn {
+  flex: none;
+}
+
+html.addr-lock,
+html.addr-lock body {
+  overflow: hidden;
+}
+.addr-dialog {
+  width: min(520px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  padding: 0;
+  border: var(--tl-border);
+  border-radius: var(--tl-radius);
+  background: #fff;
+  color: var(--tl-ink);
+  box-shadow: 6px 6px 0 var(--tl-ink);
+}
+.addr-dialog::backdrop {
+  background: rgba(31, 42, 68, 0.55);
+}
+.addr-form {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  max-height: calc(100dvh - 28px);
+}
+.addr-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border-bottom: 2px solid var(--tl-ink);
+}
+.addr-head h2 {
+  margin: 0;
+  font-family: var(--tl-display);
+  font-weight: 800;
+  font-size: 1.3rem;
+}
+.addr-back {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 0;
+  background: none;
+  color: var(--tl-ink);
+  cursor: pointer;
+}
+.addr-back:hover {
+  background: var(--tl-pick);
+}
+.addr-body {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  padding: 16px;
+  overflow-y: auto;
+}
+.addr-dialog .field input,
+.addr-dialog .field select {
+  font: inherit;
+  color: var(--tl-ink);
+  width: 100%;
+  padding: 0.75em 0.9em;
+  border: 1.5px solid var(--tl-ink);
+  border-radius: 10px;
+  background: #fff;
+}
+.addr-dialog .field select {
+  padding-right: 2.4em;
+  appearance: none;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--tl-ink) 50%),
+    linear-gradient(135deg, var(--tl-ink) 50%, transparent 50%);
+  background-position:
+    calc(100% - 18px) 55%,
+    calc(100% - 13px) 55%;
+  background-size:
+    5px 5px,
+    5px 5px;
+  background-repeat: no-repeat;
+}
+.addr-dialog .field input:focus,
+.addr-dialog .field select:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(255, 201, 60, 0.7);
+}
+.addr-dialog .field [aria-invalid='true'] {
+  border-color: var(--danger);
+}
+.addr-remember {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.92rem;
+}
+.addr-remember input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--tl-ink);
+}
+.addr-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--tl-rule);
+}
+.addr-foot .btn {
+  border: var(--tl-border);
+  box-shadow: var(--tl-shadow-sm);
+}
+.addr-foot .btn-dark {
+  background: var(--tl-ink);
+  color: #fff;
+  box-shadow: 3px 3px 0 var(--tl-yellow);
+}
+.addr-foot .btn-glass {
+  background: #fff;
+  color: var(--tl-ink);
+}
+/* điện thoại: hộp thành trang phủ kín màn hình */
+@media (max-width: 640px) {
+  .addr-dialog {
+    width: 100vw;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .addr-form {
+    height: 100dvh;
+    max-height: none;
+  }
+  .addr-foot .btn {
+    flex: 1;
+  }
+}
