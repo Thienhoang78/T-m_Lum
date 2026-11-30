@@ -138,10 +138,12 @@ export default function Nav({ user, onLogin, onRegister, onLogout }) {
   }
   const hide = () => setPill((p) => ({ ...p, on: false }))
   const linkProps = { onPointerEnter: point, onFocus: point, onBlur: hide }
+  // trang đặt hàng: nav trắng phẳng viền mực, không kính / không phát sáng (trang chủ giữ nav kính)
+  const flat = useLocation().pathname.startsWith('/basic')
 
   return (
-    <header className="nav-wrap">
-      <nav className="nav glass" aria-label="Chính">
+    <header className={`nav-wrap${flat ? ' is-flat' : ''}`}>
+      <nav className={`nav${flat ? '' : ' glass'}`} aria-label="Chính">
         <Link to="/" className="brand">
           <img className="brand-logo" src="/brand/logo-128.webp" alt="" width="44" height="44" />
           <span className="brand-name">

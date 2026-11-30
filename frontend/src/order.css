@@ -1,22 +1,25 @@
-/* Trang đặt hàng (/basic/ao, /basic/tui): hướng giao diện "thủ công ấm".
-   Giấy ấm, chữ mực xanh đậm, màu logo (đỏ / vàng / xanh lá / xanh dương) dùng tiết kiệm, thẻ như sticker có viền mực
-   mảnh và bóng lệch nhỏ thay cho kính mờ / gradient. Đổi hướng giao diện: sửa các token --tl-* ngay dưới đây. */
+/* Trang đặt hàng (/basic/ao, /basic/tui): hướng giao diện "Xưởng sticker".
+   Nền trắng, chữ mực đậm, màu phẳng lấy từ logo (đỏ cam / vàng / xanh lá / xanh dương), thẻ và nút chính viền mực dày
+   với bóng đặc lệch như sticker cắt bế; không kính mờ, không gradient, không bóng mờ. Chữ tiêu đề tròn đậm Baloo 2.
+   Đổi hướng giao diện: sửa các token --tl-* ngay dưới đây. */
 
 :root {
-  --tl-paper: #faf6ee; /* nền giấy */
-  --tl-paper-deep: #f2ebdd; /* nền chìm (ảnh món, ô xem trước) */
-  --tl-card: #fffdf8; /* mặt thẻ */
+  --tl-paper: #fff; /* nền trang */
+  --tl-paper-deep: #fff; /* nền ảnh món, ô xem trước */
+  --tl-card: #fff; /* mặt thẻ, bảng */
   --tl-ink: #1f2a44; /* chữ, viền, nút chính */
   --tl-ink-soft: #55607a; /* chữ phụ */
   --tl-rule: rgba(31, 42, 68, 0.16); /* đường kẻ mảnh */
-  --tl-red: #e4572e;
+  --tl-red: #f05a28; /* đỏ cam của logo */
   --tl-yellow: #ffc93c;
   --tl-green: #3f9d5b;
   --tl-blue: #3d7be0;
-  --tl-pick: #fff1c2; /* nền thẻ đang chọn (vàng nhạt) */
-  --tl-border: 1.5px solid var(--tl-ink);
-  --tl-shadow: 3px 3px 0 var(--tl-ink);
+  --tl-pick: var(--tl-yellow); /* nền thẻ đang chọn: vàng phẳng của logo */
+  --tl-border: 2px solid var(--tl-ink); /* viền thẻ / nút như sticker cắt bế */
+  --tl-shadow: 3px 3px 0 var(--tl-ink); /* bóng đặc lệch */
   --tl-shadow-sm: 2px 2px 0 var(--tl-ink);
+  --tl-shadow-press: 1px 1px 0 var(--tl-ink); /* đang chọn / đang bấm: bóng lùi lại */
+  --tl-display: 'Baloo 2', var(--font-body); /* chữ tiêu đề tròn đậm, có dấu tiếng Việt */
   --tl-radius: 14px;
   --tl-bar-h: 68px; /* thanh dính đáy trên điện thoại */
 }
@@ -88,8 +91,40 @@ body:has(.tee-page) {
   grid-area: info;
   gap: 14px;
 }
-.tee-page > .pp-grid .pp-title em {
-  color: var(--tl-ink-soft);
+.tee-page > .pp-grid .pp-title {
+  font-family: var(--tl-display);
+  font-weight: 800;
+  font-size: clamp(1.8rem, 1.3rem + 1.8vw, 2.6rem);
+  line-height: 1.05;
+  letter-spacing: 0;
+}
+/* tên combo: nhãn nhỏ kiểu sticker phía trên tên áo / túi */
+.pp-combo-tag {
+  justify-self: start;
+  margin: 2px 0 -4px;
+  padding: 2px 12px;
+  border-radius: 999px;
+  background: var(--tl-blue);
+  color: #fff;
+  font-family: var(--tl-display);
+  font-weight: 800;
+  font-size: 0.98rem;
+  line-height: 1.5;
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 1.5px var(--tl-ink);
+  rotate: -2deg;
+}
+.pp-price-tag {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 1px 10px;
+  border-radius: 999px;
+  background: var(--tl-red);
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  vertical-align: middle;
+  rotate: 2deg;
 }
 .tee-page > .pp-grid .pp-price {
   font-size: clamp(1.6rem, 1.3rem + 1vw, 2rem);
@@ -189,7 +224,7 @@ body:has(.tee-page) {
   padding: 18px 18px 20px;
   border-radius: var(--tl-radius);
   background: var(--tl-card);
-  border: 1px solid var(--tl-rule);
+  border: var(--tl-border);
   scroll-margin-top: 12px;
 }
 .tee-step-h {
@@ -198,9 +233,9 @@ body:has(.tee-page) {
   flex-wrap: wrap;
   align-items: center;
   gap: 4px 12px;
-  font-family: var(--font-display);
-  font-size: 1.22rem;
-  font-weight: 600;
+  font-family: var(--tl-display);
+  font-size: 1.35rem;
+  font-weight: 700;
   line-height: 1.2;
 }
 .tee-step-h small {
@@ -209,23 +244,39 @@ body:has(.tee-page) {
   font-weight: 500;
   color: var(--tl-ink-soft);
 }
+/* số bước: sticker tròn màu phẳng của logo, viền trắng + nét mực mảnh; xong thì giữ màu, hiện ✓ */
 .tee-step-no {
   flex: none;
   display: grid;
   place-items: center;
-  width: 30px;
-  height: 30px;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
-  border: var(--tl-border);
-  background: var(--tl-card);
-  font-family: var(--font-body, inherit);
-  font-size: 0.92rem;
-  font-weight: 800;
-}
-.tee-step.is-done .tee-step-no {
-  background: var(--tl-green);
-  border-color: var(--tl-green);
+  border: 3px solid #fff;
+  box-shadow:
+    0 0 0 1.5px var(--tl-ink),
+    2px 2px 0 1.5px var(--tl-ink);
+  background: var(--step, var(--tl-red));
   color: #fff;
+  font-family: var(--tl-display);
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1;
+  rotate: -6deg;
+}
+.tee-step-no.n-1,
+.tee-step-no.n-5 {
+  --step: var(--tl-red);
+}
+.tee-step-no.n-2 {
+  --step: var(--tl-yellow);
+  color: var(--tl-ink);
+}
+.tee-step-no.n-3 {
+  --step: var(--tl-green);
+}
+.tee-step-no.n-4 {
+  --step: var(--tl-blue);
 }
 .tee-step-body {
   display: grid;
@@ -270,10 +321,10 @@ body:has(.tee-page) {
 .tee-page > .pp-grid .tee-radio,
 .tee-page > .pp-grid .choice-card,
 .tee-page > .pp-grid .sheet-row {
-  border: 1.5px solid var(--tl-rule);
+  border: var(--tl-border);
   border-radius: var(--tl-radius);
   background: var(--tl-card);
-  box-shadow: none;
+  box-shadow: var(--tl-shadow);
   transition:
     border-color 0.15s,
     box-shadow 0.15s,
@@ -283,7 +334,8 @@ body:has(.tee-page) {
 .tee-page > .pp-grid .tee-set:hover,
 .tee-page > .pp-grid .tee-radio:hover,
 .tee-page > .pp-grid .choice-card:hover {
-  border-color: var(--tl-ink);
+  translate: -1px -1px;
+  box-shadow: 4px 4px 0 var(--tl-ink);
 }
 .tee-page > .pp-grid .tee-combo:has(input:checked),
 .tee-page > .pp-grid .tee-radio:has(input:checked),
@@ -291,8 +343,8 @@ body:has(.tee-page) {
 .tee-page > .pp-grid .tee-set[aria-checked='true'] {
   border: var(--tl-border);
   background: var(--tl-pick);
-  box-shadow: var(--tl-shadow);
-  translate: -1px -1px;
+  box-shadow: var(--tl-shadow-press);
+  translate: 2px 2px;
 }
 .tee-page > .pp-grid .tee-combos {
   display: grid;
@@ -436,7 +488,9 @@ body:has(.tee-page) {
 }
 .sheet-zoom-head h2 {
   margin: 0;
-  font-size: 1.15rem;
+  font-family: var(--tl-display);
+  font-weight: 800;
+  font-size: 1.3rem;
   display: grid;
 }
 .sheet-zoom-head small {
@@ -506,7 +560,7 @@ body:has(.tee-page) {
   gap: 12px;
   padding: 12px;
   border-radius: var(--tl-radius);
-  border: 1.5px dashed var(--tl-rule);
+  border: 2px dashed var(--tl-ink);
   background: var(--tl-paper);
 }
 .tee-design-state.is-empty {
@@ -557,7 +611,7 @@ body:has(.tee-page) {
 .tee-page > .pp-grid .field textarea,
 .tee-page > .pp-grid .field select,
 .tee-page > .pp-grid .tee-voucher-row input {
-  border: 1.5px solid var(--tl-rule);
+  border: 1.5px solid var(--tl-ink);
   border-radius: 10px;
   background: #fff;
 }
@@ -612,7 +666,7 @@ body:has(.tee-page) {
   background: var(--tl-ink);
   color: #fff;
   border: var(--tl-border);
-  box-shadow: 2px 2px 0 var(--tl-yellow);
+  box-shadow: 3px 3px 0 var(--tl-yellow);
 }
 .tee-page > .pp-grid .btn-brand:hover:not(:disabled),
 .tee-page > .pp-grid .btn-dark:hover:not(:disabled),
@@ -620,7 +674,15 @@ body:has(.tee-page) {
 .sheet-zoom .btn-dark:hover,
 .studio-start .btn-dark:hover {
   background: #2c3a5c;
-  box-shadow: 3px 3px 0 var(--tl-yellow);
+  translate: -1px -1px;
+  box-shadow: 4px 4px 0 var(--tl-yellow);
+}
+.tee-page > .pp-grid .btn-brand:active:not(:disabled),
+.tee-page > .pp-grid .btn-dark:active:not(:disabled),
+.tee-mbar .btn-brand:active:not(:disabled),
+.tee-page > .pp-grid .btn-glass:active:not(:disabled) {
+  translate: 2px 2px;
+  box-shadow: 1px 1px 0 var(--tl-ink);
 }
 .tee-page > .pp-grid .btn-glass {
   background: var(--tl-card);
@@ -635,7 +697,7 @@ body:has(.tee-page) {
   display: none;
 }
 .tee-page > .pp-grid .pill {
-  border: 1.5px solid var(--tl-rule);
+  border: var(--tl-border);
   background: var(--tl-card);
   min-width: 48px;
 }
@@ -649,7 +711,7 @@ body:has(.tee-page) {
   color: #fff;
 }
 .tee-page > .pp-grid .stepper {
-  border: 1.5px solid var(--tl-rule);
+  border: var(--tl-border);
   background: var(--tl-card);
 }
 
@@ -736,9 +798,9 @@ body:has(.tee-page) {
 }
 .studio-start-h {
   margin: 0;
-  font-family: var(--font-display);
-  font-size: 1.2rem;
-  font-weight: 600;
+  font-family: var(--tl-display);
+  font-size: 1.3rem;
+  font-weight: 800;
 }
 .studio-start-sub {
   margin: 0;
@@ -756,4 +818,70 @@ body:has(.tee-page) {
   flex-wrap: wrap;
   justify-content: center;
   gap: 8px;
+}
+
+/* ---------- Nav + chân trang phẳng trên trang đặt hàng (trang chủ giữ nguyên) ---------- */
+.nav-wrap.is-flat .nav {
+  background: #fff;
+  border: var(--tl-border);
+  box-shadow: var(--tl-shadow);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.nav-wrap.is-flat .nav-pill {
+  display: none;
+}
+.nav-wrap.is-flat .nav-links {
+  color: var(--tl-ink);
+}
+.nav-wrap.is-flat .nav-links a:hover {
+  color: var(--tl-ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.nav-wrap.is-flat .btn-brand {
+  background: var(--tl-ink);
+  color: #fff;
+  border: 2px solid var(--tl-ink);
+  box-shadow: none;
+}
+.nav-wrap.is-flat .btn-brand:hover {
+  background: #2c3a5c;
+}
+.nav-wrap.is-flat .btn-shine::after {
+  display: none;
+}
+.nav-wrap.is-flat .cart-btn,
+.nav-wrap.is-flat .nav-menu-btn {
+  border: 2px solid var(--tl-ink);
+  background: #fff;
+  box-shadow: none;
+}
+.footer.is-flat {
+  --text: var(--tl-ink);
+  --muted: var(--tl-ink-soft);
+  --line: var(--tl-rule);
+  background: #fff;
+  box-shadow: 0 0 0 100vmax #fff;
+  margin-top: clamp(48px, 6vw, 80px);
+  padding-top: clamp(40px, 5vw, 64px);
+}
+.footer.is-flat .care {
+  border-color: var(--tl-ink);
+}
+.footer.is-flat::before {
+  height: 2px;
+  background: var(--tl-ink);
+  animation: none;
+}
+.footer.is-flat .wordmark {
+  font-family: var(--tl-display);
+  font-style: normal;
+  font-weight: 800;
+  letter-spacing: 0;
+  color: transparent;
+  background: none;
+  animation: none;
+  -webkit-text-stroke: 2px var(--tl-ink);
+  opacity: 0.18;
 }

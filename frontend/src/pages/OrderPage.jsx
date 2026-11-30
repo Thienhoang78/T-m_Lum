@@ -2,7 +2,7 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { createOrder, uploadSticker } from '../api.js'
 import { CHOICES, tierOf } from '../data/combos.js'
-import { PRODUCTS, contentsOf, printArea, productFor } from '../data/products.js'
+import { A4, PRODUCTS, contentsOf, printArea, productFor } from '../data/products.js'
 import {
   DELIVERY,
   PAYMENTS,
@@ -78,34 +78,100 @@ function validate({ size, customer, delivery, province }) {
   return e
 }
 
-// Xếp thử 4 sticker của một bộ lên mặt trước, trong khung in A4, đúng cỡ in thật. seed đổi khi bấm "Tự xếp lại".
-const SLOTS = [
-  [0.3, 0.2],
-  [0.72, 0.34],
-  [0.3, 0.62],
-  [0.7, 0.8],
-]
-function autoLayout(set, productKey, seed) {
+// Xếp thử tối đa 4 sticker của một bộ lên mặt trước, trong khung in A4, đúng cỡ in thật, không chồng lên nhau và
+// (Combo 2) không chồng lên hoạ tiết in sẵn. Khung A4 chia lưới GRID ô; mask: ô đã có hoạ tiết (1) / trống (0).
+// seed đổi khi bấm "Tự xếp lại".
+const GRID = { cols: 42, rows: 60 }
+function autoLayout(set, productKey, seed, mask) {
   const area = printArea(productKey, 'front', 'doc')
-  let r = (seed * 7919 + set.key.length * 104729) % 233280
+  const { cols, rows } = GRID
+  const used = mask ? mask.slice() : new Uint8Array(cols * rows)
+  let r = (seed * 7919 + set.key.length * 104729 + 17) % 233280
   const rnd = () => (r = (r * 9301 + 49297) % 233280) / 233280
-  const pool = set.stickers.filter((st) => st.w >= 3 && st.w <= 9 && st.h <= 10)
-  const picks = []
-  while (picks.length < SLOTS.length && pool.length)
-    picks.push(pool.splice(Math.floor(rnd() * pool.length), 1)[0])
-  return picks.map((st, i) => {
+  const pool = set.stickers.filter((st) => st.w >= 2 && st.w <= 8 && st.h <= 9)
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(rnd() * (i + 1))
+    ;[pool[i], pool[j]] = [pool[j], pool[i]]
+  }
+  const free = (r0, c0, wc, hc) => {
+    for (let y = r0; y < r0 + hc; y++) for (let x = c0; x < c0 + wc; x++) if (used[y * cols + x]) return false
+    return true
+  }
+  const placed = []
+  for (const st of pool) {
+    if (placed.length === 4) break
+    const wc = Math.ceil((st.w / A4.w) * cols) + 1
+    const hc = Math.ceil((st.h / A4.h) * rows) + 1
+    const spots = []
+    for (let y = 0; y <= rows - hc; y++)
+      for (let x = 0; x <= cols - wc; x++) if (free(y, x, wc, hc)) spots.push([y, x])
+    if (!spots.length) continue
+    // trong vài chỗ trống ngẫu nhiên, lấy chỗ xa các sticker đã đặt nhất cho thoáng
+    let best = null
+    let bestD = -1
+    for (let k = 0; k < 40; k++) {
+      const [y, x] = spots[Math.floor(rnd() * spots.length)]
+      const cx = x + wc / 2
+      const cy = y + hc / 2
+      const d = placed.length ? Math.min(...placed.map((p) => Math.hypot(p.cx - cx, p.cy - cy))) : rnd()
+      if (d > bestD) [best, bestD] = [{ y, x, cx, cy }, d]
+    }
+    for (let y = Math.max(0, best.y - 1); y < Math.min(rows, best.y + hc + 1); y++)
+      for (let x = Math.max(0, best.x - 1); x < Math.min(cols, best.x + wc + 1); x++) used[y * cols + x] = 1
+    placed.push({ st, cx: best.cx, cy: best.cy })
+  }
+  return placed.map(({ st, cx, cy }) => {
     const base = normalizeItem(
       {
         art: st.id,
         side: 'front',
-        x: area.x + area.w * SLOTS[i][0] + (rnd() - 0.5) * 4,
-        y: area.y + area.h * SLOTS[i][1] + (rnd() - 0.5) * 4,
-        r: Math.round((rnd() - 0.5) * 24),
+        x: area.x + (area.w * cx) / cols,
+        y: area.y + (area.h * cy) / rows,
+        r: Math.round((rnd() - 0.5) * 12),
       },
       productKey
     )
     return { ...keepInArea(base, area), src: st.src }
   })
+}
+
+// Ô lưới nào của khung A4 đã có nét hoạ tiết in sẵn: đọc kênh alpha của ảnh hoạ tiết (nền trong suốt, khít khung
+// A4 dọc mặt trước), nới thêm 1 ô quanh nét. Không có hoạ tiết thì null.
+function usePatternMask(src) {
+  const [mask, setMask] = useState({ src: null, cells: null })
+  useEffect(() => {
+    if (!src) return
+    let alive = true
+    const im = new Image()
+    im.onload = () => {
+      const { cols, rows } = GRID
+      const c = document.createElement('canvas')
+      c.width = cols
+      c.height = rows
+      const g = c.getContext('2d', { willReadFrequently: true })
+      g.drawImage(im, 0, 0, cols, rows)
+      const d = g.getImageData(0, 0, cols, rows).data
+      const cells = new Uint8Array(cols * rows)
+      for (let y = 0; y < rows; y++)
+        for (let x = 0; x < cols; x++) {
+          if (d[(y * cols + x) * 4 + 3] <= 8) continue
+          for (let dy = -1; dy <= 1; dy++)
+            for (let dx = -1; dx <= 1; dx++) {
+              const yy = y + dy
+              const xx = x + dx
+              if (yy >= 0 && yy < rows && xx >= 0 && xx < cols) cells[yy * cols + xx] = 1
+            }
+        }
+      if (alive) setMask({ src, cells })
+    }
+    im.onerror = () => alive && setMask({ src, cells: null })
+    im.src = src
+    return () => {
+      alive = false
+    }
+  }, [src])
+  // đang tải mask của hoạ tiết khác: chưa xếp (tránh xếp đè lên hoạ tiết rồi nhảy chỗ)
+  return { ready: !src || mask.src === src, cells: src && mask.src === src ? mask.cells : null }
 }
 
 const cap = (t) => `${t[0].toUpperCase()}${t.slice(1)}`
@@ -295,9 +361,13 @@ export default function OrderPage({ combos, combo, productKey, products, onProdu
   // Ảnh món tự xếp thử 4 sticker của bộ đang chọn khi khách chưa phối (chỉ để xem, không vào đơn;
   // mở Phối thử thì các sticker này thành bản phối để khách sửa / giữ)
   const previewSet = setKey ? STICKER_SETS.find((st) => st.key === setKey) : null
+  const patternMask = usePatternMask(patternArt?.src ?? null)
   const autoPreview = useMemo(
-    () => (previewSet && !visibleDesign.length ? autoLayout(previewSet, productKey, shuffle) : []),
-    [previewSet, productKey, shuffle, visibleDesign.length]
+    () =>
+      previewSet && !visibleDesign.length && patternMask.ready
+        ? autoLayout(previewSet, productKey, shuffle, patternMask.cells)
+        : [],
+    [previewSet, productKey, shuffle, visibleDesign.length, patternMask.ready, patternMask.cells]
   )
   const galleryDesign = visibleDesign.length ? shownDesign : autoPreview
   const designSide = sideItems('front').length ? 'front' : 'back'
@@ -510,11 +580,11 @@ export default function OrderPage({ combos, combo, productKey, products, onProdu
             <span aria-hidden="true">›</span>
             <span aria-current="page">{product.name}</span>
           </nav>
-          <h1 className="pp-title">
-            {product.title} <em>· {combo.name}</em>
-          </h1>
+          <p className="pp-combo-tag">{combo.name}</p>
+          <h1 className="pp-title">{product.title}</h1>
           <p className="pp-price">
             {vnd(q.unit)} <small>/ {unit}</small>
+            <span className="pp-price-tag">Đã gồm sticker</span>
           </p>
           <p className="pp-blurb">{product.blurb}</p>
         </header>
@@ -1285,7 +1355,7 @@ function Step({ n, title, done, note, id, children }) {
   return (
     <section className={`tee-step${done ? ' is-done' : ''}`} id={id} aria-labelledby={hid}>
       <h2 className="tee-step-h" id={hid}>
-        <span className="tee-step-no" aria-hidden="true">
+        <span className={`tee-step-no n-${n}`} aria-hidden="true">
           {done ? '✓' : n}
         </span>
         <span>
