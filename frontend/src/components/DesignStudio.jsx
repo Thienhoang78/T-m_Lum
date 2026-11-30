@@ -1091,6 +1091,73 @@ export default function DesignStudio({
             </div>
           </div>
 
+          {/* Chưa có lớp nào: bảng bắt đầu theo cách làm sticker đang chọn, để biết bấm gì trước */}
+          {!draw && live.length === 0 && (
+            <div className="studio-start" role="region" aria-label="Bắt đầu thiết kế">
+              <p className="studio-start-h">Bắt đầu thiết kế {product.unit}</p>
+              {allowDraw || allowUpload || libraryOn ? (
+                <>
+                  <p className="studio-start-sub">
+                    {allowDraw
+                      ? 'Vẽ thẳng lên khung A4 nét đứt bằng chuột, ngón tay hoặc bút.'
+                      : allowUpload
+                        ? 'Tải ảnh của bạn lên, hình được tách nền rồi đặt vào khung A4.'
+                        : 'Bấm sticker trong thư viện để đặt lên, kéo để đổi chỗ, nắm chấm trên để xoay.'}
+                  </p>
+                  <div className="studio-start-actions">
+                    {allowDraw && (
+                      <button
+                        type="button"
+                        className="btn btn-dark"
+                        onClick={() => {
+                          setTool('draw')
+                          setPanelOpen(true)
+                          startDraw(null)
+                        }}
+                      >
+                        Bắt đầu vẽ
+                      </button>
+                    )}
+                    {allowUpload && (
+                      <button
+                        type="button"
+                        className="btn btn-dark"
+                        onClick={() => {
+                          setTool('upload')
+                          setPanelOpen(true)
+                          // mở luôn hộp chọn file của bảng Tải lên
+                          setTimeout(
+                            () => dialogRef.current?.querySelector('.upl-drop input[type=file]')?.click(),
+                            0
+                          )
+                        }}
+                      >
+                        Tải hình lên
+                      </button>
+                    )}
+                    {libraryOn && !allowDraw && !allowUpload && (
+                      <button
+                        type="button"
+                        className="btn btn-dark"
+                        onClick={() => {
+                          setTool('library')
+                          setPanelOpen(true)
+                        }}
+                      >
+                        Mở {shownSets.length === 1 ? shownSets[0].name : 'thư viện sticker'}
+                      </button>
+                    )}
+                  </div>
+                </>
+              ) : (
+                <p className="studio-start-sub">
+                  Chọn cách làm sticker ở bước 3 của trang đặt hàng (tự vẽ, tải hình hoặc bộ sticker) rồi quay
+                  lại đây.
+                </p>
+              )}
+            </div>
+          )}
+
           {draw && (
             <DrawTray
               brush={brush}

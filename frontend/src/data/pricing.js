@@ -105,16 +105,16 @@ export const DELIVERY = [
 // Chuyển khoản và ví điện tử: đặt xong hiện mã VietQR có sẵn số tiền + nội dung (mã đơn), app ngân hàng / MoMo /
 // ZaloPay đều quét được (components/PaymentBox.jsx)
 export const PAYMENTS = [
-  { key: 'cod', label: 'Thanh toán khi nhận hàng (COD)', hint: 'Trả tiền mặt cho shipper hoặc tại studio.' },
+  { key: 'cod', label: 'Thanh toán khi nhận hàng (COD)', hint: 'Trả tiền mặt khi nhận hàng.' },
   {
     key: 'chuyen-khoan',
     label: 'Chuyển khoản ngân hàng',
-    hint: 'Đặt xong hiện mã VietQR có sẵn số tiền và nội dung, mở app ngân hàng quét là xong.',
+    hint: 'Đặt xong quét mã VietQR bằng app ngân hàng.',
   },
   {
     key: 'vi-dien-tu',
     label: 'Ví MoMo / ZaloPay',
-    hint: 'Đặt xong mở app MoMo hoặc ZaloPay, chọn Quét mã và quét mã VietQR của đơn.',
+    hint: 'Đặt xong quét mã VietQR bằng MoMo hoặc ZaloPay.',
   },
 ]
 

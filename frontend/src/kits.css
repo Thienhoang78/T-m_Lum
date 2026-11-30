@@ -112,7 +112,7 @@
 .kit-board-wrap {
   max-width: 1240px;
   margin: 0 auto;
-  scroll-margin-top: calc(var(--nav-h) + 8px);
+  scroll-margin-top: 8px;
 }
 .kit-board {
   display: grid;

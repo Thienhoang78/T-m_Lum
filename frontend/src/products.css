@@ -164,7 +164,7 @@
 }
 .pp-gallery {
   position: sticky;
-  top: 96px;
+  top: var(--sticky-top);
   display: grid;
   gap: 12px;
   min-width: 0;
@@ -886,10 +886,12 @@
   user-select: none;
   -webkit-user-select: none;
 }
+/* tên hoạ tiết in sẵn: góc trên phải, không đè lên nút Mặt trước / Mặt sau ở góc dưới */
 .tee-badge {
   position: absolute;
-  left: 14px;
-  bottom: 14px;
+  right: 14px;
+  top: 14px;
+  max-width: calc(100% - 28px);
   display: inline-flex;
   align-items: center;
   gap: 8px;
