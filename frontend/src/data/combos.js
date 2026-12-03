@@ -48,19 +48,19 @@ export const COMBO_COPY = {
 export const CHOICES = {
   ve: {
     name: 'Tự vẽ',
-    body: 'Vẽ thẳng lên áo / túi trong Phối thử bằng bút mực, bút dạ, bút chì…, khổ tối đa A4.',
+    body: 'Vẽ thẳng lên áo / túi trong trình phối bằng bút mực, bút dạ, bút chì…, khổ tối đa A4.',
     shape: 'bolt',
     color: 'var(--brand-strong)',
   },
   'tai-len': {
     name: 'Tải hình của bạn',
-    body: 'Tải ảnh của bạn lên, hình được tách nền rồi in thành sticker. Cần ký cam kết bản quyền.',
+    body: 'Tải ảnh của bạn lên trong trình phối, hình được tách nền rồi in thành sticker. Bạn xác nhận hình là của bạn hoặc được phép dùng.',
     shape: 'star',
     color: 'var(--sun)',
   },
   'bo-sticker': {
     name: 'Bộ sticker có sẵn',
-    body: 'Chọn 1 trong các bộ sticker của shop, xếp thử vị trí trong Phối thử.',
+    body: 'Chọn 1 bộ sticker của shop (Tết, Dễ thương, chữ cái…) và xếp lên áo / túi trong trình phối.',
     shape: 'heart',
     color: 'var(--pink)',
   },

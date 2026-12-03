@@ -1,6 +1,6 @@
 import { connectDB } from '@/lib/mongodb'
 import { requireStaff } from '@/lib/admin'
-import { orderSummary } from '@/lib/orderView'
+import { adminSummary } from '@/lib/orderView'
 import { QR_METHODS, autoConfirm, bankConfig } from '@/lib/payments'
 import { STUDIO } from '@/lib/pricing'
 import Customer from '@/models/Customer'
@@ -91,7 +91,7 @@ export async function GET(req) {
     unmatched,
     customers: { total: customers, new30: newCustomers },
     followUps,
-    recent: recent.map(orderSummary),
+    recent: recent.map(adminSummary),
     setup: { bank: !!bankConfig(), autoConfirm: autoConfirm(), studioPlaceholder: !!STUDIO.placeholder },
   })
 }

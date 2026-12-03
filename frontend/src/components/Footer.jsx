@@ -48,7 +48,7 @@ export default function Footer({ onRegister }) {
     (col) => col.links.length
   )
   return (
-    <footer className={`footer${promo ? '' : ' is-flat'}`} id="lien-he">
+    <footer className={`footer${promo ? '' : ' is-quiet'}`} id="lien-he">
       {promo && (
         <div className="footer-cta fx-glow">
           <span className="cta-aurora" aria-hidden="true">

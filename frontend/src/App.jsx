@@ -9,6 +9,7 @@ import ScrollFx from './components/ScrollFx.jsx'
 import AuthModal from './components/AuthModal.jsx'
 import OrderTrack from './pages/OrderTrack.jsx'
 import MyOrders from './pages/MyOrders.jsx'
+import MyAddresses from './pages/MyAddresses.jsx'
 import { getMe, logout } from './api.js'
 
 // Trang quản lý (CRM) chỉ tải khi mở, khách mua hàng không phải tải phần này
@@ -59,11 +60,16 @@ export default function App() {
       <main>
         <Routes>
           <Route path="/" element={<Landing />} />
-          <Route path="/basic/:product" element={<BasicOrder user={user} />} />
+          {/* /basic/ao: thiết kế; /basic/ao/thanh-toan: thông tin nhận hàng & thanh toán (cùng một trang) */}
+          <Route path="/basic/:product/:step?" element={<BasicOrder user={user} />} />
           <Route path="/premium" element={<PremiumOrder />} />
           <Route path="/ve-chung-toi" element={<AboutPage />} />
           <Route path="/don-hang" element={<MyOrders user={user} onLogin={() => setAuthMode('login')} />} />
           <Route path="/don-hang/:code" element={<OrderTrack user={user} />} />
+          <Route
+            path="/dia-chi"
+            element={<MyAddresses user={user} userReady={userReady} onLogin={() => setAuthMode('login')} />}
+          />
           <Route
             path="/quan-ly/*"
             element={

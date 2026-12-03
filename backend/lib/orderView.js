@@ -19,6 +19,16 @@ export const orderSummary = (o) => ({
   customer: { name: o.customer?.name, phone: o.customer?.phone, province: o.customer?.province },
 })
 
+// Dòng đơn trong trang quản lý: thêm ảnh bản phối mặt trước và tóm tắt sticker để nhìn là biết đơn làm gì
+export const adminSummary = (o) => ({
+  ...orderSummary(o),
+  preview: o.preview ?? null,
+  choice: o.choice,
+  sets: (o.stickerSets?.length ? o.stickerSets : o.stickerSet?.key ? [o.stickerSet] : []).map((s) => s.name),
+  customCount: o.customStickers?.length ?? 0,
+  sheetCount: (o.sheets?.a5 ?? 0) + (o.sheets?.a4 ?? 0),
+})
+
 export const publicOrder = (o, pay) => ({
   ...orderSummary(o),
   choice: o.choice,

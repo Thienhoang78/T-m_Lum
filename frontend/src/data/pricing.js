@@ -18,16 +18,25 @@ export const PRICING = {
     a4: { name: 'Tấm sticker A4', price: 30000 },
   },
   maxSheets: 99, // mỗi loại tấm
-  // Phí giao hàng theo vùng (xem PROVINCES)
-  shipping: { 'da-nang': 15000, 'mien-trung': 20000, 'con-lai': 25000 },
+  // Phí giao hàng (xem shipQuote):
+  // - Nhận tại studio: miễn phí.
+  // - Giao trong tỉnh của studio: theo khoảng cách đường chim bay từ studio tới vị trí khách ghim trên bản đồ.
+  //   Trong freeShipRadiusKm miễn phí; xa hơn tính theo bậc cityShipping (maxKm: null = không giới hạn).
+  // - Tỉnh khác: gửi chuyển phát, phí theo vùng (zone trong PROVINCES).
+  freeShipRadiusKm: 5,
+  cityShipping: [
+    { maxKm: 10, fee: 15000 },
+    { maxKm: null, fee: 20000 },
+  ],
+  shipping: { 'mien-trung': 20000, 'con-lai': 25000 },
   freeShipFrom: 500000, // tiền hàng từ mức này được miễn phí vận chuyển
-  freeShipRadiusKm: 3, // giao tận nơi trong bán kính này quanh studio (đường chim bay) được miễn phí, xem STUDIO
 }
 
 // Vị trí studio để tính bán kính miễn phí giao. TẠM đặt ở Cầu Rồng (Đà Nẵng) cho tới khi có toạ độ thật:
 // Google Maps → nhấp chuột phải vào studio → bấm dòng số "16.06…, 108.22…" để chép, rồi sửa lat / lng ở đây và
 // ở file pricing còn lại, đổi placeholder thành false.
-export const STUDIO = { lat: 16.0612, lng: 108.2272, province: 'da-nang', placeholder: true }
+// address: địa chỉ studio hiện cho khách chọn "Nhận tại studio" (để trống thì không hiện).
+export const STUDIO = { lat: 16.0612, lng: 108.2272, province: 'da-nang', placeholder: true, address: '' }
 
 // Khoảng cách đường chim bay giữa hai điểm { lat, lng }, đơn vị km (công thức haversine)
 export function distanceKm(a, b) {
@@ -47,12 +56,13 @@ export function geoOf(v) {
 }
 
 // 34 tỉnh, thành phố (sau sắp xếp đơn vị hành chính năm 2025) và vùng phí giao hàng.
-// Sửa vùng của tỉnh nào thì đổi `zone` ở đây và ở backend/lib/pricing.js.
+// Sửa vùng của tỉnh nào thì đổi `zone` ở đây và ở backend/lib/pricing.js. Tỉnh của studio (zone 'noi-thanh') tính
+// phí theo khoảng cách. Phường / xã của từng tỉnh: data/wards.json (scripts/address/build_wards.py).
 export const PROVINCES = [
   ['ha-noi', 'Hà Nội'],
   ['hue', 'Huế', 'mien-trung'],
   ['hai-phong', 'Hải Phòng'],
-  ['da-nang', 'Đà Nẵng', 'da-nang'],
+  ['da-nang', 'Đà Nẵng', 'noi-thanh'],
   ['ho-chi-minh', 'TP. Hồ Chí Minh'],
   ['can-tho', 'Cần Thơ'],
   ['an-giang', 'An Giang'],
@@ -85,10 +95,33 @@ export const PROVINCES = [
   ['vinh-long', 'Vĩnh Long'],
 ].map(([key, name, zone = 'con-lai']) => ({ key, name, zone }))
 export const provinceOf = (key) => PROVINCES.find((p) => p.key === key) ?? null
-// Phí giao tới tỉnh (chưa tính miễn phí); chưa chọn tỉnh thì null
-export const shipFee = (province) => {
+
+// Phí giao trong tỉnh của studio theo khoảng cách (km đường chim bay): trong bán kính miễn phí thì 0
+export function cityFee(km) {
+  if (km <= PRICING.freeShipRadiusKm) return 0
+  return PRICING.cityShipping.find((t) => t.maxKm == null || km <= t.maxKm).fee
+}
+// Bảng phí trong tỉnh của studio để hiện cho khách: [{ from, to (null = trở lên), fee }]
+export const cityTiers = () => [
+  { from: 0, to: PRICING.freeShipRadiusKm, fee: 0 },
+  ...PRICING.cityShipping.map((t, i, all) => ({
+    from: i ? all[i - 1].maxKm : PRICING.freeShipRadiusKm,
+    to: t.maxKm,
+    fee: t.fee,
+  })),
+]
+
+// Phí giao tận nơi tới một địa chỉ, CHƯA tính miễn phí theo giá trị đơn / mã giảm giá.
+// geo: vị trí khách ghim { lat, lng }. Trả { fee, km, nearby, needsPin }; fee null khi chưa đủ thông tin
+// (chưa chọn tỉnh, hoặc ở tỉnh của studio mà chưa ghim vị trí: needsPin).
+export function shipQuote(province, geo) {
   const p = provinceOf(province)
-  return p ? PRICING.shipping[p.zone] : null
+  if (!p) return { fee: null }
+  if (p.key !== STUDIO.province) return { fee: PRICING.shipping[p.zone] }
+  const point = geoOf(geo)
+  if (!point) return { fee: null, needsPin: true }
+  const raw = distanceKm(STUDIO, point)
+  return { fee: cityFee(raw), km: Math.round(raw * 100) / 100, nearby: raw <= PRICING.freeShipRadiusKm }
 }
 
 // Mã giảm giá MẪU
@@ -104,19 +137,33 @@ export const DELIVERY = [
 
 // Chuyển khoản và ví điện tử: đặt xong hiện mã VietQR có sẵn số tiền + nội dung (mã đơn), app ngân hàng / MoMo /
 // ZaloPay đều quét được (components/PaymentBox.jsx)
+// Trang đặt hàng chỉ hiện cách có checkout !== false: chuyển khoản và ví cùng quét một mã VietQR nên gộp làm một;
+// 'vi-dien-tu' giữ lại để đơn cũ vẫn hiện đúng tên.
 export const PAYMENTS = [
-  { key: 'cod', label: 'Thanh toán khi nhận hàng (COD)', hint: 'Trả tiền mặt khi nhận hàng.' },
+  {
+    key: 'cod',
+    label: 'Thanh toán khi nhận hàng (COD)',
+    hint: 'Trả tiền mặt hoặc chuyển khoản cho shipper.',
+  },
   {
     key: 'chuyen-khoan',
-    label: 'Chuyển khoản ngân hàng',
-    hint: 'Đặt xong quét mã VietQR bằng app ngân hàng.',
+    label: 'Chuyển khoản ngân hàng (VietQR)',
+    // trang thanh toán đổi câu này theo cài đặt thật của studio (paymentHint)
+    hint: 'Đặt xong quét mã VietQR bằng app ngân hàng, MoMo hoặc ZaloPay.',
   },
   {
     key: 'vi-dien-tu',
     label: 'Ví MoMo / ZaloPay',
     hint: 'Đặt xong quét mã VietQR bằng MoMo hoặc ZaloPay.',
+    checkout: false,
   },
 ]
+
+// Thông tin dịch vụ hiện cạnh giá trên trang đặt hàng. Để trống thì không hiện; điền khi studio chốt thông tin thật,
+// vd. leadTime: 'Làm xong trong 2–3 ngày, giao thêm 2–4 ngày'.
+export const SERVICE = {
+  leadTime: '',
+}
 
 export const findVoucher = (code) => VOUCHERS[code?.trim().toUpperCase()] ?? null
 export const priceOf = (product, combo) => PRICING.items[product]?.[combo] ?? null
@@ -126,20 +173,16 @@ export const choicesOf = (combo) => PRICING.choices[combo] ?? []
 
 // Bảng tính giá: cùng công thức với backend/lib/pricing.js.
 // sheets: { a5: số tấm, a4: số tấm }; province: tỉnh nhận hàng (giao tận nơi);
-// geo: vị trí nhận hàng { lat, lng } khách ghim trên bản đồ (trong bán kính quanh studio thì miễn phí giao)
+// geo: vị trí nhận hàng { lat, lng } khách ghim trên bản đồ (tỉnh của studio: phí theo khoảng cách, xem shipQuote)
 export function quote({ product, combo, qty, sheets = {}, delivery, province, voucher, geo }) {
   const unit = priceOf(product, combo) ?? 0
   const itemTotal = unit * qty
   const sheetTotal = Object.entries(PRICING.sheets).reduce((n, [k, s]) => n + s.price * (sheets[k] ?? 0), 0)
   const goods = itemTotal + sheetTotal
   const v = findVoucher(voucher)
-  const fee = shipFee(province)
-  const point = delivery === 'giao-hang' && province === STUDIO.province ? geoOf(geo) : null
-  const raw = point ? distanceKm(STUDIO, point) : null
-  const nearby = raw != null && raw <= PRICING.freeShipRadiusKm
-  const km = raw == null ? null : Math.round(raw * 100) / 100
-  const shipping =
-    delivery === 'studio' || goods >= PRICING.freeShipFrom || v?.freeShip || nearby ? 0 : (fee ?? 0)
+  const ship = delivery === 'studio' ? { fee: 0 } : shipQuote(province, geo)
+  const free = delivery === 'studio' || goods >= PRICING.freeShipFrom || !!v?.freeShip
+  const shipping = free ? 0 : (ship.fee ?? 0)
   const discount = v?.percent ? Math.round((goods * v.percent) / 100) : 0
   return {
     unit,
@@ -147,20 +190,31 @@ export function quote({ product, combo, qty, sheets = {}, delivery, province, vo
     sheetTotal,
     goods,
     shipping,
-    // giao tận nơi mà chưa chọn tỉnh thì chưa biết phí
-    shippingPending:
-      delivery !== 'studio' && shipping === 0 && fee == null && !v?.freeShip && goods < PRICING.freeShipFrom,
+    // giao tận nơi mà chưa đủ thông tin (chưa có tỉnh / chưa ghim vị trí ở tỉnh của studio) thì chưa biết phí
+    shippingPending: !free && ship.fee == null,
+    needsPin: !!ship.needsPin, // ở tỉnh của studio: cần ghim vị trí để tính khoảng cách
     discount,
     total: goods + shipping - discount,
-    nearby, // miễn phí giao vì nơi nhận trong bán kính quanh studio
-    distanceKm: km ?? undefined, // khoảng cách nơi nhận → studio (khi khách đã ghim vị trí)
+    nearby: !!ship.nearby, // nơi nhận trong bán kính miễn phí quanh studio
+    distanceKm: ship.km, // khoảng cách đường chim bay nơi nhận → studio (khi đã ghim vị trí ở tỉnh của studio)
   }
 }
 
 export const vnd = (n) => `${new Intl.NumberFormat('vi-VN').format(n)}₫`
 
-// Khoảng cách km: 1 số lẻ; sát mép bán kính miễn phí thì 2 số lẻ (không ghi "3,0 km" mà vẫn bị tính phí)
+// Khoảng cách km: 1 số lẻ; sát mép một bậc phí thì 2 số lẻ (không ghi "5,0 km" mà vẫn bị tính phí)
 export function fmtKm(km) {
-  const d = Math.abs(km - PRICING.freeShipRadiusKm) < 0.1 ? 2 : 1
+  const edges = [
+    PRICING.freeShipRadiusKm,
+    ...PRICING.cityShipping.map((t) => t.maxKm).filter((x) => x != null),
+  ]
+  const d = edges.some((e) => Math.abs(km - e) < 0.1) ? 2 : 1
   return new Intl.NumberFormat('vi-VN', { minimumFractionDigits: d, maximumFractionDigits: d }).format(km)
 }
+
+// Dòng "Phí vận chuyển" của một đơn đã đặt (totals lưu trong đơn): giống nhau ở trang đặt xong, trang theo dõi
+// đơn của khách và trang quản lý
+export const shipText = (t) =>
+  `${t?.shipping ? vnd(t.shipping) : 'Miễn phí'}${
+    t?.distanceKm != null ? ` (cách studio ${fmtKm(t.distanceKm)} km)` : ''
+  }`

@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
-import { PRICING, STUDIO, distanceKm, fmtKm } from '../data/pricing.js'
+import { PRICING, STUDIO, cityFee, distanceKm, fmtKm, vnd } from '../data/pricing.js'
 
 // Hộp thoại ghim nơi nhận hàng trên bản đồ (Leaflet + bản đồ OpenStreetMap, chỉ tải khi mở).
 // Ghim cố định ở giữa, khách kéo bản đồ (chuột, chạm, phím mũi tên) hoặc bấm "Dùng vị trí của tôi".
-// Vòng tròn xanh = bán kính miễn phí giao quanh studio. Khoảng cách là đường chim bay.
+// Vòng tròn xanh = bán kính miễn phí giao quanh studio; vòng nét đứt = các bậc phí tiếp theo. Khoảng cách là
+// đường chim bay.
 const studioIcon = L.divIcon({
   className: 'map-studio',
   html: '<span>Studio</span>',
@@ -48,6 +49,16 @@ export default function LocationPicker({ initial, onPick, onClose }) {
       fillOpacity: 0.08,
       interactive: false,
     }).addTo(map)
+    for (const t of PRICING.cityShipping)
+      if (t.maxKm != null)
+        L.circle(STUDIO, {
+          radius: t.maxKm * 1000,
+          color: '#f0609f',
+          weight: 1.5,
+          dashArray: '6 6',
+          fill: false,
+          interactive: false,
+        }).addTo(map)
     L.marker(STUDIO, { icon: studioIcon, keyboard: false, interactive: false }).addTo(map)
     // vị trí = tâm bản đồ (chỗ ghim), chỉ tính từ khi khách tự kéo bản đồ / dùng phím mũi tên / lấy vị trí
     map.on('move', () => {
@@ -96,6 +107,13 @@ export default function LocationPicker({ initial, onPick, onClose }) {
 
   const km = pos ? distanceKm(STUDIO, pos) : null
   const inside = km != null && km <= PRICING.freeShipRadiusKm
+  const tiers = PRICING.cityShipping
+    .map((t, i, all) =>
+      t.maxKm == null
+        ? `trên ${all[i - 1]?.maxKm ?? PRICING.freeShipRadiusKm} km ${vnd(t.fee)}`
+        : `${i ? all[i - 1].maxKm : PRICING.freeShipRadiusKm}–${t.maxKm} km ${vnd(t.fee)}`
+    )
+    .join(', ')
 
   return (
     <dialog
@@ -119,7 +137,7 @@ export default function LocationPicker({ initial, onPick, onClose }) {
         </h2>
         <p className="map-sub">
           Kéo bản đồ cho ghim đỏ nằm đúng nơi nhận. Trong vòng tròn xanh (bán kính {PRICING.freeShipRadiusKm}{' '}
-          km quanh studio, đường chim bay) được miễn phí giao.
+          km quanh studio, đường chim bay) miễn phí giao; xa hơn: {tiers}.
         </p>
         <div className="map-wrap">
           <div ref={mapEl} className="map-canvas" aria-label="Bản đồ, dùng phím mũi tên để di chuyển" />
@@ -130,7 +148,7 @@ export default function LocationPicker({ initial, onPick, onClose }) {
             ? 'Kéo bản đồ hoặc bấm “Dùng vị trí của tôi”.'
             : inside
               ? `Cách studio ${fmtKm(km)} km: miễn phí giao hàng`
-              : `Cách studio ${fmtKm(km)} km: ngoài ${PRICING.freeShipRadiusKm} km, tính phí giao theo tỉnh`}
+              : `Cách studio ${fmtKm(km)} km: phí giao ${vnd(cityFee(km))}`}
         </p>
         {geoError && <p className="field-err">{geoError}</p>}
         <div className="map-actions">

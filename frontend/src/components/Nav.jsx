@@ -43,6 +43,9 @@ function AccountMenu({ user, onLogout }) {
           <Link to="/don-hang" className="acct-link">
             Đơn hàng của tôi
           </Link>
+          <Link to="/dia-chi" className="acct-link">
+            Địa chỉ của tôi
+          </Link>
           {user.role === 'admin' && (
             <Link to="/quan-ly" className="acct-link">
               Trang quản lý (CRM)
@@ -138,12 +141,10 @@ export default function Nav({ user, onLogin, onRegister, onLogout }) {
   }
   const hide = () => setPill((p) => ({ ...p, on: false }))
   const linkProps = { onPointerEnter: point, onFocus: point, onBlur: hide }
-  // trang đặt hàng: nav trắng phẳng viền mực, không kính / không phát sáng (trang chủ giữ nav kính)
-  const flat = useLocation().pathname.startsWith('/basic')
-
+  // mọi trang (cả trang đặt hàng) dùng chung nav kính như trang chủ
   return (
-    <header className={`nav-wrap${flat ? ' is-flat' : ''}`}>
-      <nav className={`nav${flat ? '' : ' glass'}`} aria-label="Chính">
+    <header className="nav-wrap">
+      <nav className="nav glass" aria-label="Chính">
         <Link to="/" className="brand">
           <img className="brand-logo" src="/brand/logo-128.webp" alt="" width="44" height="44" />
           <span className="brand-name">

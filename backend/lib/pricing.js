@@ -19,16 +19,25 @@ export const PRICING = {
     a4: { name: 'Tấm sticker A4', price: 30000 },
   },
   maxSheets: 99, // mỗi loại tấm
-  // Phí giao hàng theo vùng (xem PROVINCES)
-  shipping: { 'da-nang': 15000, 'mien-trung': 20000, 'con-lai': 25000 },
+  // Phí giao hàng (xem shipQuote):
+  // - Nhận tại studio: miễn phí.
+  // - Giao trong tỉnh của studio: theo khoảng cách đường chim bay từ studio tới vị trí khách ghim trên bản đồ.
+  //   Trong freeShipRadiusKm miễn phí; xa hơn tính theo bậc cityShipping (maxKm: null = không giới hạn).
+  // - Tỉnh khác: gửi chuyển phát, phí theo vùng (zone trong PROVINCES).
+  freeShipRadiusKm: 5,
+  cityShipping: [
+    { maxKm: 10, fee: 15000 },
+    { maxKm: null, fee: 20000 },
+  ],
+  shipping: { 'mien-trung': 20000, 'con-lai': 25000 },
   freeShipFrom: 500000, // tiền hàng từ mức này được miễn phí vận chuyển
-  freeShipRadiusKm: 3, // giao tận nơi trong bán kính này quanh studio (đường chim bay) được miễn phí, xem STUDIO
 }
 
 // Vị trí studio để tính bán kính miễn phí giao. TẠM đặt ở Cầu Rồng (Đà Nẵng) cho tới khi có toạ độ thật:
 // Google Maps → nhấp chuột phải vào studio → bấm dòng số "16.06…, 108.22…" để chép, rồi sửa lat / lng ở đây và
 // ở file pricing còn lại, đổi placeholder thành false.
-export const STUDIO = { lat: 16.0612, lng: 108.2272, province: 'da-nang', placeholder: true }
+// address: địa chỉ studio cho khách nhận tại studio (để trống thì không hiện).
+export const STUDIO = { lat: 16.0612, lng: 108.2272, province: 'da-nang', placeholder: true, address: '' }
 
 // Khoảng cách đường chim bay giữa hai điểm { lat, lng }, đơn vị km (công thức haversine)
 export function distanceKm(a, b) {
@@ -53,7 +62,7 @@ export const PROVINCES = [
   ['ha-noi', 'Hà Nội'],
   ['hue', 'Huế', 'mien-trung'],
   ['hai-phong', 'Hải Phòng'],
-  ['da-nang', 'Đà Nẵng', 'da-nang'],
+  ['da-nang', 'Đà Nẵng', 'noi-thanh'],
   ['ho-chi-minh', 'TP. Hồ Chí Minh'],
   ['can-tho', 'Cần Thơ'],
   ['an-giang', 'An Giang'],
@@ -86,10 +95,24 @@ export const PROVINCES = [
   ['vinh-long', 'Vĩnh Long'],
 ].map(([key, name, zone = 'con-lai']) => ({ key, name, zone }))
 export const provinceOf = (key) => PROVINCES.find((p) => p.key === key) ?? null
-// Phí giao tới tỉnh (chưa tính miễn phí); chưa chọn tỉnh thì null
-export const shipFee = (province) => {
+
+// Phí giao trong tỉnh của studio theo khoảng cách (km đường chim bay): trong bán kính miễn phí thì 0
+export function cityFee(km) {
+  if (km <= PRICING.freeShipRadiusKm) return 0
+  return PRICING.cityShipping.find((t) => t.maxKm == null || km <= t.maxKm).fee
+}
+
+// Phí giao tận nơi tới một địa chỉ, CHƯA tính miễn phí theo giá trị đơn / mã giảm giá.
+// Trả { fee, km, nearby, needsPin }; fee null khi chưa đủ thông tin (chưa có tỉnh, hoặc ở tỉnh của studio mà
+// chưa ghim vị trí: needsPin).
+export function shipQuote(province, geo) {
   const p = provinceOf(province)
-  return p ? PRICING.shipping[p.zone] : null
+  if (!p) return { fee: null }
+  if (p.key !== STUDIO.province) return { fee: PRICING.shipping[p.zone] }
+  const point = geoOf(geo)
+  if (!point) return { fee: null, needsPin: true }
+  const raw = distanceKm(STUDIO, point)
+  return { fee: cityFee(raw), km: Math.round(raw * 100) / 100, nearby: raw <= PRICING.freeShipRadiusKm }
 }
 
 export const VOUCHERS = {
@@ -102,11 +125,14 @@ export const VOUCHERS = {
 export const STICKER_SETS = Object.fromEntries(Object.entries(CATALOG).map(([k, v]) => [k, v.name]))
 const ART_SET = new Map(Object.entries(CATALOG).flatMap(([k, v]) => v.stickers.map((id) => [id, k])))
 export const artSetOf = (id) => ART_SET.get(id) ?? null
+// Bộ của một combo (Combo 1: bộ có sẵn để chọn; Combo 2: bộ đi kèm)
+export const setsForCombo = (slug) =>
+  Object.keys(CATALOG).filter((k) => CATALOG[k].combos?.includes(slug) ?? true)
 
 export const DELIVERY = { 'giao-hang': 'Giao tận nơi', studio: 'Nhận tại studio' }
 export const PAYMENTS = {
   cod: 'Thanh toán khi nhận hàng (COD)',
-  'chuyen-khoan': 'Chuyển khoản ngân hàng',
+  'chuyen-khoan': 'Chuyển khoản ngân hàng (VietQR)',
   'vi-dien-tu': 'Ví MoMo / ZaloPay',
 }
 
@@ -133,13 +159,9 @@ export function quote({ product, combo, qty, sheets = {}, delivery, province, vo
   const sheetTotal = Object.entries(PRICING.sheets).reduce((n, [k, s]) => n + s.price * (sheets[k] ?? 0), 0)
   const goods = itemTotal + sheetTotal
   const v = findVoucher(voucher)
-  const fee = shipFee(province)
-  const point = delivery === 'giao-hang' && province === STUDIO.province ? geoOf(geo) : null
-  const raw = point ? distanceKm(STUDIO, point) : null
-  const nearby = raw != null && raw <= PRICING.freeShipRadiusKm
-  const km = raw == null ? null : Math.round(raw * 100) / 100
-  const shipping =
-    delivery === 'studio' || goods >= PRICING.freeShipFrom || v?.freeShip || nearby ? 0 : (fee ?? 0)
+  const ship = delivery === 'studio' ? { fee: 0 } : shipQuote(province, geo)
+  const free = delivery === 'studio' || goods >= PRICING.freeShipFrom || !!v?.freeShip
+  const shipping = free ? 0 : (ship.fee ?? 0)
   const discount = v?.percent ? Math.round((goods * v.percent) / 100) : 0
   return {
     unit,
@@ -147,12 +169,12 @@ export function quote({ product, combo, qty, sheets = {}, delivery, province, vo
     sheetTotal,
     goods,
     shipping,
-    // giao tận nơi mà chưa chọn tỉnh thì chưa biết phí
-    shippingPending:
-      delivery !== 'studio' && shipping === 0 && fee == null && !v?.freeShip && goods < PRICING.freeShipFrom,
+    // giao tận nơi mà chưa đủ thông tin (chưa có tỉnh / chưa ghim vị trí ở tỉnh của studio) thì chưa biết phí
+    shippingPending: !free && ship.fee == null,
+    needsPin: !!ship.needsPin, // ở tỉnh của studio: cần ghim vị trí để tính khoảng cách
     discount,
     total: goods + shipping - discount,
-    nearby, // miễn phí giao vì nơi nhận trong bán kính quanh studio
-    distanceKm: km ?? undefined, // khoảng cách nơi nhận → studio (khi khách đã ghim vị trí)
+    nearby: !!ship.nearby, // nơi nhận trong bán kính miễn phí quanh studio
+    distanceKm: ship.km, // khoảng cách đường chim bay nơi nhận → studio (khi đã ghim vị trí ở tỉnh của studio)
   }
 }

@@ -79,6 +79,7 @@ async function request(path, { method = 'GET', body } = {}) {
   if (!res.ok) {
     const err = new Error(data.error || 'Có lỗi xảy ra, thử lại sau.')
     err.status = res.status
+    err.field = data.field // ô bị lỗi (vd. sổ địa chỉ)
     throw err
   }
   return data
@@ -93,6 +94,19 @@ export function getOrder(code, { k, phone } = {}) {
   return request(`/api/orders/${encodeURIComponent(code)}${qs ? `?${qs}` : ''}`).then((d) => d.order)
 }
 export const myOrders = () => request('/api/orders/mine').then((d) => d.orders)
+
+// Sổ địa chỉ nhận hàng của tài khoản đang đăng nhập; mỗi hàm trả về cả danh sách mới (mặc định đứng đầu)
+export const addressApi = {
+  list: () => request('/api/addresses').then((d) => d.addresses),
+  add: (a) => request('/api/addresses', { method: 'POST', body: a }), // { address, addresses }
+  update: (id, a) => request(`/api/addresses/${id}`, { method: 'PATCH', body: a }).then((d) => d.addresses),
+  makeDefault: (id) =>
+    request(`/api/addresses/${id}`, { method: 'PATCH', body: { isDefault: true } }).then((d) => d.addresses),
+  remove: (id) => request(`/api/addresses/${id}`, { method: 'DELETE' }).then((d) => d.addresses),
+}
+// Cài đặt nhận chuyển khoản của studio: { transfer: { bankName } | null, autoConfirm }; lỗi mạng thì coi như chưa cài
+export const paymentConfig = () =>
+  request('/api/payments/config').catch(() => ({ transfer: null, autoConfirm: false }))
 // Link theo dõi đơn gửi cho khách
 export const trackUrl = (code, key) =>
   `${location.origin}/don-hang/${code}${key ? `?k=${encodeURIComponent(key)}` : ''}`
