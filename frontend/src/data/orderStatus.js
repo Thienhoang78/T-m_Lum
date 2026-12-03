@@ -21,6 +21,16 @@ export const ORDER_STATUS = {
 // Các bước hiện trên trang theo dõi đơn (đơn huỷ không theo các bước này)
 export const ORDER_STEPS = ['cho-xac-nhan', 'dang-lam', 'dang-giao', 'hoan-tat']
 
+// Trạng thái theo cách nhận hàng: đơn nhận tại studio không "giao", bước đó là chờ khách ghé lấy.
+// Trang theo dõi đơn của khách và trang quản lý cùng dùng hàm này để hai bên thấy cùng một chữ.
+const PICKUP = {
+  'dang-giao': { label: 'Chờ nhận hàng', hint: 'Đơn đã xong, mời bạn ghé studio nhận hàng.' },
+}
+export function statusOf(status, delivery) {
+  const st = ORDER_STATUS[status] ?? { label: status, tone: 'mute', hint: '' }
+  return delivery === 'studio' && PICKUP[status] ? { ...st, ...PICKUP[status] } : st
+}
+
 export const PAY_STATUS = {
   'chua-thanh-toan': { label: 'Chưa thanh toán', tone: 'sun' },
   'mot-phan': { label: 'Đã trả một phần', tone: 'sun' },

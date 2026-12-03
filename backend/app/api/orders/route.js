@@ -9,13 +9,14 @@ import {
   STICKER_SETS,
   allowsUploads,
   artSetOf,
+  setsForCombo,
   choicesOf,
   findVoucher,
   priceOf,
-  geoOf,
   provinceOf,
   quote,
 } from '@/lib/pricing'
+import { formatAddress, parseAddress } from '@/lib/address'
 import { WAIVER_VERSION, waiverText } from '@/lib/consent'
 import Combo from '@/models/Combo'
 import Order from '@/models/Order'
@@ -57,14 +58,19 @@ export async function POST(req) {
   if (!(b.delivery in DELIVERY)) return bad('Chọn hình thức nhận hàng.')
   if (!(b.payment in PAYMENTS)) return bad('Chọn phương thức thanh toán.')
 
-  const name = str(b.customer?.name, 80)
-  const phone = str(b.customer?.phone, 20).replace(/\s/g, '')
-  const address = str(b.customer?.address, 300)
+  // Giao tận nơi: địa chỉ có cấu trúc như sổ địa chỉ (người nhận, tỉnh → phường / xã → số nhà, vị trí ghim;
+  // ở tỉnh của studio bắt buộc ghim vì phí giao tính theo khoảng cách). Nhận tại studio: chỉ cần tên + số điện thoại.
+  let addr = null
+  if (b.delivery === 'giao-hang') {
+    const r = parseAddress({ ...b.customer, province: b.province, geo: b.geo })
+    if (r.error) return bad(r.error)
+    addr = r.value
+  }
+  const name = addr?.name ?? str(b.customer?.name, 80)
+  const phone = addr?.phone ?? str(b.customer?.phone, 20).replace(/\s/g, '')
   if (!name) return bad('Vui lòng nhập họ tên người nhận.')
   if (!PHONE_RE.test(phone)) return bad('Số điện thoại gồm 10 số, bắt đầu bằng 0.')
-  if (b.delivery === 'giao-hang' && !address) return bad('Vui lòng nhập địa chỉ nhận hàng.')
-  const province = b.delivery === 'giao-hang' ? provinceOf(b.province) : null
-  if (b.delivery === 'giao-hang' && !province) return bad('Vui lòng chọn tỉnh / thành phố nhận hàng.')
+  const province = addr ? provinceOf(addr.province) : null
 
   // Tấm sticker A5 / A4 mua thêm
   const sheets = {}
@@ -100,10 +106,11 @@ export async function POST(req) {
   if (!choices.length && b.choice) return bad(`${combo.name} đã kèm sẵn bộ sticker.`)
   if (wanted.length && choices.length && choice !== 'bo-sticker')
     return bad(`${combo.name} không chọn bộ sticker theo cách này.`)
-  if (wanted.length > Object.keys(STICKER_SETS).length) return bad('Bộ sticker không hợp lệ.')
+  const comboSets = setsForCombo(combo.slug) // bộ sticker của combo này
+  if (wanted.length > comboSets.length) return bad('Bộ sticker không hợp lệ.')
   const stickerSets = []
   for (const w of wanted) {
-    if (!(w?.key in STICKER_SETS) || stickerSets.some((x) => x.key === w.key))
+    if (!comboSets.includes(w?.key) || stickerSets.some((x) => x.key === w.key))
       return bad('Bộ sticker không hợp lệ.')
     const sq = int(w.qty)
     if (!(sq >= 1 && sq <= 999)) return bad('Số bộ sticker từ 1 đến 999.')
@@ -122,7 +129,7 @@ export async function POST(req) {
   if (!choices.length)
     for (const k of Object.keys(sheets)) {
       const v = b.sheetSets?.[k] ?? 'combo'
-      if (v !== 'combo' && !(v in STICKER_SETS)) return bad('Bộ sticker cho tấm mua thêm không hợp lệ.')
+      if (v !== 'combo' && !comboSets.includes(v)) return bad('Bộ sticker cho tấm mua thêm không hợp lệ.')
       sheetSets[k] = v
     }
 
@@ -214,8 +221,8 @@ export async function POST(req) {
     previews[key] = id
   }
 
-  // Vị trí nhận hàng khách ghim trên bản đồ (không bắt buộc): khoảng cách tới studio luôn tính lại ở đây
-  const geo = b.delivery === 'giao-hang' ? geoOf(b.geo) : null
+  // Vị trí nhận hàng khách ghim trên bản đồ: khoảng cách tới studio (và phí giao) luôn tính lại ở đây
+  const geo = addr?.geo ?? null
   const totals = quote({
     product: b.product,
     combo: b.combo,
@@ -247,7 +254,10 @@ export async function POST(req) {
       name,
       phone,
       province: province?.name ?? '',
-      address: b.delivery === 'giao-hang' ? address : '',
+      ward: addr?.wardName,
+      wardCode: addr?.ward,
+      street: addr?.street,
+      address: addr ? formatAddress(addr, false) : '', // "số nhà, phường / xã" (tỉnh nằm ở province)
       note: str(b.customer?.note, 500),
     },
     delivery: b.delivery,

@@ -1,22 +1,26 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
-import { createOrder, uploadSticker } from '../api.js'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { createOrder, paymentConfig, uploadSticker } from '../api.js'
 import { CHOICES, tierOf } from '../data/combos.js'
 import { A4, PRODUCTS, contentsOf, printArea, productFor } from '../data/products.js'
 import {
   DELIVERY,
   PAYMENTS,
   PRICING,
-  PROVINCES,
+  SERVICE,
   STUDIO,
   choicesOf,
+  cityTiers,
   findVoucher,
-  priceOf,
+  fmtKm,
+  provinceOf,
   quote,
-  shipFee,
+  shipText,
   vnd,
 } from '../data/pricing.js'
-import { STICKER_SETS, stickerArt } from '../data/stickerSets.js'
+import { formatAddress, isAddressOk, useAddressBook } from '../data/address.js'
+import { AddressSection } from '../components/AddressBook.jsx'
+import { STICKER_SETS, paperOf, setsFor, stickerArt } from '../data/stickerSets.js'
 import { patternFor } from '../data/patterns.js'
 import { WAIVER_VERSION } from '../data/consent.js'
 import { keepInArea, normalizeDesign, normalizeItem, onSide } from '../data/design.js'
@@ -24,18 +28,18 @@ import { useCustomStickers } from '../data/useCustomStickers.js'
 import { SizeChart, Stepper } from '../components/ProductParts.jsx'
 import Sticker from '../components/Sticker.jsx'
 import PaymentBox from '../components/PaymentBox.jsx'
-import NearbyShip from '../components/NearbyShip.jsx'
 import ProductVisual from '../components/ProductVisual.jsx'
 import DesignStudio from '../components/DesignStudio.jsx'
 import LiveTryOn from '../components/LiveTryOn.jsx'
 import { renderMockup } from '../data/mockup.js'
-import { ANYWEAR_PRIVACY_URL, anywearEnabled, useAnywearTryOn } from '../data/anywear.js'
+import { useAnywearTryOn } from '../data/anywear.js'
 import CustomStickers from '../components/CustomStickers.jsx'
 
 // Trang đặt hàng áo hoặc túi (trắng) trong bộ kit cơ bản – in chuyển nhiệt (Combo 1 / Combo 2).
-// Tên + giá, ảnh món (xem mặt trước / mặt sau, tự xếp thử sticker của bộ đang chọn) rồi 5 bước đánh số:
-// 1 Chọn combo → 2 Size & số lượng → 3 Chọn sticker (Combo 1: 1 trong 3 cách; Combo 2: bộ đi kèm; kèm tấm
-// mua thêm A5 / A4) → 4 Thiết kế của bạn (Phối thử, Live mặc thử) → 5 Nhận hàng & thanh toán → Đặt hàng.
+// Món và combo khách đã chọn ở trang chủ (bảng giá bộ kit → /basic/<món>?combo=…), trang này không cho chọn lại.
+// Tên + giá, ảnh món (xem mặt trước / mặt sau, tự xếp thử sticker của bộ đang chọn) rồi 4 bước đánh số:
+// 1 Size & số lượng → 2 Chọn sticker (Combo 1: 1 trong 3 cách; Combo 2: bộ đi kèm; kèm tấm mua thêm A5 / A4)
+// → 3 Thiết kế của bạn (mở trình phối; Mặc thử live chỉ có trong trình phối) → 4 Nhận hàng & thanh toán → Đặt hàng.
 // Điện thoại: thanh dính đáy với tạm tính và việc tiếp theo.
 // Sticker không tính tiền riêng; phí giao theo tỉnh (xem data/pricing.js).
 const PHONE_RE = /^0\d{9}$/
@@ -68,13 +72,59 @@ function loadFrames(tier) {
   }
 }
 
-function validate({ size, customer, delivery, province }) {
+// Phiên đặt hàng (lựa chọn, bản phối, khung A4) chỉ khôi phục khi quay lại đúng mục lịch sử của phiên đó: tải lại
+// trang, Back / Forward. Vào từ trang khác bằng link (vd. từ trang chủ) là một lần đặt mới, bỏ hết thay đổi cũ.
+// Lưu danh sách mã mục lịch sử (location.key) của phiên đang làm.
+const entriesKey = (tier) => `tl-entries:${tier}`
+function loadEntries(tier) {
+  try {
+    const v = JSON.parse(sessionStorage.getItem(entriesKey(tier)))
+    return Array.isArray(v) ? v : []
+  } catch {
+    return []
+  }
+}
+
+// Lựa chọn ở trang thiết kế (size, số lượng, cách làm sticker, bộ, tấm mua thêm) lưu theo gói, để tải lại trang
+// (cả trang thanh toán) không mất. Dữ liệu cũ / sai kiểu thì bỏ qua.
+const EMPTY_DRAFT = { size: null, qty: 1, choice: null, sets: {}, sheets: {}, sheetSets: {} }
+const draftKey = (tier) => `tl-draft:${tier}`
+function loadDraft(tier) {
+  try {
+    const d = JSON.parse(sessionStorage.getItem(draftKey(tier))) ?? {}
+    const counts = (m, max) =>
+      Object.fromEntries(
+        Object.entries(m && typeof m === 'object' ? m : {}).filter(
+          ([, n]) => Number.isInteger(n) && n >= 0 && n <= max
+        )
+      )
+    return {
+      size: typeof d.size === 'string' ? d.size : null,
+      qty: Number.isInteger(d.qty) && d.qty >= 1 && d.qty <= 999 ? d.qty : 1,
+      choice: typeof d.choice === 'string' ? d.choice : null,
+      sets: counts(d.sets, 999),
+      sheets: Object.fromEntries(
+        Object.entries(counts(d.sheets, PRICING.maxSheets)).filter(([k]) => k in PRICING.sheets)
+      ),
+      sheetSets: d.sheetSets && typeof d.sheetSets === 'object' ? d.sheetSets : {},
+    }
+  } catch {
+    return EMPTY_DRAFT
+  }
+}
+
+// Trang thanh toán. Giao tận nơi: cần một địa chỉ đủ thông tin trong sổ (người nhận, SĐT, tỉnh, phường / xã, số
+// nhà, vị trí ghim ở tỉnh của studio). Nhận tại studio: chỉ cần họ tên + số điện thoại người đến lấy.
+function validate({ customer, delivery, address }) {
   const e = {}
-  if (!size) e.size = 'Chọn size.'
+  if (delivery === 'giao-hang') {
+    if (!address) e.address = 'Thêm địa chỉ nhận hàng.'
+    else if (!isAddressOk(address))
+      e.address = 'Địa chỉ này còn thiếu thông tin: bấm Thay đổi → Sửa để bổ sung.'
+    return e
+  }
   if (!customer.name.trim()) e.name = 'Nhập họ tên người nhận.'
   if (!PHONE_RE.test(customer.phone.replace(/\s/g, ''))) e.phone = 'Số điện thoại gồm 10 số, bắt đầu bằng 0.'
-  if (delivery === 'giao-hang' && !province) e.province = 'Chọn tỉnh / thành phố nhận hàng.'
-  if (delivery === 'giao-hang' && !customer.address.trim()) e.address = 'Nhập địa chỉ nhận hàng.'
   return e
 }
 
@@ -174,25 +224,6 @@ function usePatternMask(src) {
   return { ready: !src || mask.src === src, cells: src && mask.src === src ? mask.cells : null }
 }
 
-const cap = (t) => `${t[0].toUpperCase()}${t.slice(1)}`
-// Thẻ combo: một dòng ngắn + tối đa 2 ý không lặp lại (giá nói một lần ở đầu bước nếu hai combo cùng giá)
-function comboCard(c, productKey, unit) {
-  if (choicesOf(c.slug).length)
-    return {
-      line: `${cap(unit)} trắng trơn, sticker do bạn quyết định`,
-      bullets: ['Tự vẽ, tải hình của bạn hoặc chọn 1 bộ sticker của shop', 'Hình tự tạo đã gồm trong giá'],
-    }
-  if (c.patterned)
-    return {
-      line: `${cap(unit)} in sẵn hoạ tiết đen trắng + 1 bộ sticker`,
-      bullets: [
-        `Chọn ${STICKER_SETS.map((st) => st.name).join(' hoặc ')}`,
-        'Hoạ tiết in sẵn đổi theo bộ bạn chọn',
-      ],
-    }
-  return { line: c.tagline, bullets: contentsOf(c, productKey).slice(0, 2) }
-}
-
 // Ảnh mockup một mặt (khối ẩn trong trang) → id ảnh đã tải lên, hoặc undefined
 async function uploadMockup(el, items, name) {
   if (!el || !items.length) return undefined
@@ -204,27 +235,59 @@ async function uploadMockup(el, items, name) {
   }
 }
 
-export default function OrderPage({ combos, combo, productKey, products, onProduct, user }) {
-  const [, setSearchParams] = useSearchParams()
+// checkout: trang thanh toán (/basic/<món>/thanh-toan). Cùng một component với trang thiết kế (/basic/<món>) nên
+// chuyển qua lại giữ nguyên lựa chọn, bản phối và hình đã tải lên.
+export default function OrderPage({ combo, productKey, user, checkout = false }) {
+  const navigate = useNavigate()
+  const location = useLocation()
+  const designPath = location.pathname.replace(/\/thanh-toan\/?$/, '')
+  const designHref = `${designPath}${location.search}`
   const tier = tierOf(combo)
   const product = productFor(PRODUCTS[productKey], combo)
   const hasSizes = product.sizes.length > 1
   const unit = product.unit
-  const tabs = ['Mô tả', hasSizes ? 'Bảng size' : 'Kích thước', 'Bảo quản']
+  // mô tả đã nằm ngay dưới tên món, tab chỉ còn thông tin thêm
+  const tabs = [hasSizes ? 'Bảng size' : 'Kích thước', 'Bảo quản']
   const uid = useId()
   const choices = choicesOf(combo.slug) // Combo 1: 3 cách làm sticker, chọn đúng 1
+  const comboSets = setsFor(combo.slug) // bộ sticker của combo này (Combo 1: Tết, Dễ thương…; Combo 2: Ăn vặt…)
 
+  // tải lại / Back về đúng phiên thì khôi phục; vào mới (vd. từ trang chủ) thì bắt đầu trống, các effect lưu bên dưới
+  // ghi đè phiên cũ
+  const [restore] = useState(() => loadEntries(tier.key).includes(location.key))
+  const entriesRef = useRef(null)
+  useEffect(() => {
+    const list = entriesRef.current ?? (restore ? loadEntries(tier.key) : [])
+    const next = list.includes(location.key) ? list : [...list, location.key].slice(-30)
+    entriesRef.current = next
+    try {
+      sessionStorage.setItem(entriesKey(tier.key), JSON.stringify(next))
+    } catch {
+      // trình duyệt chặn lưu trữ: bỏ qua
+    }
+  }, [location.key, tier.key, restore])
+  const [draft0] = useState(() => (restore ? loadDraft(tier.key) : EMPTY_DRAFT))
   const [sizeOpen, setSizeOpen] = useState(false)
-  const [sizeChoice, setSize] = useState(null)
+  const [sizeChoice, setSize] = useState(draft0.size)
   // Đổi áo ↔ túi ngay trên trang: size cũ không hợp lệ thì phải chọn lại, túi chỉ có một size
   const size = hasSizes ? (product.sizes.includes(sizeChoice) ? sizeChoice : null) : product.sizes[0]
   const color = product.colors[0] // áo và túi đều màu trắng
-  const [qty, setQty] = useState(1)
-  const [sets, setSets] = useState({}) // bộ sticker đi kèm đã chọn (Combo 1): { [key]: số bộ }
-  const [sheets, setSheets] = useState({}) // tấm sticker mua thêm: { a5, a4 }
+  const [qty, setQty] = useState(draft0.qty)
+  const [sets, setSets] = useState(draft0.sets) // bộ sticker đi kèm đã chọn (Combo 1): { [key]: số bộ }
+  const [sheets, setSheets] = useState(draft0.sheets) // tấm sticker mua thêm: { a5, a4 }
   // Combo 2: nội dung tấm mua thêm theo khổ: 'combo' (bộ đi kèm) hoặc khoá một bộ sticker của shop
-  const [sheetSets, setSheetSets] = useState({})
-  const [choiceKey, setChoice] = useState(null) // cách làm sticker của Combo 1
+  const [sheetSets, setSheetSets] = useState(draft0.sheetSets)
+  const [choiceKey, setChoice] = useState(draft0.choice) // cách làm sticker của Combo 1
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(
+        draftKey(tier.key),
+        JSON.stringify({ size: sizeChoice, qty, sets, sheets, sheetSets, choice: choiceKey })
+      )
+    } catch {
+      // trình duyệt chặn lưu trữ: bỏ qua
+    }
+  }, [tier.key, sizeChoice, qty, sets, sheets, sheetSets, choiceKey])
   const [side, setSide] = useState('front') // mặt đang xem
   const [customer, setCustomer] = useState(() => ({
     ...EMPTY_CUSTOMER,
@@ -232,9 +295,44 @@ export default function OrderPage({ combos, combo, productKey, products, onProdu
     phone: user?.phone ?? '',
   }))
   const [delivery, setDelivery] = useState('giao-hang')
-  const [province, setProvince] = useState('')
-  const [geo, setGeo] = useState(null) // nơi nhận khách ghim trên bản đồ (miễn phí giao gần studio)
-  const [payment, setPayment] = useState('cod')
+  // Sổ địa chỉ (tài khoản / trình duyệt) và địa chỉ đang chọn; chưa chọn thì dùng địa chỉ mặc định
+  const book = useAddressBook(user)
+  const [addrId, setAddrId] = useState(null)
+  const address = book.list.find((a) => a.id === addrId) ?? book.list.find((a) => a.isDefault) ?? null
+  const shipTo = delivery === 'giao-hang' ? address : null
+  const [payment, setPaymentState] = useState('cod')
+  // Cài đặt nhận chuyển khoản thật của studio (tải khi mở trang thanh toán): đã cài tài khoản thì chuyển khoản lên
+  // đầu và chọn sẵn (trừ khi khách đã tự chọn), câu mô tả nói đúng có tự xác nhận khi tiền về hay không
+  const [payCfg, setPayCfg] = useState(null)
+  const payTouched = useRef(false)
+  const setPayment = (k) => {
+    payTouched.current = true
+    setPaymentState(k)
+  }
+  useEffect(() => {
+    if (!checkout || payCfg) return
+    let alive = true
+    paymentConfig().then((c) => {
+      if (!alive) return
+      setPayCfg(c)
+      if (c.transfer && !payTouched.current) setPaymentState('chuyen-khoan')
+    })
+    return () => {
+      alive = false
+    }
+  }, [checkout, payCfg])
+  const payList = PAYMENTS.filter((p) => p.checkout !== false).sort((a, b) =>
+    payCfg?.transfer ? (b.key === 'chuyen-khoan') - (a.key === 'chuyen-khoan') : 0
+  )
+  const paymentHint = (p) =>
+    p.key !== 'chuyen-khoan' || !payCfg
+      ? p.hint
+      : !payCfg.transfer
+        ? 'Studio gửi số tài khoản qua điện thoại / Zalo khi xác nhận đơn.'
+        : payCfg.autoConfirm
+          ? 'Quét mã VietQR bằng app của hơn 40 ngân hàng, MoMo hoặc ZaloPay. Đơn được xác nhận tự động ngay khi tiền về.'
+          : 'Quét mã VietQR bằng app ngân hàng, MoMo hoặc ZaloPay; studio xác nhận khi nhận được tiền.'
+  const qrPay = payment === 'chuyen-khoan' && !!payCfg?.transfer
   const [voucherInput, setVoucherInput] = useState('')
   const [voucher, setVoucher] = useState(null)
   const [voucherMsg, setVoucherMsg] = useState(null) // { type: 'ok' | 'error', text }
@@ -242,8 +340,8 @@ export default function OrderPage({ combos, combo, productKey, products, onProdu
   const [shuffle, setShuffle] = useState(0) // "Tự xếp lại" ảnh xếp thử
   const [zoomSet, setZoomSet] = useState(null) // bộ sticker đang phóng to xem cả tấm
   const [errors, setErrors] = useState({})
-  const [designs, setDesigns] = useState(() => loadDesigns(tier.key))
-  const [frames, setFramesAll] = useState(() => loadFrames(tier.key))
+  const [designs, setDesigns] = useState(() => (restore ? loadDesigns(tier.key) : {}))
+  const [frames, setFramesAll] = useState(() => (restore ? loadFrames(tier.key) : {}))
   const [studio, setStudio] = useState(false)
   const [live, setLive] = useState(false) // live mặc thử áo bằng camera
   const visualRef = useRef(null)
@@ -263,7 +361,10 @@ export default function OrderPage({ combos, combo, productKey, products, onProdu
   }, [user])
 
   useEffect(() => {
-    if (placed) placedRef.current?.focus()
+    if (!placed) return
+    // trang thanh toán ngắn lại sau khi đặt: đưa đầu khung kết quả (mã QR / mã đơn) lên đầu màn hình
+    placedRef.current?.focus({ preventScroll: true })
+    placedRef.current?.scrollIntoView({ block: 'start' })
   }, [placed])
 
   // Bản phối của món đang xem; lưu sticker thư viện vào sessionStorage
@@ -301,9 +402,10 @@ export default function OrderPage({ combos, combo, productKey, products, onProdu
   // Bộ sticker của shop: Combo 1 (cách bộ có sẵn) chọn đúng 1 bộ; Combo 2 kèm 1 bộ, mặc định bộ đầu tiên.
   // Mỗi áo / túi 1 bộ
   const setsOn = pickSet || !choices.length
-  const pickedKey = Object.keys(sets).find((k) => STICKER_SETS.some((st) => st.key === k)) ?? null
-  const setKey = setsOn ? (pickedKey ?? (choices.length ? null : (STICKER_SETS[0]?.key ?? null))) : null
-  const chosenSets = setKey ? STICKER_SETS.filter((st) => st.key === setKey) : []
+  // bộ đã chọn phải thuộc combo đang xem (đổi Combo 1 ↔ 2 thì chọn lại)
+  const pickedKey = Object.keys(sets).find((k) => comboSets.some((st) => st.key === k)) ?? null
+  const setKey = setsOn ? (pickedKey ?? (choices.length ? null : (comboSets[0]?.key ?? null))) : null
+  const chosenSets = setKey ? comboSets.filter((st) => st.key === setKey) : []
   const setsQty = chosenSets.length ? qty : 0
   const chooseOneSet = (key) => setSets({ [key]: 1 })
   // Dùng sticker của một bộ trong trình phối: bộ đó thành bộ được chọn (Combo 1, cách bộ sticker có sẵn)
@@ -313,8 +415,16 @@ export default function OrderPage({ combos, combo, productKey, products, onProdu
   const myActive = custom.active.filter(ofChoice)
   const myDone = custom.done.filter(ofChoice)
   const sheetCount = Object.values(sheets).reduce((n, x) => n + (x || 0), 0)
-  const q = quote({ product: productKey, combo: combo.slug, qty, sheets, delivery, province, voucher, geo })
-  const nearStudio = delivery === 'giao-hang' && province === STUDIO.province // hiện ô ghim vị trí
+  const q = quote({
+    product: productKey,
+    combo: combo.slug,
+    qty,
+    sheets,
+    delivery,
+    province: shipTo?.province,
+    voucher,
+    geo: shipTo?.geo,
+  })
   // Có hình tự tải lên / tự vẽ thì phải ký cam kết bản quyền; đang tải hình thì chưa cho đặt
   const needsWaiver = (allowDraw || allowUpload) && myActive.length > 0
   const waiverOk = waiver.accepted && waiver.signedName.trim() !== ''
@@ -343,10 +453,11 @@ export default function OrderPage({ combos, combo, productKey, products, onProdu
   const sideItems = (s) => onSide(visibleDesign, s)
   // Combo 2: áo / túi in sẵn hoạ tiết theo bộ sticker đi kèm (Bộ Ăn vặt → xe đẩy, Bộ Giáng sinh → cây thông)
   const patternArt = patternFor(combo, productKey, setKey)
-  // Live mặc thử áo: Anywear (AI của Decart) nếu nạp được widget, không thì áo 3D tự làm
+  // Live mặc thử áo (chỉ mở trong trình phối): Anywear (AI của Decart) nếu nạp được widget, không thì áo 3D tự làm
+  const hasFront = !!patternArt || sideItems('front').length > 0
   const tryOn = useAnywearTryOn({
     enabled: productKey === 'ao',
-    hasDesign: !!patternArt || sideItems('front').length > 0,
+    hasDesign: hasFront,
     makeImage: () =>
       renderMockup(exportRefs.front.current.querySelector('.tee-visual'), sideItems('front'), 1000, {
         baseSrc: product.cutout,
@@ -358,9 +469,10 @@ export default function OrderPage({ combos, combo, productKey, products, onProdu
   const v = findVoucher(voucher)
   const visual = { productKey, color, pattern: combo.patterned, patternArt }
 
-  // Ảnh món tự xếp thử 4 sticker của bộ đang chọn khi khách chưa phối (chỉ để xem, không vào đơn;
-  // mở Phối thử thì các sticker này thành bản phối để khách sửa / giữ)
-  const previewSet = setKey ? STICKER_SETS.find((st) => st.key === setKey) : null
+  // Ảnh món tự xếp thử 4 sticker của bộ khách vừa tự bấm chọn khi chưa phối (chỉ để xem, không vào đơn;
+  // mở Phối thử thì các sticker này thành bản phối để khách sửa / giữ).
+  // Mới vào trang (chưa tự chọn bộ, kể cả bộ mặc định của Combo 2) thì áo / túi trắng trơn, không xếp ví dụ.
+  const previewSet = pickedKey && setKey ? comboSets.find((st) => st.key === setKey) : null
   const patternMask = usePatternMask(patternArt?.src ?? null)
   const autoPreview = useMemo(
     () =>
@@ -376,33 +488,158 @@ export default function OrderPage({ combos, combo, productKey, products, onProdu
     setStudio(true)
   }
 
+  // Bước 2 (Combo 1): chọn cách xong thì tải hình / chọn bộ / vẽ đều làm trong trình phối; ở đây chỉ báo đã có gì
+  const methodStatus = pickSet
+    ? chosenSets[0]
+      ? `Đã chọn ${chosenSets[0].name}`
+      : 'Chưa chọn bộ sticker'
+    : allowUpload
+      ? myActive.length
+        ? `Đã tải ${myActive.length} hình`
+        : 'Chưa có hình nào'
+      : myActive.length
+        ? `Đã vẽ ${myActive.length} hình`
+        : 'Chưa có hình vẽ'
+  const methodHint = pickSet
+    ? `${
+        chosenSets[0]
+          ? `Xếp sticker lên ${unit} hoặc đổi bộ trong trình phối`
+          : `Chọn 1 trong ${comboSets.length} bộ của shop rồi xếp lên ${unit} trong trình phối`
+      }${qty > 1 ? `, mỗi ${unit} kèm 1 bộ` : ''}.`
+    : allowUpload
+      ? myActive.length
+        ? `Tải thêm hoặc xếp lại hình trên ${unit} trong trình phối.`
+        : `Tải hình lên, tách nền rồi xếp lên ${unit} trong trình phối.`
+      : myActive.length
+        ? `Vẽ thêm hoặc sửa hình trên ${unit} trong trình phối.`
+        : `Vẽ thẳng lên ${unit} trong trình phối.`
+  const methodCta = pickSet
+    ? chosenSets[0]
+      ? 'Mở trình phối'
+      : 'Chọn bộ trong trình phối'
+    : allowUpload
+      ? myActive.length
+        ? 'Mở trình phối'
+        : 'Tải hình trong trình phối'
+      : myActive.length
+        ? 'Mở trình phối'
+        : 'Vẽ trong trình phối'
+
   // Dấu ✓ của từng bước
-  const samePrice = new Set(combos.map((c) => priceOf(productKey, c.slug))).size === 1
   const stickerDone = choices.length
     ? !!choice && (!pickSet || !!setKey) && (!(allowDraw || allowUpload) || myDone.length > 0)
     : !!setKey
   const checkoutDone =
-    !!customer.name.trim() &&
-    PHONE_RE.test(customer.phone.replace(/\s/g, '')) &&
-    (delivery === 'studio' || (!!province && !!customer.address.trim()))
+    delivery === 'giao-hang'
+      ? isAddressOk(address)
+      : !!customer.name.trim() && PHONE_RE.test(customer.phone.replace(/\s/g, ''))
 
-  // Thanh dính đáy (điện thoại) ẩn khi nút Đặt hàng thật đang hiện trên màn hình
+  // Thanh dính đáy (điện thoại): nút dẫn tới việc còn thiếu theo thứ tự các bước, đủ hết thì là Đặt hàng
+  const stickerTodo =
+    choices.length && !choice
+      ? 'Chọn cách làm sticker'
+      : setsOn && !setKey
+        ? 'Chọn bộ sticker'
+        : allowUpload && !myDone.length
+          ? 'Tải hình của bạn'
+          : allowDraw && !myDone.length
+            ? 'Vẽ hình của bạn'
+            : needsWaiver && !waiverOk
+              ? 'Ký cam kết bản quyền'
+              : null
+  // trang thiết kế: size → sticker; trang thanh toán: người nhận / địa chỉ
+  const nextTodo = checkout
+    ? !checkoutDone
+      ? {
+          label:
+            delivery === 'studio'
+              ? 'Điền người lấy hàng'
+              : address
+                ? 'Bổ sung địa chỉ'
+                : 'Thêm địa chỉ nhận hàng',
+          target: `${uid}-co-form`,
+        }
+      : null
+    : hasSizes && !size
+      ? { label: 'Chọn size', target: `${uid}-step-size` }
+      : stickerTodo
+        ? { label: stickerTodo, target: `${uid}-step-sticker` }
+        : null
+  const goTo = (id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+
+  // Thanh dính đáy (điện thoại) ẩn khi nút chính thật (Tiếp tục / Đặt hàng) đang hiện trên màn hình
   const actionsRef = useRef(null)
   const [actionsVisible, setActionsVisible] = useState(false)
   useEffect(() => {
     const el = actionsRef.current
+    setActionsVisible(false)
     if (!el || typeof IntersectionObserver === 'undefined') return
     const io = new IntersectionObserver(([e]) => setActionsVisible(e.isIntersecting), { threshold: 0.2 })
     io.observe(el)
     return () => io.disconnect()
-  }, [placed])
+  }, [placed, checkout])
 
-  // Combo lưu trên URL (?combo=combo-2), combo đầu tiên của gói thì để URL gọn
-  function pickCombo(slug) {
-    setSearchParams(slug === combos[0].slug ? {} : { combo: slug }, {
-      replace: true,
-      state: { keepScroll: true },
-    })
+  // ---------- Trang thiết kế → trang thanh toán ----------
+  // Lỗi phần thiết kế (bước 1–2): size, cách làm sticker / bộ / hình, cam kết bản quyền
+  const DESIGN_KEYS = ['size', 'choice', 'waiver']
+  function designErrors() {
+    const e = {}
+    if (!size) e.size = 'Chọn size.'
+    if (choices.length && !choice) e.choice = `${combo.name}: chọn 1 trong 3 cách làm sticker.`
+    else if (pickSet && !setsQty) e.choice = 'Chọn 1 bộ sticker có sẵn trong trình phối.'
+    else if (allowDraw && !myDone.length) e.choice = 'Vẽ ít nhất 1 hình trong trình phối.'
+    else if (allowUpload && !myDone.length) e.choice = 'Tải lên ít nhất 1 hình trong trình phối.'
+    if (needsWaiver && !waiverOk) e.waiver = 'Hãy tick đồng ý và ghi họ tên để ký cam kết.'
+    return e
+  }
+  // Cuộn tới và đặt con trỏ vào ô / nút đầu tiên còn thiếu; đã chọn cách làm mà còn thiếu bộ / hình thì trỏ về
+  // nút mở trình phối ở bước 2
+  function focusFirst(e, keys) {
+    const first = keys.find((k) => e[k])
+    if (!first) return false
+    const el = document.getElementById(first === 'choice' && choice ? `${uid}-choice-go` : `${uid}-${first}`)
+    const target = el?.matches('input, select, textarea, button')
+      ? el
+      : el?.querySelector('input, select, textarea, button')
+    ;(target ?? el)?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+    target?.focus({ preventScroll: true })
+    return true
+  }
+  function goCheckout({ replace = false } = {}) {
+    const e = designErrors()
+    setErrors(e)
+    setSubmitError(null)
+    if (focusFirst(e, DESIGN_KEYS)) return
+    navigate(`${designPath}/thanh-toan${location.search}`, { replace, state: { fromDesign: true } })
+  }
+  // Về trang thiết kế: vừa từ đó sang thì lùi lịch sử (giữ vị trí cuộn); thiếu thông tin thì báo lỗi ở đó
+  function backToDesign(needsDesign = false) {
+    if (location.state?.fromDesign && !needsDesign) navigate(-1)
+    else navigate(designHref, { replace: true, state: needsDesign ? { needsDesign: true } : undefined })
+  }
+  // Mở thẳng trang thanh toán (tải lại, link) mà phần thiết kế chưa đủ (hình tải lên không giữ qua lần tải lại)
+  useEffect(() => {
+    if (!checkout || placed) return
+    const e = designErrors()
+    if (!Object.keys(e).length) return
+    setErrors(e)
+    backToDesign(true)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [checkout])
+  useEffect(() => {
+    if (checkout || !location.state?.needsDesign) return
+    // chờ trang cuộn lên đầu (ScrollManager) rồi mới trỏ tới chỗ còn thiếu
+    const t = setTimeout(() => focusFirst(designErrors(), DESIGN_KEYS), 120)
+    return () => clearTimeout(t)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [checkout, location.key])
+  // Rời trang thanh toán sau khi đặt xong: trang thiết kế bắt đầu đơn mới
+  useEffect(() => {
+    if (!checkout && placed) setPlaced(null)
+  }, [checkout, placed])
+  function orderAgain() {
+    setPlaced(null)
+    navigate(designHref)
   }
 
   function setField(k, value) {
@@ -426,25 +663,16 @@ export default function OrderPage({ combos, combo, productKey, products, onProdu
   }
 
   async function placeOrder() {
-    const e = validate({ size, customer, delivery, province })
-    if (choices.length && !choice) e.choice = `${combo.name}: chọn 1 trong 3 cách làm sticker.`
-    else if (pickSet && !setsQty) e.choice = 'Chọn 1 bộ sticker có sẵn của shop.'
-    else if (allowDraw && !myDone.length) e.choice = 'Vẽ ít nhất 1 hình trong Phối thử → Vẽ.'
-    else if (allowUpload && !myDone.length) e.choice = 'Tải lên ít nhất 1 hình của bạn.'
-    if (needsWaiver && !waiverOk) e.waiver = 'Hãy tick đồng ý và ghi họ tên để ký cam kết.'
+    // phần thiết kế bị sửa thiếu (vd. trong trình phối bỏ hết hình) thì quay về trang thiết kế báo lỗi
+    const de = designErrors()
+    if (Object.keys(de).length) {
+      setErrors(de)
+      return backToDesign(true)
+    }
+    const e = validate({ customer, delivery, address })
     setErrors(e)
     setSubmitError(null)
-    const first = ['size', 'choice', 'waiver', 'name', 'phone', 'province', 'address'].find((k) => e[k])
-    if (first) {
-      // cuộn tới và đặt con trỏ vào ô / nút đầu tiên còn thiếu
-      const el = document.getElementById(`${uid}-${first}`)
-      const target = el?.matches('input, select, textarea, button')
-        ? el
-        : el?.querySelector('input, select, textarea, button')
-      ;(target ?? el)?.scrollIntoView({ block: 'center', behavior: 'smooth' })
-      target?.focus({ preventScroll: true })
-      return
-    }
+    if (focusFirst(e, ['address', 'name', 'phone'])) return
     setBusy(true)
     try {
       // Ảnh mockup mặt trước / mặt sau kèm sticker gửi kèm đơn để studio biết vị trí ép (lỗi vẫn đặt hàng được)
@@ -484,11 +712,20 @@ export default function OrderPage({ combos, combo, productKey, products, onProdu
         sheets,
         sheetSets: choices.length ? undefined : sheetSets,
         delivery,
-        province: delivery === 'giao-hang' ? province : undefined,
-        geo: nearStudio && geo ? geo : undefined,
+        province: shipTo?.province,
+        geo: shipTo?.geo ?? undefined,
         payment,
         voucher,
-        customer: { ...customer, phone: customer.phone.replace(/\s/g, '') },
+        // giao tận nơi: người nhận + địa chỉ lấy từ sổ địa chỉ; nhận tại studio: người đến lấy
+        customer: shipTo
+          ? {
+              name: shipTo.name,
+              phone: shipTo.phone,
+              ward: shipTo.ward,
+              street: shipTo.street,
+              note: customer.note,
+            }
+          : { name: customer.name, phone: customer.phone.replace(/\s/g, ''), note: customer.note },
         customStickers: needsWaiver
           ? myDone.map((c) => ({ id: c.id, cut: !!(c.useCut && c.cut), drawn: !!c.drawn }))
           : [],
@@ -520,11 +757,11 @@ export default function OrderPage({ combos, combo, productKey, products, onProdu
             return { name: content ? `${s.name} · ${content.name}` : s.name, qty: sheets[k] }
           }),
         customCount: needsWaiver ? myDone.length : 0,
-        delivery:
-          DELIVERY.find((d) => d.key === delivery).label +
-          (delivery === 'giao-hang' ? ` · ${PROVINCES.find((p) => p.key === province)?.name}` : ''),
+        delivery: shipTo
+          ? `${DELIVERY.find((d) => d.key === delivery).label} · ${shipTo.name}, ${formatAddress(shipTo)}`
+          : `${DELIVERY.find((d) => d.key === delivery).label} · ${customer.name}`,
         payment: PAYMENTS.find((p) => p.key === payment).label,
-        phone: customer.phone,
+        phone: shipTo?.phone ?? customer.phone,
       })
       // Hình đã gắn vào đơn này, đơn sau phải tải và ký lại
       custom.reset()
@@ -560,132 +797,495 @@ export default function OrderPage({ combos, combo, productKey, products, onProdu
     )
   }
 
-  // Phí giao: chọn tỉnh rồi thì nói đúng phí tới tỉnh đó, chưa chọn thì chỉ nói phí theo tỉnh
-  const provinceName = PROVINCES.find((p) => p.key === province)?.name
-  const shipText = !province
-    ? `Phí theo tỉnh, chọn tỉnh bên dưới. Miễn phí cho đơn từ ${vnd(PRICING.freeShipFrom)}.`
-    : q.shipping === 0
-      ? `Giao tới ${provinceName}: miễn phí cho đơn này.`
-      : `Giao tới ${provinceName}: ${vnd(shipFee(province))}. Miễn phí cho đơn từ ${vnd(PRICING.freeShipFrom)}.`
+  // Phí giao: đã có địa chỉ thì nói đúng phí tới địa chỉ đó, chưa có thì nói cách tính
+  const shipMax = Math.max(...Object.values(PRICING.shipping), ...PRICING.cityShipping.map((t) => t.fee))
+  const toName = shipTo ? (provinceOf(shipTo.province)?.name ?? '') : ''
+  const shipText =
+    !shipTo || q.shippingPending
+      ? `Miễn phí trong ${PRICING.freeShipRadiusKm} km quanh studio; xa hơn tính theo khoảng cách / tỉnh.`
+      : q.shipping === 0
+        ? q.nearby
+          ? `Cách studio ${fmtKm(q.distanceKm)} km: miễn phí giao.`
+          : 'Miễn phí giao cho đơn này.'
+        : q.distanceKm != null
+          ? `Cách studio ${fmtKm(q.distanceKm)} km: ${vnd(q.shipping)}.`
+          : `Giao tới ${toName}: ${vnd(q.shipping)}.`
+
+  // Trang thanh toán, thẻ "Đơn hàng của bạn": sticker gì, in mặt nào
+  const stickerLine = chosenSets[0]
+    ? `${chosenSets[0].name}${qty > 1 ? ` × ${qty}` : ''}`
+    : choice
+      ? `${CHOICES[choice].name}${myDone.length ? ` · ${myDone.length} hình` : ''}`
+      : '—'
+  const printSides =
+    sideItems('front').length && sideItems('back').length
+      ? 'Mặt trước + mặt sau'
+      : sideItems('back').length
+        ? 'Mặt sau'
+        : sideItems('front').length
+          ? 'Mặt trước'
+          : 'Chưa xếp sticker'
 
   return (
-    <div className="page product tee-page">
-      <div className="pp-grid">
-        {/* ---------- Đầu trang: tên, giá (điện thoại: hiện trước ảnh) ---------- */}
-        <header className="pp-head">
-          <nav className="crumbs" aria-label="Đường dẫn">
-            <Link to="/">Trang chủ</Link>
-            <span aria-hidden="true">›</span>
-            <Link to="/#combo">{tier.name}</Link>
-            <span aria-hidden="true">›</span>
-            <span aria-current="page">{product.name}</span>
-          </nav>
-          <p className="pp-combo-tag">{combo.name}</p>
-          <h1 className="pp-title">{product.title}</h1>
-          <p className="pp-price">
-            {vnd(q.unit)} <small>/ {unit}</small>
-            <span className="pp-price-tag">Đã gồm sticker</span>
-          </p>
-          <p className="pp-blurb">{product.blurb}</p>
-        </header>
-
-        {/* ---------- Ảnh món, xem mặt trước / mặt sau ---------- */}
-        <div className="pp-gallery">
-          <div className="pp-main tee-main" ref={visualRef}>
-            <ProductVisual
-              {...visual}
-              side={side}
-              design={galleryDesign}
-              alt={`${product.title}, ${side === 'back' ? 'mặt sau' : 'mặt trước'}`}
-            />
-            {combo.patterned && (
-              <span className="tee-badge">
-                <span className="tee-badge-swatch" aria-hidden="true" />
-                In sẵn hoạ tiết {patternArt ? patternArt.name : 'đen trắng'}
-              </span>
-            )}
-            {visibleDesign.length > 0 ? (
-              <span className="pp-view-tag">Bản phối của bạn</span>
-            ) : (
-              autoPreview.length > 0 &&
-              side === 'front' && <span className="pp-view-tag">Xếp thử {previewSet.name}</span>
-            )}
-            <div className="side-switch" role="group" aria-label="Xem mặt">
-              {SIDES.map(([k, label]) => (
-                <button key={k} type="button" aria-pressed={side === k} onClick={() => setSide(k)}>
-                  {label}
-                  {sideItems(k).length > 0 && <b>{sideItems(k).length}</b>}
-                </button>
-              ))}
-            </div>
-            {productKey === 'ao' && (
-              <button
-                type="button"
-                className="pp-try"
-                onClick={() => tryOn.start()}
-                disabled={tryOn.busy}
-                title={anywearEnabled ? 'Live mặc thử do Anywear của Decart cung cấp' : undefined}
-              >
-                <CameraIcon />
-                {tryOn.busy ? 'Đang mở…' : 'Thử mặc'}
+    <div className={`page product tee-page${checkout ? ' co-page' : ''}`}>
+      {checkout ? (
+        <div className="pp-grid co-grid">
+          <header className="co-head">
+            <nav className="crumbs" aria-label="Đường dẫn">
+              <Link to="/">Trang chủ</Link>
+              <span aria-hidden="true">›</span>
+              <Link to="/#combo">{tier.name}</Link>
+              <span aria-hidden="true">›</span>
+              <Link to={designHref}>{product.name}</Link>
+              <span aria-hidden="true">›</span>
+              <span aria-current="page">Thanh toán</span>
+            </nav>
+            {!placed && (
+              <button type="button" className="co-back" onClick={() => backToDesign()}>
+                <span aria-hidden="true">←</span> Quay lại thiết kế
               </button>
             )}
-          </div>
-          <div className="pp-under">
-            <p className="pp-kit-line">
-              <strong>Trong bộ kit:</strong> {contentsOf(combo, productKey).join(' + ')}
-            </p>
-            {autoPreview.length > 0 && (
-              <button type="button" className="link" onClick={() => setShuffle((n) => n + 1)}>
-                Tự xếp lại
-              </button>
-            )}
-          </div>
-        </div>
-
-        {/* ---------- Các bước đặt hàng ---------- */}
-        <div className="pp-info">
+          </header>
           {placed ? (
-            <OrderPlaced placed={placed} panelRef={placedRef} onAgain={() => setPlaced(null)} />
+            <div className="co-placed">
+              <OrderPlaced placed={placed} panelRef={placedRef} onAgain={orderAgain} />
+            </div>
           ) : (
             <>
-              {/* 1. Chọn combo */}
-              <Step
-                n={1}
-                title="Chọn combo"
-                done
-                note={samePrice ? `Hai combo cùng giá ${vnd(q.unit)} / ${unit}` : null}
-              >
-                <div className="tee-combos" role="radiogroup" aria-label="Combo">
-                  {combos.map((c) => {
-                    const card = comboCard(c, productKey, unit)
-                    return (
-                      <label key={c.slug} className="tee-combo">
+              {/* Trái: thông tin nhận hàng */}
+              <section className="co-card co-form" id={`${uid}-co-form`} aria-labelledby={`${uid}-co-form-h`}>
+                <h1 className="co-h" id={`${uid}-co-form-h`}>
+                  Thông tin nhận hàng
+                </h1>
+                <p className="co-notice">
+                  <strong>Lưu ý:</strong> nhập địa chỉ theo đơn vị hành chính mới (tỉnh / thành phố → phường /
+                  xã, không còn quận / huyện). Chưa chắc địa chỉ mới thì ghi thêm địa chỉ cũ vào ô Ghi chú đơn
+                  hàng.
+                </p>
+                <fieldset className="tee-fieldset">
+                  <legend className="opt-label">Hình thức nhận</legend>
+                  <div className="tee-radios tee-radios-2">
+                    {DELIVERY.map((d) => (
+                      <label key={d.key} className="tee-radio">
                         <input
                           type="radio"
-                          name={`${uid}-combo`}
-                          value={c.slug}
-                          checked={c.slug === combo.slug}
-                          onChange={() => pickCombo(c.slug)}
+                          name={`${uid}-delivery`}
+                          checked={delivery === d.key}
+                          onChange={() => setDelivery(d.key)}
                         />
-                        <span className="tee-combo-head">
-                          <strong>{c.name}</strong>
-                          {!samePrice && <span>{vnd(priceOf(productKey, c.slug) ?? 0)}</span>}
+                        <span>
+                          {d.label}
+                          <small>
+                            {d.key === 'giao-hang'
+                              ? shipText
+                              : STUDIO.address
+                                ? `Miễn phí · ${STUDIO.address}`
+                                : 'Miễn phí · studio gọi hẹn giờ lấy hàng.'}
+                          </small>
                         </span>
-                        <span className="tee-combo-tag">{card.line}</span>
-                        <ul>
-                          {card.bullets.map((it) => (
-                            <li key={it}>{it}</li>
-                          ))}
-                        </ul>
                       </label>
-                    )
-                  })}
-                </div>
-              </Step>
+                    ))}
+                  </div>
+                  <ShipTable />
+                </fieldset>
 
-              {/* 2. Size & số lượng */}
-              <Step n={2} title={hasSizes ? 'Size & số lượng' : 'Số lượng'} done={!hasSizes || !!size}>
+                {/* Địa chỉ nhận hàng tách riêng như sổ địa chỉ (Shopee); nhận tại studio thì chỉ cần người lấy hàng */}
+                {delivery === 'giao-hang' ? (
+                  <div className="tee-fieldset">
+                    <p className="opt-label" id={`${uid}-address-label`}>
+                      Địa chỉ nhận hàng
+                    </p>
+                    <AddressSection
+                      id={`${uid}-address`}
+                      book={book}
+                      selected={address}
+                      onSelect={(id) => {
+                        setAddrId(id)
+                        if (errors.address) setErrors((e) => ({ ...e, address: undefined }))
+                      }}
+                      error={errors.address}
+                      errorId={`${uid}-address-err`}
+                      prefill={{ name: customer.name, phone: customer.phone }}
+                    />
+                  </div>
+                ) : (
+                  <fieldset className="tee-fieldset">
+                    <legend className="opt-label">Người đến lấy hàng</legend>
+                    {field('name', 'Họ tên', { autoComplete: 'name' })}
+                    {field('phone', 'Số điện thoại', { type: 'tel', inputMode: 'tel', autoComplete: 'tel' })}
+                  </fieldset>
+                )}
+                {field('note', 'Ghi chú đơn hàng (không bắt buộc)', {
+                  as: 'textarea',
+                  rows: 3,
+                  placeholder: 'Vd. giờ nhận hàng, địa chỉ cũ trước khi sáp nhập…',
+                })}
+              </section>
+
+              {/* Phải: đơn hàng của bạn + thanh toán */}
+              <aside className="co-side" aria-labelledby={`${uid}-co-sum-h`}>
+                <div className="co-card co-summary">
+                  <h2 className="co-h" id={`${uid}-co-sum-h`}>
+                    Đơn hàng của bạn
+                  </h2>
+                  <div className="co-item">
+                    <div className="co-thumb" aria-hidden="true">
+                      <ProductVisual {...visual} side={designSide} design={visibleDesign} />
+                    </div>
+                    <div className="co-item-main">
+                      <p className="co-item-name">
+                        {product.title}
+                        <small>{combo.name}</small>
+                      </p>
+                      <p className="co-item-price">
+                        {vnd(q.unit)} <small>/ {unit}</small>
+                      </p>
+                      <Stepper
+                        value={qty}
+                        min={1}
+                        label={`Số lượng ${unit}`}
+                        onChange={(n) => setQty(clampInt(n, 1, 999))}
+                      />
+                    </div>
+                  </div>
+                  <dl className="co-specs">
+                    {hasSizes && (
+                      <div>
+                        <dt>Size</dt>
+                        <dd>{size}</dd>
+                      </div>
+                    )}
+                    <div>
+                      <dt>Màu {unit}</dt>
+                      <dd>{color.name}</dd>
+                    </div>
+                    {patternArt && (
+                      <div>
+                        <dt>Hoạ tiết in sẵn</dt>
+                        <dd>{patternArt.name}</dd>
+                      </div>
+                    )}
+                    <div>
+                      <dt>Sticker</dt>
+                      <dd>{stickerLine}</dd>
+                    </div>
+                    <div>
+                      <dt>Vị trí in</dt>
+                      <dd>{printSides}</dd>
+                    </div>
+                    <div>
+                      <dt>Cách in</dt>
+                      <dd>In chuyển nhiệt</dd>
+                    </div>
+                  </dl>
+                  <div className="co-item-actions">
+                    <button type="button" className="btn btn-dark btn-sm" onClick={openStudio}>
+                      Chỉnh sửa thiết kế
+                    </button>
+                    <button type="button" className="link" onClick={() => backToDesign()}>
+                      Đổi size, sticker
+                    </button>
+                  </div>
+                  <div className="tee-voucher">
+                    {voucher ? (
+                      <p className="tee-voucher-on">
+                        Mã <strong>{voucher}</strong> · {v.label}
+                        <button type="button" className="link" onClick={removeVoucher}>
+                          Bỏ mã
+                        </button>
+                      </p>
+                    ) : voucherOpen ? (
+                      <>
+                        <label className="opt-label" htmlFor={`${uid}-voucher`}>
+                          Mã giảm giá
+                        </label>
+                        <div className="tee-voucher-row">
+                          <input
+                            id={`${uid}-voucher`}
+                            // vừa bấm "Có mã giảm giá?" thì con trỏ vào luôn ô nhập
+                            autoFocus
+                            value={voucherInput}
+                            placeholder="Nhập mã"
+                            autoCapitalize="characters"
+                            autoComplete="off"
+                            onChange={(ev) => setVoucherInput(ev.target.value)}
+                            onKeyDown={(ev) => {
+                              if (ev.key === 'Enter') {
+                                ev.preventDefault()
+                                applyVoucher()
+                              }
+                            }}
+                          />
+                          <button type="button" className="btn btn-glass btn-sm" onClick={applyVoucher}>
+                            Áp dụng
+                          </button>
+                        </div>
+                      </>
+                    ) : (
+                      <button
+                        type="button"
+                        className="link"
+                        onClick={() => {
+                          setVoucherOpen(true)
+                        }}
+                      >
+                        Có mã giảm giá?
+                      </button>
+                    )}
+                    {voucherMsg && (
+                      <p className={voucherMsg.type === 'ok' ? 'tee-voucher-ok' : 'field-err'} role="status">
+                        {voucherMsg.text}
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Bảng tính giá */}
+                  <div className="tee-bill-wrap">
+                    <table className="tee-bill">
+                      <caption className="opt-label">Tạm tính</caption>
+                      <thead>
+                        <tr>
+                          <th scope="col">Mục</th>
+                          <th scope="col">SL</th>
+                          <th scope="col">Thành tiền</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <th scope="row">
+                            {product.name} {combo.name}
+                            {hasSizes && size && ` · size ${size}`}
+                            <small>
+                              {vnd(q.unit)} / {unit}
+                            </small>
+                          </th>
+                          <td>{qty}</td>
+                          <td>{vnd(q.itemTotal)}</td>
+                        </tr>
+                        {(choices.length ? !!choice : true) && (
+                          <tr>
+                            <th scope="row">
+                              {chosenSets[0] ? chosenSets[0].name : CHOICES[choice]?.name}
+                              <small>sticker đã gồm trong combo</small>
+                            </th>
+                            <td>{choices.length && !pickSet ? myActive.length : qty}</td>
+                            <td className="tee-bill-free">Đã gồm</td>
+                          </tr>
+                        )}
+                        {Object.entries(PRICING.sheets)
+                          .filter(([k]) => sheets[k])
+                          .map(([k, sh]) => (
+                            <tr key={k}>
+                              <th scope="row">
+                                {sh.name}
+                                <small>{vnd(sh.price)} / tấm</small>
+                              </th>
+                              <td>{sheets[k]}</td>
+                              <td>{vnd(sh.price * sheets[k])}</td>
+                            </tr>
+                          ))}
+                      </tbody>
+                      <tfoot>
+                        <tr>
+                          <th scope="row" colSpan={2}>
+                            Phí vận chuyển
+                            {q.shippingPending ? (
+                              <small>0₫–{vnd(shipMax)} tuỳ địa chỉ</small>
+                            ) : (
+                              q.distanceKm != null && <small>cách studio {fmtKm(q.distanceKm)} km</small>
+                            )}
+                          </th>
+                          <td>
+                            {q.shippingPending
+                              ? q.needsPin
+                                ? 'Ghim vị trí'
+                                : 'Chọn địa chỉ'
+                              : q.shipping === 0
+                                ? 'Miễn phí'
+                                : vnd(q.shipping)}
+                          </td>
+                        </tr>
+                        {q.discount > 0 && (
+                          <tr className="tee-bill-discount">
+                            <th scope="row" colSpan={2}>
+                              Giảm giá ({voucher})
+                            </th>
+                            <td>−{vnd(q.discount)}</td>
+                          </tr>
+                        )}
+                        <tr className="tee-bill-total">
+                          <th scope="row" colSpan={2}>
+                            {q.shippingPending ? (
+                              <>
+                                Tạm tính <small>chưa gồm phí giao</small>
+                              </>
+                            ) : (
+                              'Tổng cộng'
+                            )}
+                          </th>
+                          <td>{vnd(q.total)}</td>
+                        </tr>
+                      </tfoot>
+                    </table>
+                  </div>
+                  <p className="tee-bill-note">
+                    Sticker đi kèm và hình bạn tự tạo đã gồm trong giá combo
+                    {sheetCount > 0 ? '; tấm sticker mua thêm tính theo tấm' : ''}.
+                  </p>
+                </div>
+
+                <div className="co-card co-pay">
+                  <fieldset className="tee-fieldset">
+                    <legend className="opt-label">Thanh toán</legend>
+                    <div className="tee-radios">
+                      {payList.map((p) => (
+                        <label key={p.key} className="tee-radio">
+                          <input
+                            type="radio"
+                            name={`${uid}-payment`}
+                            checked={payment === p.key}
+                            onChange={() => setPayment(p.key)}
+                          />
+                          <span>
+                            {p.label}
+                            <small>{paymentHint(p)}</small>
+                          </span>
+                        </label>
+                      ))}
+                    </div>
+                  </fieldset>
+
+                  <p className="co-privacy">
+                    Studio dùng họ tên, số điện thoại và địa chỉ bạn nhập để xác nhận và giao đơn này.
+                  </p>
+                  <div className="co-promise">
+                    <Check />
+                    <p>
+                      <strong>Studio gọi xác nhận trước khi in</strong>
+                      <span>
+                        Đặt xong, studio liên hệ số điện thoại của bạn để xác nhận đơn, rồi ép đúng vị trí bạn
+                        đã xếp.
+                      </span>
+                    </p>
+                  </div>
+                  <div className="tee-actions tee-actions-single" ref={actionsRef}>
+                    <button
+                      type="button"
+                      className="btn btn-sun btn-shine btn-block"
+                      onClick={placeOrder}
+                      disabled={busy || !!blockReason}
+                      aria-describedby={blockReason ? `${uid}-block` : undefined}
+                    >
+                      {busy
+                        ? 'Đang gửi đơn…'
+                        : `${qrPay ? 'Đặt hàng & lấy mã QR' : 'Đặt hàng'} · ${vnd(q.total)}${q.shippingPending ? ' + phí giao' : ''}`}
+                    </button>
+                  </div>
+                  {blockReason && (
+                    <p className="tee-block" id={`${uid}-block`}>
+                      {blockReason}
+                    </p>
+                  )}
+                  {submitError && (
+                    <p className="auth-status error" role="alert">
+                      {submitError}
+                    </p>
+                  )}
+                </div>
+              </aside>
+            </>
+          )}
+        </div>
+      ) : (
+        <div className="pp-grid">
+          {/* ---------- Đầu trang: tên, giá (điện thoại: hiện trước ảnh) ---------- */}
+          <header className="pp-head">
+            <nav className="crumbs" aria-label="Đường dẫn">
+              <Link to="/">Trang chủ</Link>
+              <span aria-hidden="true">›</span>
+              <Link to="/#combo">{tier.name}</Link>
+              <span aria-hidden="true">›</span>
+              <span aria-current="page">{product.name}</span>
+            </nav>
+            <p className="pp-eyebrow">{combo.name}</p>
+            <h1 className="pp-title">{product.title}</h1>
+            <p className="pp-price">
+              {vnd(q.unit)} <small>/ {unit}</small>
+              <span className="pp-price-tag">Đã gồm sticker</span>
+            </p>
+            <p className="pp-blurb">{product.blurb}</p>
+            <ul className="pp-proof">
+              <li>
+                <Check /> Xem trước bản phối trước khi đặt
+              </li>
+              <li>
+                <Check /> Trả tiền khi nhận hàng (COD)
+              </li>
+              <li>
+                <Check /> Miễn phí giao từ {vnd(PRICING.freeShipFrom)}
+              </li>
+              {SERVICE.leadTime && (
+                <li>
+                  <Check /> {SERVICE.leadTime}
+                </li>
+              )}
+            </ul>
+          </header>
+
+          {/* ---------- Ảnh món, xem mặt trước / mặt sau ---------- */}
+          <div className="pp-gallery">
+            <div className="pp-main tee-main" ref={visualRef}>
+              <ProductVisual
+                {...visual}
+                side={side}
+                design={galleryDesign}
+                alt={`${product.title}, ${side === 'back' ? 'mặt sau' : 'mặt trước'}`}
+              />
+              {combo.patterned && (
+                <span className="tee-badge">
+                  <span className="tee-badge-swatch" aria-hidden="true" />
+                  In sẵn hoạ tiết {patternArt ? patternArt.name : 'đen trắng'}
+                </span>
+              )}
+              {visibleDesign.length > 0 ? (
+                <span className="pp-view-tag">Bản phối của bạn</span>
+              ) : (
+                autoPreview.length > 0 &&
+                side === 'front' && (
+                  <span className="pp-view-tag">Xếp thử {previewSet.name}</span>
+                )
+              )}
+              <div className="side-switch" role="group" aria-label="Xem mặt">
+                {SIDES.map(([k, label]) => (
+                  <button key={k} type="button" aria-pressed={side === k} onClick={() => setSide(k)}>
+                    {label}
+                    {sideItems(k).length > 0 && <b>{sideItems(k).length}</b>}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="pp-under">
+              <p className="pp-kit-line">
+                <strong>Trong bộ kit:</strong> {contentsOf(combo, productKey).join(' + ')}
+              </p>
+              {autoPreview.length > 0 && (
+                <button type="button" className="link" onClick={() => setShuffle((n) => n + 1)}>
+                  Tự xếp lại
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* ---------- Các bước đặt hàng ---------- */}
+          <div className="pp-info">
+            <>
+              {/* 1. Size & số lượng */}
+              <Step
+                n={1}
+                id={`${uid}-step-size`}
+                title={hasSizes ? 'Size & số lượng' : 'Số lượng'}
+                done={!hasSizes || !!size}
+              >
                 {hasSizes && (
                   <div className="tee-size">
                     <div className="opt-head">
@@ -762,9 +1362,10 @@ export default function OrderPage({ combos, combo, productKey, products, onProdu
                 </div>
               </Step>
 
-              {/* 3. Chọn sticker: Combo 1 chọn 1 trong 3 cách; Combo 2 chọn bộ đi kèm. Kèm tấm mua thêm */}
+              {/* 2. Chọn sticker: Combo 1 chọn 1 trong 3 cách; Combo 2 chọn bộ đi kèm. Kèm tấm mua thêm */}
               <Step
-                n={3}
+                n={2}
+                id={`${uid}-step-sticker`}
                 title={choices.length ? 'Chọn cách làm sticker' : 'Chọn bộ sticker đi kèm'}
                 done={stickerDone}
                 note={choices.length ? 'chọn 1 trong 3' : `mỗi ${unit} kèm 1 bộ`}
@@ -791,38 +1392,35 @@ export default function OrderPage({ combos, combo, productKey, products, onProdu
                         </label>
                       ))}
                     </div>
+                    {/* Chọn cách xong: tải hình / chọn bộ / vẽ đều làm trong trình phối; ở đây chỉ báo đã có gì */}
+                    {choice && (
+                      <div
+                        className={`tee-method${errors.choice ? ' has-error' : ''}${stickerDone ? ' is-done' : ''}`}
+                      >
+                        <p>
+                          <strong>{methodStatus}</strong>
+                          <span>{methodHint}</span>
+                        </p>
+                        <button
+                          type="button"
+                          id={`${uid}-choice-go`}
+                          className="btn btn-brand"
+                          aria-describedby={errors.choice ? `${uid}-choice-err` : undefined}
+                          onClick={openStudio}
+                        >
+                          {methodCta}
+                        </button>
+                      </div>
+                    )}
                     {errors.choice && (
                       <p className="field-err" id={`${uid}-choice-err`}>
                         {errors.choice}
                       </p>
                     )}
-                    {pickSet && (
-                      <SetPicker
-                        value={setKey}
-                        onZoom={setZoomSet}
-                        onPick={(key) => {
-                          chooseOneSet(key)
-                          if (errors.choice) setErrors((e) => ({ ...e, choice: undefined }))
-                        }}
-                      />
-                    )}
-                    {pickSet && qty > 1 && <p className="upl-hint">Mỗi {unit} kèm 1 bộ đã chọn.</p>}
                   </>
                 ) : (
                   <>
-                    <SetPicker value={setKey} onPick={chooseOneSet} onZoom={setZoomSet} />
-                    {combos.some((c) => choicesOf(c.slug).length) && (
-                      <p className="kit-upload-off">
-                        Muốn tự vẽ hay in hình của riêng bạn?{' '}
-                        <button
-                          type="button"
-                          className="link"
-                          onClick={() => pickCombo(combos.find((c) => choicesOf(c.slug).length).slug)}
-                        >
-                          Chọn Combo 1
-                        </button>
-                      </p>
-                    )}
+                    <SetPicker sets={comboSets} value={setKey} onPick={chooseOneSet} onZoom={setZoomSet} />
                   </>
                 )}
 
@@ -832,6 +1430,7 @@ export default function OrderPage({ combos, combo, productKey, products, onProdu
                     uid={uid}
                     custom={custom}
                     kind={allowDraw ? 'draw' : 'upload'}
+                    manage
                     onDraw={openStudio}
                     waiver={waiver}
                     onWaiver={(w) => {
@@ -850,8 +1449,10 @@ export default function OrderPage({ combos, combo, productKey, products, onProdu
                   <p className="upl-hint sheet-note">
                     {choices.length
                       ? choice
-                        ? `In lại nội dung bạn đã chọn (${CHOICES[choice].name.toLowerCase()}) trên khổ A5 / A4.`
-                        : 'In lại nội dung bạn chọn ở trên trên khổ A5 / A4.'
+                        ? pickSet && chosenSets[0]
+                          ? `In lại ${chosenSets[0].name} trên khổ A5 / A4.`
+                          : `In lại nội dung bạn đã chọn (${CHOICES[choice].name.toLowerCase()}) trên khổ A5 / A4.`
+                        : 'In lại nội dung bạn chọn ở trên, khổ A5 hoặc A4.'
                       : 'Mặc định in bộ đi kèm; đổi sang bộ khác cho từng khổ nếu thích.'}
                   </p>
                   <div className="sheet-rows">
@@ -879,7 +1480,7 @@ export default function OrderPage({ combos, combo, productKey, products, onProdu
                             <option value="combo">
                               Bộ đi kèm{chosenSets[0] ? ` (${chosenSets[0].name})` : ` ${combo.name}`}
                             </option>
-                            {STICKER_SETS.map((st) => (
+                            {comboSets.map((st) => (
                               <option key={st.key} value={st.key}>
                                 {st.name}
                               </option>
@@ -892,8 +1493,8 @@ export default function OrderPage({ combos, combo, productKey, products, onProdu
                 </div>
               </Step>
 
-              {/* 4. Thiết kế của bạn: Phối thử + Live mặc thử */}
-              <Step n={4} title="Thiết kế của bạn" done={visibleDesign.length > 0} note="không bắt buộc">
+              {/* 3. Thiết kế của bạn: tóm tắt bản phối, mở trình phối (Mặc thử live nằm trong đó) */}
+              <Step n={3} title="Thiết kế của bạn" done={visibleDesign.length > 0} note="không bắt buộc">
                 <div className="tee-design">
                   {visibleDesign.length > 0 ? (
                     <div className="tee-design-state has-thumb">
@@ -920,371 +1521,166 @@ export default function OrderPage({ combos, combo, productKey, products, onProdu
                       <p>
                         <strong>Chưa có thiết kế</strong>
                         <span>
-                          {allowDraw
-                            ? `Mở Phối thử để vẽ thẳng lên ${unit}.`
-                            : allowUpload
-                              ? `Mở Phối thử để đặt hình của bạn lên ${unit}.`
-                              : setKey
-                                ? `Xếp sticker ${chosenSets[0]?.name ?? ''} lên ${unit}, xem trước khi đặt.`
-                                : `Chọn cách làm sticker ở bước 3 rồi xếp lên ${unit}.`}
+                          {/* Combo 1: nút mở trình phối nằm ở bước 2 (ngay dưới cách đã chọn), không lặp lại ở đây */}
+                          {choices.length
+                            ? choice
+                              ? `Bấm “${methodCta}” ở bước 2 để ${
+                                  pickSet
+                                    ? setKey
+                                      ? `xếp sticker ${chosenSets[0].name}`
+                                      : 'chọn bộ và xếp sticker'
+                                    : allowUpload
+                                      ? 'đặt hình của bạn'
+                                      : 'vẽ'
+                                } lên ${unit}.`
+                              : `Chọn cách làm sticker ở bước 2 rồi xếp lên ${unit} trong trình phối.`
+                            : `Xếp sticker ${chosenSets[0]?.name ?? ''} lên ${unit}, xem trước khi đặt.`}
                         </span>
                       </p>
-                      <button type="button" className="btn btn-dark" onClick={openStudio}>
-                        Mở Phối thử
-                      </button>
-                    </div>
-                  )}
-                  {productKey === 'ao' && (
-                    <div className="tee-live-row">
-                      <button
-                        type="button"
-                        className="btn btn-glass btn-sm tee-live"
-                        onClick={() => tryOn.start()}
-                        disabled={tryOn.busy}
-                        aria-busy={tryOn.busy}
-                      >
-                        <CameraIcon />
-                        {tryOn.busy ? 'Đang mở phòng thử…' : 'Live mặc thử áo'}
-                      </button>
-                      {anywearEnabled && (
-                        <p className="tee-live-note">
-                          Live mặc thử do Anywear của Decart cung cấp: hình camera được xử lý trên máy chủ
-                          Decart trong lúc thử.{' '}
-                          <a href={ANYWEAR_PRIVACY_URL} target="_blank" rel="noopener noreferrer">
-                            Chính sách riêng tư của Decart
-                          </a>
-                        </p>
-                      )}
-                      {tryOn.notice && (
-                        <p className="auth-status error" role="alert">
-                          {tryOn.notice}
-                        </p>
-                      )}
-                    </div>
-                  )}
-                </div>
-              </Step>
-
-              {/* 5. Nhận hàng & thanh toán */}
-              <Step n={5} title="Nhận hàng & thanh toán" id={`${uid}-pay`} done={checkoutDone}>
-                <fieldset className="tee-fieldset">
-                  <legend className="opt-label">Người nhận</legend>
-                  {field('name', 'Họ tên', { autoComplete: 'name' })}
-                  {field('phone', 'Số điện thoại', { type: 'tel', inputMode: 'tel', autoComplete: 'tel' })}
-                </fieldset>
-
-                <fieldset className="tee-fieldset">
-                  <legend className="opt-label">Hình thức nhận</legend>
-                  <div className="tee-radios">
-                    {DELIVERY.map((d) => (
-                      <label key={d.key} className="tee-radio">
-                        <input
-                          type="radio"
-                          name={`${uid}-delivery`}
-                          checked={delivery === d.key}
-                          onChange={() => setDelivery(d.key)}
-                        />
-                        <span>
-                          {d.label}
-                          <small>{d.key === 'giao-hang' ? shipText : 'Không tính phí giao.'}</small>
-                        </span>
-                      </label>
-                    ))}
-                  </div>
-                  {delivery === 'giao-hang' && (
-                    <>
-                      <div className="field">
-                        <label htmlFor={`${uid}-province`}>Tỉnh / thành phố</label>
-                        <select
-                          id={`${uid}-province`}
-                          value={province}
-                          autoComplete="address-level1"
-                          onChange={(ev) => {
-                            setProvince(ev.target.value)
-                            if (errors.province) setErrors((e) => ({ ...e, province: undefined }))
-                          }}
-                          aria-invalid={!!errors.province}
-                          aria-describedby={errors.province ? `${uid}-province-err` : undefined}
-                        >
-                          <option value="">Chọn tỉnh / thành phố</option>
-                          {PROVINCES.map((p) => (
-                            <option key={p.key} value={p.key}>
-                              {p.name}
-                            </option>
-                          ))}
-                        </select>
-                        {errors.province && (
-                          <p className="field-err" id={`${uid}-province-err`}>
-                            {errors.province}
-                          </p>
-                        )}
-                      </div>
-                      {nearStudio && <NearbyShip geo={geo} onChange={setGeo} q={q} fee={shipFee(province)} />}
-                      {field('address', 'Địa chỉ nhận hàng (số nhà, đường, phường / xã)', {
-                        autoComplete: 'street-address',
-                      })}
-                    </>
-                  )}
-                  {field('note', 'Ghi chú (không bắt buộc)', { as: 'textarea', rows: 2 })}
-                </fieldset>
-
-                <fieldset className="tee-fieldset">
-                  <legend className="opt-label">Thanh toán</legend>
-                  <div className="tee-radios">
-                    {PAYMENTS.map((p) => (
-                      <label key={p.key} className="tee-radio">
-                        <input
-                          type="radio"
-                          name={`${uid}-payment`}
-                          checked={payment === p.key}
-                          onChange={() => setPayment(p.key)}
-                        />
-                        <span>
-                          {p.label}
-                          <small>{p.hint}</small>
-                        </span>
-                      </label>
-                    ))}
-                  </div>
-                </fieldset>
-
-                <div className="tee-voucher">
-                  {voucher ? (
-                    <p className="tee-voucher-on">
-                      Mã <strong>{voucher}</strong> · {v.label}
-                      <button type="button" className="link" onClick={removeVoucher}>
-                        Bỏ mã
-                      </button>
-                    </p>
-                  ) : voucherOpen ? (
-                    <>
-                      <label className="opt-label" htmlFor={`${uid}-voucher`}>
-                        Mã giảm giá
-                      </label>
-                      <div className="tee-voucher-row">
-                        <input
-                          id={`${uid}-voucher`}
-                          // vừa bấm "Có mã giảm giá?" thì con trỏ vào luôn ô nhập
-                          autoFocus
-                          value={voucherInput}
-                          placeholder="Nhập mã"
-                          autoCapitalize="characters"
-                          autoComplete="off"
-                          onChange={(ev) => setVoucherInput(ev.target.value)}
-                          onKeyDown={(ev) => {
-                            if (ev.key === 'Enter') {
-                              ev.preventDefault()
-                              applyVoucher()
-                            }
-                          }}
-                        />
-                        <button type="button" className="btn btn-glass btn-sm" onClick={applyVoucher}>
-                          Áp dụng
+                      {!choices.length && (
+                        <button type="button" className="btn btn-dark" onClick={openStudio}>
+                          Mở trình phối
                         </button>
-                      </div>
-                    </>
-                  ) : (
-                    <button
-                      type="button"
-                      className="link"
-                      onClick={() => {
-                        setVoucherOpen(true)
-                      }}
-                    >
-                      Có mã giảm giá?
-                    </button>
-                  )}
-                  {voucherMsg && (
-                    <p className={voucherMsg.type === 'ok' ? 'tee-voucher-ok' : 'field-err'} role="status">
-                      {voucherMsg.text}
-                    </p>
+                      )}
+                    </div>
                   )}
                 </div>
-
-                {/* Bảng tính giá */}
-                <div className="tee-bill-wrap">
-                  <table className="tee-bill">
-                    <caption className="opt-label">Tạm tính</caption>
-                    <thead>
-                      <tr>
-                        <th scope="col">Mục</th>
-                        <th scope="col">SL</th>
-                        <th scope="col">Thành tiền</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr>
-                        <th scope="row">
-                          {product.name} {combo.name}
-                          {hasSizes && size && ` · size ${size}`}
-                          <small>
-                            {vnd(q.unit)} / {unit}
-                          </small>
-                        </th>
-                        <td>{qty}</td>
-                        <td>{vnd(q.itemTotal)}</td>
-                      </tr>
-                      {(choices.length ? !!choice : true) && (
-                        <tr>
-                          <th scope="row">
-                            {chosenSets[0] ? chosenSets[0].name : CHOICES[choice]?.name}
-                            <small>sticker đã gồm trong combo</small>
-                          </th>
-                          <td>{choices.length && !pickSet ? myActive.length : qty}</td>
-                          <td className="tee-bill-free">Đã gồm</td>
-                        </tr>
-                      )}
-                      {Object.entries(PRICING.sheets)
-                        .filter(([k]) => sheets[k])
-                        .map(([k, sh]) => (
-                          <tr key={k}>
-                            <th scope="row">
-                              {sh.name}
-                              <small>{vnd(sh.price)} / tấm</small>
-                            </th>
-                            <td>{sheets[k]}</td>
-                            <td>{vnd(sh.price * sheets[k])}</td>
-                          </tr>
-                        ))}
-                    </tbody>
-                    <tfoot>
-                      <tr>
-                        <th scope="row" colSpan={2}>
-                          Phí vận chuyển
-                        </th>
-                        <td>
-                          {q.shippingPending
-                            ? 'Chọn tỉnh'
-                            : q.nearby
-                              ? `Miễn phí (trong ${PRICING.freeShipRadiusKm} km)`
-                              : q.shipping === 0
-                                ? 'Miễn phí'
-                                : vnd(q.shipping)}
-                        </td>
-                      </tr>
-                      {q.discount > 0 && (
-                        <tr className="tee-bill-discount">
-                          <th scope="row" colSpan={2}>
-                            Giảm giá ({voucher})
-                          </th>
-                          <td>−{vnd(q.discount)}</td>
-                        </tr>
-                      )}
-                      <tr className="tee-bill-total">
-                        <th scope="row" colSpan={2}>
-                          Tổng cộng
-                        </th>
-                        <td>{vnd(q.total)}</td>
-                      </tr>
-                    </tfoot>
-                  </table>
-                </div>
-                <p className="tee-bill-note">
-                  Sticker đi kèm và hình bạn tự tạo đã gồm trong giá combo
-                  {sheetCount > 0 ? '; tấm sticker mua thêm tính theo tấm' : ''}.
-                </p>
-
-                <div className="tee-actions tee-actions-single" ref={actionsRef}>
-                  <button
-                    type="button"
-                    className="btn btn-brand btn-block"
-                    onClick={placeOrder}
-                    disabled={busy || !!blockReason}
-                    aria-describedby={blockReason ? `${uid}-block` : undefined}
-                  >
-                    {busy ? 'Đang gửi đơn…' : `Đặt hàng · ${vnd(q.total)}`}
-                  </button>
-                </div>
-                {blockReason && (
-                  <p className="tee-block" id={`${uid}-block`}>
-                    {blockReason}
-                  </p>
-                )}
-                {submitError && (
-                  <p className="auth-status error" role="alert">
-                    {submitError}
-                  </p>
-                )}
               </Step>
-            </>
-          )}
-        </div>
-      </div>
 
-      {/* Điện thoại: thanh dính đáy với tạm tính và việc tiếp theo; ẩn khi nút Đặt hàng thật đang hiện */}
+              {/* Hết phần thiết kế: sang trang thông tin nhận hàng & thanh toán */}
+              <div className="tee-next" ref={actionsRef}>
+                <p className="tee-next-sum">
+                  <span>
+                    Tạm tính
+                    <small>
+                      {qty} {unit}
+                      {sheetCount > 0 ? ` + ${sheetCount} tấm sticker` : ''} · chưa gồm phí giao
+                    </small>
+                  </span>
+                  <strong>{vnd(q.goods)}</strong>
+                </p>
+                <button
+                  type="button"
+                  className="btn btn-sun btn-shine btn-block"
+                  onClick={goCheckout}
+                  disabled={custom.uploading}
+                  aria-describedby={custom.uploading ? `${uid}-block` : `${uid}-next-sub`}
+                >
+                  Tiếp tục đặt hàng
+                  <span className="btn-arrow" aria-hidden="true">
+                    →
+                  </span>
+                </button>
+                {custom.uploading ? (
+                  <p className="tee-block" id={`${uid}-block`}>
+                    Đang tải hình của bạn lên, chờ một chút…
+                  </p>
+                ) : (
+                  <p className="tee-next-sub" id={`${uid}-next-sub`}>
+                    Tiếp theo: địa chỉ nhận hàng và thanh toán.
+                  </p>
+                )}
+              </div>
+            </>
+          </div>
+        </div>
+      )}
+
+      {/* Điện thoại: thanh dính đáy với tạm tính và việc tiếp theo; ẩn khi nút chính thật đang hiện.
+          Trang thiết kế: Chọn size / sticker rồi Tiếp tục; trang thanh toán: địa chỉ rồi Đặt hàng */}
       {!placed && (
         <div
           className={`tee-mbar${actionsVisible ? ' is-hidden' : ''}`}
           aria-hidden={actionsVisible || undefined}
         >
           <p>
-            <small>Tạm tính</small>
-            <strong>{vnd(q.total)}</strong>
+            <small>
+              {!checkout
+                ? 'Tạm tính · chưa gồm phí giao'
+                : q.shippingPending
+                  ? 'Tạm tính · chưa gồm phí giao'
+                  : 'Tổng cộng'}
+            </small>
+            <strong>{vnd(checkout ? q.total : q.goods)}</strong>
           </p>
-          {visibleDesign.length > 0 ? (
+          {nextTodo ? (
             <button
               type="button"
-              className="btn btn-brand"
+              className="btn btn-sun"
+              tabIndex={actionsVisible ? -1 : undefined}
+              onClick={() => goTo(nextTodo.target)}
+            >
+              {nextTodo.label}
+              <span className="btn-arrow" aria-hidden="true">
+                ↓
+              </span>
+            </button>
+          ) : checkout ? (
+            <button
+              type="button"
+              className="btn btn-sun"
               tabIndex={actionsVisible ? -1 : undefined}
               onClick={placeOrder}
               disabled={busy || !!blockReason}
             >
-              Đặt hàng
+              {busy ? 'Đang gửi…' : 'Đặt hàng'}
             </button>
           ) : (
             <button
               type="button"
-              className="btn btn-brand"
+              className="btn btn-sun"
               tabIndex={actionsVisible ? -1 : undefined}
-              onClick={openStudio}
+              onClick={goCheckout}
+              disabled={custom.uploading}
             >
-              Phối thử
+              Tiếp tục
+              <span className="btn-arrow" aria-hidden="true">
+                →
+              </span>
             </button>
           )}
         </div>
       )}
 
-      {/* ---------- Tab thông tin ---------- */}
-      <section className="pp-tabs">
-        <div className="auth-tabs" role="tablist" aria-label="Thông tin sản phẩm">
-          {tabs.map((t, i) => (
-            <button
-              key={t}
-              type="button"
-              role="tab"
-              id={`${uid}-tab-${i}`}
-              aria-selected={tab === i}
-              aria-controls={`${uid}-panel`}
-              tabIndex={tab === i ? 0 : -1}
-              onClick={() => setTab(i)}
-              onKeyDown={(e) => {
-                const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
-                if (!d) return
-                const next = (i + d + tabs.length) % tabs.length
-                setTab(next)
-                document.getElementById(`${uid}-tab-${next}`)?.focus()
-              }}
-            >
-              {t}
-            </button>
-          ))}
-        </div>
-        <div className="pp-panel" role="tabpanel" id={`${uid}-panel`} aria-labelledby={`${uid}-tab-${tab}`}>
-          {tab === 0 && (
-            <p>
-              {product.blurb} Sticker in chuyển nhiệt bám chắc lên vải, không bong khi mặc và giặt đúng cách.
-            </p>
-          )}
-          {tab === 1 && <SizeChart chart={product.sizeChart} />}
-          {tab === 2 && (
-            <ul className="care-list">
-              <li>Lộn trái khi giặt để bảo vệ hình in.</li>
-              <li>Giặt bằng nước lạnh, không dùng chất tẩy mạnh.</li>
-              <li>Không ủi trực tiếp lên hình in.</li>
-            </ul>
-          )}
-        </div>
-      </section>
+      {/* ---------- Tab thông tin (trang thiết kế) ---------- */}
+      {!checkout && (
+        <section className="pp-tabs">
+          <div className="auth-tabs" role="tablist" aria-label="Thông tin sản phẩm">
+            {tabs.map((t, i) => (
+              <button
+                key={t}
+                type="button"
+                role="tab"
+                id={`${uid}-tab-${i}`}
+                aria-selected={tab === i}
+                aria-controls={`${uid}-panel`}
+                tabIndex={tab === i ? 0 : -1}
+                onClick={() => setTab(i)}
+                onKeyDown={(e) => {
+                  const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
+                  if (!d) return
+                  const next = (i + d + tabs.length) % tabs.length
+                  setTab(next)
+                  document.getElementById(`${uid}-tab-${next}`)?.focus()
+                }}
+              >
+                {t}
+              </button>
+            ))}
+          </div>
+          <div className="pp-panel" role="tabpanel" id={`${uid}-panel`} aria-labelledby={`${uid}-tab-${tab}`}>
+            {tab === 0 && <SizeChart chart={product.sizeChart} />}
+            {tab === 1 && (
+              <ul className="care-list">
+                <li>Sticker in chuyển nhiệt bám chắc lên vải, không bong khi mặc và giặt đúng cách.</li>
+                <li>Lộn trái khi giặt để bảo vệ hình in.</li>
+                <li>Giặt bằng nước lạnh, không dùng chất tẩy mạnh.</li>
+                <li>Không ủi trực tiếp lên hình in.</li>
+              </ul>
+            )}
+          </div>
+        </section>
+      )}
 
       {/* Khối ẩn để xuất mockup PNG từng mặt gửi kèm đơn */}
       <div className="studio-export" aria-hidden="true">
@@ -1311,14 +1707,10 @@ export default function OrderPage({ combos, combo, productKey, products, onProdu
       {studio && (
         <DesignStudio
           productKey={productKey}
-          products={products}
-          onProduct={onProduct}
-          combos={combos}
           combo={combo}
-          onCombo={pickCombo}
           color={color}
           patternArt={patternArt}
-          stickerSets={STICKER_SETS}
+          stickerSets={comboSets}
           chosenSets={setKey ? { [setKey]: qty } : {}}
           onUseSet={useSet}
           custom={custom}
@@ -1326,20 +1718,40 @@ export default function OrderPage({ combos, combo, productKey, products, onProdu
           allowDraw={allowDraw}
           libraryOn={setsOn}
           librarySets={setKey ? [setKey] : null}
+          pickSet={pickSet}
+          activeSet={setKey}
+          onPickSet={(key) => {
+            chooseOneSet(key)
+            if (errors.choice) setErrors((e) => ({ ...e, choice: undefined }))
+          }}
+          onZoomSet={setZoomSet}
           initial={design}
           onChange={setDesign}
           initialFrames={printFrame}
           onFrames={setPrintFrame}
           total={q.total}
-          onLive={tryOn.start}
+          onLive={(host) => tryOn.start(host)}
           liveBusy={tryOn.busy}
           liveNotice={tryOn.notice}
-          onOrder={() => {
+          choices={choices.map((k) => ({ key: k, name: CHOICES[k].name }))}
+          onChoice={(k) => {
+            setChoice(k)
+            if (errors.choice) setErrors((e) => ({ ...e, choice: undefined }))
+          }}
+          // trang thiết kế: sang trang thanh toán; đang ở trang thanh toán thì chỉ đóng trình phối
+          onOrder={({ leave, inHistory }) => {
+            if (checkout) return leave(() => setStudio(false))
+            if (Object.keys(designErrors()).length)
+              // còn thiếu: lùi khỏi mục lịch sử của trình phối, đóng, rồi trỏ tới chỗ thiếu (sau khi trình duyệt
+              // khôi phục vị trí cuộn của lần lùi đó)
+              return leave(() => {
+                setStudio(false)
+                setTimeout(goCheckout, 0)
+              })
+            // đủ: trang thanh toán thay chỗ mục lịch sử của trình phối (lùi rồi mới chuyển trang thì trình duyệt
+            // kéo vị trí cuộn cũ sang trang thanh toán)
             setStudio(false)
-            setTimeout(
-              () => document.getElementById(`${uid}-pay`)?.scrollIntoView({ behavior: 'smooth' }),
-              60
-            )
+            goCheckout({ replace: inHistory })
           }}
           onClose={() => setStudio(false)}
         />
@@ -1349,16 +1761,20 @@ export default function OrderPage({ combos, combo, productKey, products, onProdu
   )
 }
 
-// Một bước đặt hàng: số thứ tự (xong thì thành ✓) + tiêu đề viết thường
+// Một bước đặt hàng, cùng kiểu thẻ "Bước 01" của mục Cách làm trên trang chủ: nhãn bước chữ chuyển màu + vạch mảnh,
+// xong thì thêm nhãn ✓ Xong; dưới là tiêu đề và ghi chú nhỏ
 function Step({ n, title, done, note, id, children }) {
   const hid = useId()
   return (
     <section className={`tee-step${done ? ' is-done' : ''}`} id={id} aria-labelledby={hid}>
+      <div className="tee-step-meta" aria-hidden="true">
+        <span className="tee-step-no">Bước {String(n).padStart(2, '0')}</span>
+        <span className="tee-step-line" />
+        {done && <span className="tee-step-ok">✓ Xong</span>}
+      </div>
       <h2 className="tee-step-h" id={hid}>
-        <span className={`tee-step-no n-${n}`} aria-hidden="true">
-          {done ? '✓' : n}
-        </span>
         <span>
+          <span className="sr-only">Bước {n}: </span>
           {title}
           {done && <span className="sr-only"> (đã xong)</span>}
         </span>
@@ -1369,13 +1785,61 @@ function Step({ n, title, done, note, id, children }) {
   )
 }
 
-const CameraIcon = () => (
-  <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+// Bảng phí giao (bấm để mở): cùng số liệu với PRICING
+function ShipTable() {
+  const home = provinceOf(STUDIO.province)?.name
+  const range = (t) =>
+    t.to == null ? `trên ${t.from} km` : t.from === 0 ? `trong ${t.to} km` : `${t.from}–${t.to} km`
+  const fee = (n) => (n ? vnd(n) : 'Miễn phí')
+  return (
+    <details className="ship-table">
+      <summary>Xem bảng phí giao</summary>
+      <table>
+        <tbody>
+          <tr>
+            <th scope="row">Nhận tại studio</th>
+            <td>Miễn phí</td>
+          </tr>
+          {cityTiers().map((t) => (
+            <tr key={t.from}>
+              <th scope="row">
+                {home}, {range(t)} quanh studio
+              </th>
+              <td>{fee(t.fee)}</td>
+            </tr>
+          ))}
+          <tr>
+            <th scope="row">Các tỉnh miền Trung khác</th>
+            <td>{fee(PRICING.shipping['mien-trung'])}</td>
+          </tr>
+          <tr>
+            <th scope="row">Tỉnh, thành còn lại</th>
+            <td>{fee(PRICING.shipping['con-lai'])}</td>
+          </tr>
+          <tr>
+            <th scope="row">Đơn từ {vnd(PRICING.freeShipFrom)}</th>
+            <td>Miễn phí</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>
+        Ở {home}, khoảng cách tính theo đường chim bay từ studio tới vị trí bạn ghim trên bản đồ khi thêm địa
+        chỉ.
+      </p>
+    </details>
+  )
+}
+
+// Dấu ✓ tròn như danh sách lợi ích ở đầu trang chủ
+const Check = () => (
+  <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+    <circle cx="10" cy="10" r="10" fill="currentColor" opacity=".16" />
     <path
-      d="M4 8h3l2-3h6l2 3h3v11H4zM12 17a4 4 0 100-8 4 4 0 000 8z"
+      d="M6 10.4l2.6 2.6L14.2 7.4"
       fill="none"
       stroke="currentColor"
-      strokeWidth="1.8"
+      strokeWidth="2.2"
+      strokeLinecap="round"
       strokeLinejoin="round"
     />
   </svg>
@@ -1395,7 +1859,7 @@ function ChoiceThumb({ kind }) {
             strokeLinecap="round"
             strokeLinejoin="round"
           />
-          <circle cx="50" cy="12" r="4" fill="var(--tl-yellow)" />
+          <circle cx="50" cy="12" r="4" fill="var(--sun)" />
         </svg>
       </span>
     )
@@ -1407,16 +1871,16 @@ function ChoiceThumb({ kind }) {
     )
   return (
     <span className="choice-thumb is-sheet" aria-hidden="true">
-      <img src={STICKER_SETS[0]?.sheet.src} alt="" loading="lazy" />
+      <img src={setsFor('combo-1')[0]?.sheet.src} alt="" loading="lazy" />
     </span>
   )
 }
 
-// Chọn 1 bộ sticker của shop: mỗi thẻ là ảnh xem trước cả tấm A4 của bộ; nút kính lúp để xem to
-function SetPicker({ value, onPick, onZoom }) {
+// Chọn 1 bộ sticker của shop (Combo 2): mỗi thẻ là ảnh xem trước cả tấm của bộ; nút kính lúp để xem to
+function SetPicker({ sets, value, onPick, onZoom }) {
   return (
     <div className="tee-sets" role="radiogroup" aria-label="Bộ sticker">
-      {STICKER_SETS.map((st) => (
+      {sets.map((st) => (
         <div key={st.key} className="tee-set-card">
           <button
             type="button"
@@ -1425,17 +1889,23 @@ function SetPicker({ value, onPick, onZoom }) {
             aria-checked={value === st.key}
             onClick={() => onPick(st.key)}
           >
-            <img
-              className="tee-set-sheet"
-              src={st.sheet.src}
-              alt={`Cả tấm ${st.name}`}
-              width="700"
-              height="994"
-              loading="lazy"
-              draggable={false}
-            />
+            <span className="tee-set-sheets">
+              {st.sheets.map((sh, i) => (
+                <img
+                  key={sh.src}
+                  className="tee-set-sheet"
+                  src={sh.src}
+                  alt={st.sheets.length > 1 ? `${st.name}, tấm ${i + 1}` : `Cả tấm ${st.name}`}
+                  width="700"
+                  height={Math.round((700 * sh.h) / sh.w)}
+                  style={{ aspectRatio: `${sh.w} / ${sh.h}` }}
+                  loading="lazy"
+                  draggable={false}
+                />
+              ))}
+            </span>
             <span className="tee-set-name">{st.name}</span>
-            <span className="tee-set-price">{st.stickers.length} sticker · tấm A4</span>
+            <span className="tee-set-price">{setSizeText(st)}</span>
             <span className="tee-set-pick">{value === st.key ? '✓ Đã chọn' : 'Chọn bộ này'}</span>
           </button>
           <button
@@ -1461,8 +1931,12 @@ function SetPicker({ value, onPick, onZoom }) {
   )
 }
 
+// "25 sticker · tấm A4", "78 sticker · 3 tấm A4"
+const setSizeText = (st) =>
+  `${st.stickers.length} sticker · ${st.sheets.length > 1 ? `${st.sheets.length} tấm` : 'tấm'} ${paperOf(st.sheet)}`
+
 const cm = (v) => v.toFixed(1).replace('.', ',')
-// Xem to cả tấm A4 của một bộ, kèm cỡ in thật của từng sticker
+// Xem to cả tấm (hoặc các tấm) của một bộ, kèm cỡ in thật của từng sticker
 function SheetZoom({ set, onClose }) {
   const ref = useRef(null)
   useEffect(() => {
@@ -1470,23 +1944,38 @@ function SheetZoom({ set, onClose }) {
     if (d && !d.open) d.showModal()
   }, [])
   return (
-    <dialog ref={ref} className="sheet-zoom" aria-label={`${set.name}, cả tấm A4`} onClose={onClose}>
+    <dialog
+      ref={ref}
+      className="sheet-zoom"
+      aria-label={`${set.name}, cả tấm`}
+      // chỉ nhận sự kiện đóng của chính hộp này (React chuyền sự kiện close của hộp con lên)
+      onClose={(e) => e.target === ref.current && onClose()}
+    >
       <div className="sheet-zoom-head">
         <h2>
-          {set.name} <small>Tấm A4 21 × 29,7 cm · {set.stickers.length} sticker</small>
+          {set.name}{' '}
+          <small>
+            {set.sheets.map((sh) => `${paperOf(sh)} ${cm(sh.w)} × ${cm(sh.h)} cm`).join(' + ')} ·{' '}
+            {set.stickers.length} sticker
+          </small>
         </h2>
         <button type="button" className="btn btn-dark btn-sm" onClick={() => ref.current.close()}>
           Đóng
         </button>
       </div>
       <div className="sheet-zoom-body">
-        <img
-          className="sheet-zoom-sheet"
-          src={set.sheet.src}
-          alt={`Cả tấm ${set.name}`}
-          width="700"
-          height="994"
-        />
+        <div className="sheet-zoom-sheets">
+          {set.sheets.map((sh, i) => (
+            <img
+              key={sh.src}
+              className="sheet-zoom-sheet"
+              src={sh.src}
+              alt={set.sheets.length > 1 ? `${set.name}, tấm ${i + 1}` : `Cả tấm ${set.name}`}
+              width="700"
+              height={Math.round((700 * sh.h) / sh.w)}
+            />
+          ))}
+        </div>
         <ul className="sheet-zoom-list">
           {set.stickers.map((st) => (
             <li key={st.id}>
@@ -1505,24 +1994,52 @@ function SheetZoom({ set, onClose }) {
   )
 }
 
+// Đặt xong. Chuyển khoản (đã cài tài khoản): đơn được giữ, mã VietQR lên đầu, trang tự kiểm tra tới khi tiền về
+// rồi đổi sang "Đã thanh toán". COD / chưa cài tài khoản: báo đặt thành công như cũ.
 function OrderPlaced({ placed, panelRef, onAgain }) {
   const t = placed.totals
   const access = useMemo(() => ({ k: placed.key }), [placed.key])
+  const [payStatus, setPayStatus] = useState(placed.pay?.status)
+  const qr = placed.pay?.transfer && !placed.pay.transfer.missing ? placed.pay.transfer : null
+  const paid = payStatus === 'da-thanh-toan'
+  const awaiting = !!qr && !paid
+  const trackLink = (
+    <Link to={`/don-hang/${placed.code}?k=${encodeURIComponent(placed.key ?? '')}`}>link theo dõi đơn</Link>
+  )
   return (
     <div className="tee-placed" ref={panelRef} tabIndex={-1} role="status">
       <Sticker shape="star" color="var(--sun)" className="tee-placed-star" style={{ width: 56 }} />
-      <p className="eyebrow">Đặt hàng thành công</p>
+      <p className="eyebrow">
+        {awaiting ? 'Đã giữ đơn · chờ thanh toán' : paid && qr ? 'Đã thanh toán' : 'Đặt hàng thành công'}
+      </p>
       <h2 className="display-sm">
-        Mã đơn <em>{placed.code}</em>
+        {awaiting ? 'Quét mã để thanh toán' : 'Mã đơn'} <em>{awaiting ? vnd(qr.amount) : placed.code}</em>
       </h2>
       <p className="tee-placed-sub">
-        Studio sẽ liên hệ số {placed.phone} để xác nhận đơn. Lưu lại{' '}
-        <Link to={`/don-hang/${placed.code}?k=${encodeURIComponent(placed.key ?? '')}`}>
-          link theo dõi đơn
-        </Link>{' '}
-        để xem trạng thái và thanh toán bất cứ lúc nào.
+        {awaiting ? (
+          <>
+            Đơn <strong>{placed.code}</strong> đã được giữ. Mở app ngân hàng, MoMo hoặc ZaloPay quét mã bên
+            dưới: số tiền và nội dung có sẵn.{' '}
+            {placed.pay.autoConfirm
+              ? 'Trang tự cập nhật khi tiền về, thường dưới 1 phút.'
+              : 'Studio xác nhận khi nhận được tiền và báo lại cho bạn.'}{' '}
+            Chưa tiện thì thanh toán sau qua {trackLink}.
+          </>
+        ) : (
+          <>
+            {paid && qr ? 'Studio đã nhận tiền và bắt đầu chuẩn bị đơn của bạn. ' : ''}Studio sẽ liên hệ số{' '}
+            {placed.phone} để xác nhận đơn. Lưu lại {trackLink} để xem trạng thái bất cứ lúc nào.
+          </>
+        )}
       </p>
-      {placed.pay && <PaymentBox code={placed.code} access={access} pay={placed.pay} />}
+      {placed.pay && (
+        <PaymentBox
+          code={placed.code}
+          access={access}
+          pay={placed.pay}
+          onUpdate={(o) => setPayStatus(o.pay?.status)}
+        />
+      )}
       <dl className="tee-placed-sum">
         <div>
           <dt>
@@ -1567,13 +2084,7 @@ function OrderPlaced({ placed, panelRef, onAgain }) {
         </div>
         <div>
           <dt>Phí vận chuyển</dt>
-          <dd>
-            {t.nearby
-              ? `Miễn phí (trong ${PRICING.freeShipRadiusKm} km)`
-              : t.shipping === 0
-                ? 'Miễn phí'
-                : vnd(t.shipping)}
-          </dd>
+          <dd>{shipText(t)}</dd>
         </div>
         {t.discount > 0 && (
           <div>

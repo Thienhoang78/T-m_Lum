@@ -143,8 +143,8 @@ export default function Overview() {
                     {fmtDate(o.createdAt)}
                   </span>
                   <span className="st-row">
-                    <StatusBadge status={o.status} />
-                    {o.payment !== 'cod' && <PayBadge status={o.paymentStatus} />}
+                    <StatusBadge status={o.status} delivery={o.delivery} />
+                    <PayBadge status={o.paymentStatus} method={o.payment} />
                   </span>
                 </Link>
               </li>

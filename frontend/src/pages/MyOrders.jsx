@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { myOrders } from '../api.js'
 import { vnd } from '../data/pricing.js'
 import { PRODUCTS } from '../data/products.js'
-import { ORDER_STATUS, PAY_STATUS, fmtDate } from '../data/orderStatus.js'
+import { PAY_STATUS, fmtDate, statusOf } from '../data/orderStatus.js'
 
 const PHONE_RE = /^0\d{9}$/
 const CODE_RE = /^TL-?\d{6}-?[A-Z0-9]{4}$/
@@ -102,7 +102,7 @@ export default function MyOrders({ user, onLogin }) {
           ) : (
             <ul className="my-orders">
               {orders.map((o) => {
-                const st = ORDER_STATUS[o.status] ?? ORDER_STATUS['cho-xac-nhan']
+                const st = statusOf(o.status, o.delivery)
                 const ps = PAY_STATUS[o.paymentStatus] ?? PAY_STATUS['chua-thanh-toan']
                 return (
                   <li key={o.code}>

@@ -2,7 +2,7 @@ import mongoose from 'mongoose'
 import { connectDB } from '@/lib/mongodb'
 import { requireStaff } from '@/lib/admin'
 import { PHONE_RE, VIP_FROM, normPhone, refreshCustomer } from '@/lib/customers'
-import { orderSummary } from '@/lib/orderView'
+import { adminSummary } from '@/lib/orderView'
 import { bad, str } from '@/lib/text'
 import Customer from '@/models/Customer'
 import Order from '@/models/Order'
@@ -22,7 +22,7 @@ async function profile(phone) {
     customer.user ? User.findById(customer.user).select('name email phone createdAt').lean() : null,
   ])
   customer.notes = (customer.notes ?? []).sort((a, b) => b.at - a.at)
-  return { customer, orders: orders.map(orderSummary), account, vipFrom: VIP_FROM }
+  return { customer, orders: orders.map(adminSummary), account, vipFrom: VIP_FROM }
 }
 
 // Hồ sơ một khách: thông tin, nhãn, ghi chú chăm sóc, lịch sử đơn, tài khoản (nếu có)

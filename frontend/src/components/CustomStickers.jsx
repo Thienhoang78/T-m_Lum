@@ -28,23 +28,26 @@ export default function CustomStickers({
   waiver,
   onWaiver,
   waiverError,
+  // trang đặt hàng: tải hình / vẽ làm trong trình phối, ở đây chỉ xem lại hình (bỏ hình) và ký cam kết
+  manage = false,
 }) {
   const [over, setOver] = useState(false)
   const draw = kind === 'draw'
   const items = custom.items.filter((it) => !!it.drawn === draw)
   const active = custom.active.filter((it) => !!it.drawn === draw)
   const full = custom.active.length >= MAX_CUSTOM_STICKERS
+  if (manage && !items.length && !custom.notice) return null
 
   return (
     <OptionGroup
       label={draw ? 'Hình bạn tự vẽ' : 'Hình của bạn'}
-      note={draw ? 'vẽ trong Phối thử' : 'tải lên'}
+      note={draw ? 'vẽ trong trình phối' : 'tải lên trong trình phối'}
     >
       <div className="upl">
-        {draw ? (
+        {manage ? null : draw ? (
           <div className="upl-draw">
             <button type="button" className="btn btn-dark btn-sm" onClick={onDraw}>
-              {items.length ? 'Mở Phối thử để vẽ tiếp' : 'Mở Phối thử để vẽ'}
+              {items.length ? 'Mở trình phối để vẽ tiếp' : 'Mở trình phối để vẽ'}
             </button>
             <span className="upl-hint">
               Vẽ thẳng lên áo / túi trong tab Vẽ, khổ tối đa A4; bấm Xong để lưu hình vẽ.

@@ -1,13 +1,18 @@
 import { useEffect, useRef, useState } from 'react'
-import { ORDER_STATUS, PAY_STATUS } from '../../data/orderStatus.js'
+import { PAY_STATUS, statusOf } from '../../data/orderStatus.js'
 
-export function StatusBadge({ status }) {
-  const st = ORDER_STATUS[status] ?? { label: status, tone: 'mute' }
+// delivery: cách nhận hàng của đơn; đơn nhận tại studio hiện "Chờ nhận hàng" thay cho "Đang giao" (như khách thấy)
+export function StatusBadge({ status, delivery }) {
+  const st = statusOf(status, delivery)
   return <span className={`st st-${st.tone}`}>{st.label}</span>
 }
 
-export function PayBadge({ status }) {
-  const st = PAY_STATUS[status] ?? PAY_STATUS['chua-thanh-toan']
+// method: phương thức thanh toán; đơn COD chưa thu là chuyện bình thường (thu khi giao), không tô vàng cảnh báo
+export function PayBadge({ status, method }) {
+  const st =
+    method === 'cod' && (status ?? 'chua-thanh-toan') === 'chua-thanh-toan'
+      ? { label: 'Thu khi giao', tone: 'mute' }
+      : (PAY_STATUS[status] ?? PAY_STATUS['chua-thanh-toan'])
   return <span className={`st st-${st.tone}`}>{st.label}</span>
 }
 

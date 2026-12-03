@@ -185,6 +185,19 @@ Muốn tự động:
    chứng thực **API Key**, tự đặt một chuỗi bí mật dài.
 3. Đặt cùng chuỗi đó vào biến `SEPAY_API_KEY` của backend rồi Redeploy.
 
+**Thử ở máy mình:** SePay cần gọi được tới backend nên phải có địa chỉ công khai, vd. chạy
+`cloudflared tunnel --url http://localhost:3001` rồi đặt `<địa chỉ tunnel>/api/payments/sepay` làm URL webhook. Không cần
+tiền thật thì giả lập SePay (đặt đơn chuyển khoản trước, thay mã đơn và số tiền):
+
+```bash
+curl -X POST http://localhost:3001/api/payments/sepay -H "Content-Type: application/json"   -H "Authorization: Apikey <SEPAY_API_KEY>"   -d '{"id":1,"gateway":"Vietcombank","transactionDate":"2026-12-03 11:20:00","accountNumber":"<BANK_ACCOUNT>","content":"TL261203AB12","transferType":"in","transferAmount":299000,"referenceCode":"FT1"}'
+```
+
+Trang thanh toán (`/basic/<món>/thanh-toan`) hỏi `GET /api/payments/config`: đã cài tài khoản thì **Chuyển khoản ngân hàng
+(VietQR)** lên đầu và được chọn sẵn, câu mô tả nói đúng có tự xác nhận hay không; chưa cài thì vẫn chọn được, studio gửi số
+tài khoản sau. Đặt xong, khung kết quả hiện mã QR (đúng định dạng VietQR của NAPAS, tạo ngay trên server) và tự đổi sang
+**Đã thanh toán** khi tiền về.
+
 Tiền vào có mã đơn trong nội dung thì đơn tự chuyển sang **Đã thanh toán** (trả thiếu thì **Đã trả một phần**, mã QR hiện
 số còn lại) và trang theo dõi đơn của khách tự cập nhật sau vài giây. Tiền vào không có mã đơn nằm ở tab **Giao dịch**
 của trang quản lý để gán tay. Webhook chỉ nhận tiền vào đúng `BANK_ACCOUNT`; SePay gửi lại cùng giao dịch thì bỏ qua.
@@ -246,6 +259,7 @@ VS Code: mở thư mục gốc, cài các extension được gợi ý (ESLint, P
 | POST        | /api/orders                      | Đặt áo / túi: kiểm tra, tính lại giá, lưu đơn; trả mã đơn, mã bí mật theo dõi, mã VietQR |
 | GET         | /api/orders/:code                | Khách xem đơn (`?k=<mã bí mật>`, `?phone=<SĐT>` hoặc đăng nhập đúng tài khoản)           |
 | GET         | /api/orders/mine                 | Đơn của tài khoản đang đăng nhập                                                         |
+| GET         | /api/payments/config             | Đã cài tài khoản nhận chuyển khoản chưa, có tự xác nhận khi tiền về không                |
 | POST        | /api/payments/sepay              | Webhook SePay báo tiền về (header `Authorization: Apikey <SEPAY_API_KEY>`)               |
 | GET         | /api/admin/summary               | Tổng quan trang quản lý                                                                  |
 | GET         | /api/admin/orders                | Danh sách đơn (`status`, `pay`, `method`, `q`, `page`)                                   |

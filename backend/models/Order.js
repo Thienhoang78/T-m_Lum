@@ -65,7 +65,17 @@ const OrderSchema = new mongoose.Schema(
     sheetSets: { a5: String, a4: String },
     preview: { type: mongoose.Schema.Types.ObjectId, ref: 'Upload' }, // ảnh mockup PNG mặt trước
     previewBack: { type: mongoose.Schema.Types.ObjectId, ref: 'Upload' }, // ảnh mockup PNG mặt sau
-    customer: { name: String, phone: String, province: String, address: String, note: String },
+    // address: "số nhà, phường / xã" để hiện nhanh; đơn mới có thêm ward (tên), wardCode, street tách riêng
+    customer: {
+      name: String,
+      phone: String,
+      province: String,
+      ward: String,
+      wardCode: Number,
+      street: String,
+      address: String,
+      note: String,
+    },
     delivery: { type: String, enum: ['giao-hang', 'studio'] },
     // nơi nhận khách ghim trên bản đồ + khoảng cách đường chim bay tới studio (km), dùng cho miễn phí giao gần studio
     deliveryGeo: { lat: Number, lng: Number, km: Number },

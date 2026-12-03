@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useId, useMemo, useState } from 'react'
 import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom'
 import { getOrder } from '../api.js'
-import { DELIVERY, PRICING, fmtKm, vnd } from '../data/pricing.js'
+import { DELIVERY, PRICING, shipText, vnd } from '../data/pricing.js'
 import { PRODUCTS } from '../data/products.js'
 import { CHOICES } from '../data/combos.js'
-import { ORDER_STATUS, ORDER_STEPS, fmtDateTime, payMethodLabel } from '../data/orderStatus.js'
+import { ORDER_STEPS, fmtDateTime, payMethodLabel, statusOf } from '../data/orderStatus.js'
 import PaymentBox from '../components/PaymentBox.jsx'
 
 const PHONE_RE = /^0\d{9}$/
@@ -120,9 +120,10 @@ export default function OrderTrack({ user }) {
 }
 
 function OrderView({ order, access, onUpdate }) {
-  const st = ORDER_STATUS[order.status] ?? ORDER_STATUS['cho-xac-nhan']
+  const st = statusOf(order.status, order.delivery)
   const cancelled = order.status === 'da-huy'
   const at = ORDER_STEPS.indexOf(order.status)
+  const done = (i) => i < at || order.status === 'hoan-tat' // đơn hoàn tất: mọi bước đều xong
   const product = PRODUCTS[order.product]
   const t = order.totals ?? {}
   const sheets = Object.entries(PRICING.sheets).filter(([key]) => order.sheets?.[key])
@@ -139,13 +140,13 @@ function OrderView({ order, access, onUpdate }) {
             {ORDER_STEPS.map((key, i) => (
               <li
                 key={key}
-                className={i < at ? 'is-done' : i === at ? 'is-now' : undefined}
+                className={done(i) ? 'is-done' : i === at ? 'is-now' : undefined}
                 aria-current={i === at ? 'step' : undefined}
               >
                 <span className="track-dot" aria-hidden="true">
-                  {i < at ? '✓' : i + 1}
+                  {done(i) ? '✓' : i + 1}
                 </span>
-                {ORDER_STATUS[key].label}
+                {statusOf(key, order.delivery).label}
               </li>
             ))}
           </ol>
@@ -217,13 +218,7 @@ function OrderView({ order, access, onUpdate }) {
           </div>
           <div>
             <dt>Phí vận chuyển</dt>
-            <dd>
-              {t.nearby
-                ? `Miễn phí (cách studio ${fmtKm(t.distanceKm)} km)`
-                : t.shipping
-                  ? vnd(t.shipping)
-                  : 'Miễn phí'}
-            </dd>
+            <dd>{shipText(t)}</dd>
           </div>
           {t.discount > 0 && (
             <div>

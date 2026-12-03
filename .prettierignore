@@ -4,3 +4,6 @@ dist
 package-lock.json
 frontend/public/ort
 frontend/public/mediapipe
+# dữ liệu sinh bởi scripts/address/build_wards.py
+frontend/src/data/wards.json
+backend/lib/wards.json

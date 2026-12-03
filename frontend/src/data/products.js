@@ -12,6 +12,9 @@ export const PRODUCTS = {
     title: 'Áo thun cotton trắng',
     blurb:
       'Áo thun cotton trắng trơn, form oversize vai rơi, cổ bo gân; mặt trước và mặt sau đủ rộng để trang trí theo ý bạn.',
+    // Combo in sẵn hoạ tiết (productFor)
+    patternBlurb:
+      'Áo thun cotton trắng in sẵn hoạ tiết đen trắng theo bộ sticker bạn chọn; form oversize vai rơi, cổ bo gân, còn chỗ để dán thêm sticker.',
     photo: '/images/ao-trang.webp', // ảnh áo thật của studio, đã cắt nền (áo trắng, cổ tròn bo gân, form suông)
     cutout: '/images/ao-trang-cat.webp', // cùng ảnh, khoét hẳn vùng cổ: dùng cho live mặc thử
     // Tâm thân áo theo % khung ảnh vuông: đường căn giữa và chỗ đặt sticker mới khi phối
@@ -61,6 +64,8 @@ export const PRODUCTS = {
     center: { x: 50, y: 70 }, // tâm thân túi (dưới quai)
     printArea: { cx: 50, cy: 70.5 }, // vùng in khổ A4: giữa thân túi (thân túi trên ảnh: cao 46–95,6%)
     blurb: 'Túi tote vải canvas trắng, quai đeo vai, mặt túi phẳng để trang trí thoải mái.',
+    patternBlurb:
+      'Túi tote vải canvas trắng in sẵn hoạ tiết đen trắng theo bộ sticker bạn chọn; quai đeo vai, còn chỗ để dán thêm sticker.',
     // Thang cỡ trên ảnh túi: mặt túi rộng 35 cm nhưng tính 32 cm để khung A4 to nhất mà khung ngang vẫn nằm gọn
     // trong mặt túi (khung dọc cao ~85% thân túi). Đổi số này là đổi cỡ khung A4, hoạ tiết, sticker trên túi.
     widthCm: 32,
@@ -94,7 +99,12 @@ const PATTERN_COLOR = { key: 'hoa-tiet', name: 'Trắng – hoạ tiết đen', 
 // Món nền đúng theo combo: đổi tiêu đề và bảng màu khi món in sẵn hoạ tiết.
 export function productFor(product, combo) {
   if (!combo.patterned) return product
-  return { ...product, title: `${product.title} hoạ tiết đen trắng`, colors: [PATTERN_COLOR] }
+  return {
+    ...product,
+    title: `${product.title} hoạ tiết đen trắng`,
+    blurb: product.patternBlurb ?? product.blurb,
+    colors: [PATTERN_COLOR],
+  }
 }
 
 // Thành phần combo cho một món nền. Dữ liệu cũ lưu items là mảng chung thì dùng luôn mảng đó.

@@ -703,7 +703,7 @@ export default function LiveTryOn({ makeTexture, color = '#f7f4ee', onClose }) {
     <dialog
       ref={dialogRef}
       className="live"
-      aria-label="Live mặc thử áo"
+      aria-label="Mặc thử live"
       onClose={onClose}
       onCancel={(e) => {
         e.preventDefault()
@@ -711,7 +711,7 @@ export default function LiveTryOn({ makeTexture, color = '#f7f4ee', onClose }) {
       }}
     >
       <header className="live-top">
-        <h2 className="live-title">Live mặc thử áo</h2>
+        <h2 className="live-title">Mặc thử live</h2>
         {phase === 'live' && (
           <div className="live-actions">
             <div className="live-mode" role="group" aria-label="Kiểu áo">

@@ -98,10 +98,10 @@
   align-content: start;
   min-width: 0;
   padding: clamp(16px, 2.4vw, 22px);
-  border-radius: 18px;
+  border-radius: var(--op-radius);
   background: var(--surface);
   border: 1px solid var(--line);
-  box-shadow: 0 10px 30px rgba(13, 43, 69, 0.05);
+  box-shadow: var(--op-card-shadow);
 }
 .admin-card-head {
   display: flex;
@@ -172,9 +172,10 @@
   align-content: start;
   gap: 4px;
   padding: 16px 18px;
-  border-radius: 18px;
+  border-radius: var(--op-radius);
   background: var(--surface);
   border: 1px solid var(--line);
+  box-shadow: var(--op-card-shadow);
   min-width: 0;
 }
 .kpi p {
@@ -423,8 +424,7 @@
   color: var(--muted);
   font-weight: 500;
 }
-.admin-select select,
-.status-pick + .field select {
+.admin-select select {
   font: inherit;
   font-size: 0.9rem;
   color: var(--navy);
@@ -596,9 +596,13 @@
   padding-bottom: 0;
 }
 .kv dt {
+  flex: 0 0 auto;
+  max-width: 55%;
   color: var(--muted);
 }
 .kv dd {
+  flex: 1 1 auto;
+  min-width: 0;
   margin: 0;
   text-align: right;
   overflow-wrap: anywhere;
@@ -661,39 +665,6 @@
   padding: 6px 8px;
   border-radius: 8px;
   max-width: 100%;
-}
-.status-pick {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.status-opt {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  padding: 0.45em 0.9em;
-  border-radius: 999px;
-  border: 1px solid var(--line);
-  font-size: 0.86rem;
-  font-weight: 500;
-  cursor: pointer;
-}
-.status-opt input {
-  position: absolute;
-  opacity: 0;
-  pointer-events: none;
-}
-.status-opt:hover {
-  background: var(--brand-soft);
-}
-.status-opt.is-on {
-  background: var(--navy);
-  border-color: var(--navy);
-  color: #fff;
-}
-.status-opt:has(input:focus-visible) {
-  outline: 3px solid var(--brand-strong);
-  outline-offset: 2px;
 }
 .admin-card .btn {
   justify-self: start;
@@ -799,9 +770,298 @@
   flex-basis: 100%;
 }
 
+/* ---------- Đơn hàng: tab trạng thái, dòng đơn có ảnh bản phối ---------- */
+.order-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.order-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  padding: 0.5em 0.6em 0.5em 1em;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--muted);
+  cursor: pointer;
+}
+.order-tabs button:hover {
+  color: var(--navy);
+  background: var(--brand-soft);
+}
+.order-tabs button[aria-pressed='true'] {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: var(--navy);
+}
+.order-tab-n {
+  min-width: 1.9em;
+  padding: 0.05em 0.5em;
+  border-radius: 999px;
+  background: var(--bg);
+  font-size: 0.78rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.order-tabs button[aria-pressed='true'] .order-tab-n {
+  background: rgba(255, 255, 255, 0.7);
+}
+.order-cell {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.order-thumb {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  background: var(--op-tint);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+.order-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* ---------- Chi tiết đơn ---------- */
+.order-head {
+  justify-content: space-between;
+  align-items: flex-start;
+}
+.detail-id {
+  flex: 1 1 320px; /* chừa chỗ cho hai nút bên phải */
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  min-width: 0;
+}
+.detail-id .admin-muted {
+  flex-basis: 100%;
+}
+.detail-actions {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+/* "Khách đang thấy": câu trạng thái / thanh toán đúng như trang theo dõi đơn của khách */
+.cust-sees span {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--brand-deep);
+}
+.step-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+}
+.link-quiet {
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  font-size: 0.86rem;
+  color: var(--muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  justify-self: start;
+}
+.link-quiet:hover:not(:disabled) {
+  color: var(--navy);
+}
+.link-quiet.is-danger:hover {
+  color: var(--danger);
+}
+.admin .btn-danger {
+  background: var(--danger);
+  color: #fff;
+}
+.admin .btn-danger:hover {
+  background: #a51f1f;
+}
+.cancel-box {
+  display: grid;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--op-radius-sm);
+  background: var(--danger-soft);
+  border: 1px solid #e8a19c;
+}
+.cancel-box p {
+  margin: 0;
+  font-size: 0.9rem;
+}
+.kv-copy {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 6px;
+}
+.addr-line {
+  display: block;
+}
+.kv dd .pay-copy {
+  margin-top: 4px;
+}
+.cust-note {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #fff4d6;
+  border: 1px solid #f0c75a;
+  font-size: 0.9rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.cust-note span {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--sun-ink);
+}
+
+/* Bản phối từng mặt, sticker khách xếp, tấm cần in */
+.design-sides {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(160px, 40%), 220px));
+  gap: 12px;
+}
+.design-side {
+  margin: 0;
+  display: grid;
+  gap: 6px;
+}
+.design-side img,
+.design-noimg {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+  border-radius: var(--op-radius-sm);
+  background: var(--op-tint);
+  border: 1px solid var(--line);
+}
+.design-noimg {
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+.design-side figcaption {
+  font-size: 0.84rem;
+  color: var(--muted);
+}
+.design-side figcaption strong {
+  display: block;
+  color: var(--navy);
+}
+.art-list,
+.print-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.art-list li {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px 6px 6px;
+  border-radius: 12px;
+  background: var(--bg);
+  font-size: 0.88rem;
+}
+.art-img {
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  background: var(--surface);
+  display: grid;
+  place-items: center;
+}
+.art-img img {
+  max-width: 38px;
+  max-height: 38px;
+  object-fit: contain;
+}
+.art-list small,
+.print-list small {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.art-list strong {
+  font-variant-numeric: tabular-nums;
+}
+.print-list li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px 12px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: var(--bg);
+  font-size: 0.88rem;
+}
+.print-list li small {
+  flex-basis: 100%;
+}
+.print-files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  font-size: 0.84rem;
+}
+.print-files a {
+  color: var(--brand-deep);
+  font-weight: 600;
+}
+
 @media (max-width: 960px) {
   .admin-cols {
     grid-template-columns: 1fr;
+  }
+  /* Chi tiết đơn một cột: việc cần làm trước (tiến độ, thanh toán), rồi đơn, nhận hàng, thiết kế, nhật ký */
+  .order-detail .admin-cols > .admin-stack {
+    display: contents;
+  }
+  .order-progress {
+    order: 1;
+  }
+  .order-pay {
+    order: 2;
+  }
+  .order-sum {
+    order: 3;
+  }
+  .order-ship {
+    order: 4;
+  }
+  .order-design {
+    order: 5;
+  }
+  .order-log {
+    order: 6;
   }
   .admin-kpis {
     grid-template-columns: 1fr 1fr;
@@ -889,5 +1149,41 @@
   }
   .admin-select {
     flex: 1 1 140px;
+  }
+}
+
+/* In phiếu làm hàng (nút ở chi tiết đơn): chỉ giữ thông tin đơn, bỏ menu, nút và ô nhập */
+@media print {
+  .nav-wrap,
+  .admin-head,
+  .admin-back,
+  .detail-actions,
+  .step-actions,
+  .cancel-box,
+  .cust-sees,
+  .admin-notice,
+  .order-pay .btn,
+  .order-pay > .link-quiet,
+  .pay-form,
+  .note-form,
+  .cust-actions,
+  .track-link,
+  .pay-copy {
+    display: none !important;
+  }
+  html,
+  body {
+    background: #fff !important;
+  }
+  .admin {
+    max-width: none;
+    padding: 0;
+  }
+  .admin-card {
+    box-shadow: none;
+    break-inside: avoid;
+  }
+  .admin-cols {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
   }
 }

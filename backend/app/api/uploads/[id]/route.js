@@ -18,7 +18,8 @@ export async function GET(req, { params }) {
     headers: {
       'Content-Type': doc.type,
       'Content-Disposition': `inline; filename="${encodeURIComponent(doc.name)}"`,
-      'Cache-Control': 'private, no-store',
+      // hình đã gửi không đổi nữa: cho trình duyệt của người quản lý giữ 1 ngày (danh sách đơn có ảnh nhỏ)
+      'Cache-Control': 'private, max-age=86400',
     },
   })
 }

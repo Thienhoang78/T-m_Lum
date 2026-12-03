@@ -1,49 +1,31 @@
-import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { Navigate, useLocation, useParams, useSearchParams } from 'react-router-dom'
 import { useCombos } from '../data/useCombos.js'
 import { PRODUCTS } from '../data/products.js'
 import ComboMissing from './ComboMissing.jsx'
 import OrderPage from './OrderPage.jsx'
 
-// Đường dẫn trang đặt hàng:
-//   /basic/ao, /basic/tui   gói Basic, chọn Combo 1 / Combo 2 trên trang (?combo=combo-2)
+// Đường dẫn trang đặt hàng (món và combo chọn ở bảng giá trang chủ, trang đặt hàng không cho chọn lại):
+//   /basic/ao, /basic/tui   gói Basic, Combo 1; Combo 2 thêm ?combo=combo-2 — trang thiết kế (size, sticker)
+//   /basic/ao/thanh-toan    trang thông tin nhận hàng & thanh toán của cùng đơn đó
 //   /premium                bộ kit cao cấp in lụa đã ngừng bán: chuyển về trang chủ
 const inTier = (combos, tier, product) =>
   combos.filter((c) => (c.tier ?? 'basic') === tier && (!c.products || c.products.includes(product)))
 
-function TierOrder({ tier, productKey, user }) {
+function TierOrder({ tier, productKey, checkout, user }) {
   const [params] = useSearchParams()
-  const navigate = useNavigate()
-  const all = useCombos()
-  const combos = inTier(all, tier, productKey)
+  const combos = inTier(useCombos(), tier, productKey)
   if (!combos.length) return <ComboMissing />
   const combo = combos.find((c) => c.slug === params.get('combo')) ?? combos[0]
-  // Các món trong gói (Basic: áo, túi); đổi món ngay trên trang / trong trình phối, giữ combo đang chọn
-  const products = [
-    ...new Set(all.filter((c) => (c.tier ?? 'basic') === tier).flatMap((c) => c.products ?? ['ao'])),
-  ]
-  const onProduct = (k) =>
-    navigate(`/${tier}/${k}${params.get('combo') ? `?combo=${params.get('combo')}` : ''}`, {
-      replace: true,
-      state: { keepScroll: true },
-    })
-  // key theo gói: đổi combo hay đổi áo ↔ túi vẫn giữ lựa chọn, hình tải lên và trình phối đang mở
-  return (
-    <OrderPage
-      key={tier}
-      combos={combos}
-      combo={combo}
-      productKey={productKey}
-      products={products}
-      onProduct={onProduct}
-      user={user}
-    />
-  )
+  // cùng key cho trang thiết kế và trang thanh toán: qua lại không mất lựa chọn, bản phối, hình đã tải lên
+  return <OrderPage key={tier} combo={combo} productKey={productKey} checkout={checkout} user={user} />
 }
 
 export function BasicOrder({ user }) {
-  const { product } = useParams()
+  const { product, step } = useParams()
+  const { search } = useLocation()
   if (!PRODUCTS[product]) return <Navigate to="/#combo" replace />
-  return <TierOrder tier="basic" productKey={product} user={user} />
+  if (step && step !== 'thanh-toan') return <Navigate to={`/basic/${product}${search}`} replace />
+  return <TierOrder tier="basic" productKey={product} checkout={step === 'thanh-toan'} user={user} />
 }
 
 // Bộ kit cao cấp in lụa đã ngừng bán

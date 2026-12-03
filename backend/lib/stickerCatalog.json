@@ -1,6 +1,9 @@
 {
  "an-vat": {
   "name": "Bộ Ăn vặt",
+  "combos": [
+   "combo-2"
+  ],
   "stickers": [
    "an-vat-01",
    "an-vat-02",
@@ -31,6 +34,9 @@
  },
  "giang-sinh": {
   "name": "Bộ Giáng sinh",
+  "combos": [
+   "combo-2"
+  ],
   "stickers": [
    "giang-sinh-01",
    "giang-sinh-02",
@@ -53,6 +59,142 @@
    "giang-sinh-19",
    "giang-sinh-20",
    "giang-sinh-21"
+  ]
+ },
+ "tet": {
+  "name": "Bộ Tết",
+  "combos": [
+   "combo-1"
+  ],
+  "stickers": [
+   "tet-01",
+   "tet-02",
+   "tet-03",
+   "tet-04",
+   "tet-05",
+   "tet-06",
+   "tet-07",
+   "tet-08",
+   "tet-09",
+   "tet-10",
+   "tet-11",
+   "tet-12",
+   "tet-13",
+   "tet-14"
+  ]
+ },
+ "de-thuong": {
+  "name": "Bộ Dễ thương",
+  "combos": [
+   "combo-1"
+  ],
+  "stickers": [
+   "de-thuong-01",
+   "de-thuong-02",
+   "de-thuong-03",
+   "de-thuong-04",
+   "de-thuong-05",
+   "de-thuong-06",
+   "de-thuong-07",
+   "de-thuong-08",
+   "de-thuong-09",
+   "de-thuong-10",
+   "de-thuong-11",
+   "de-thuong-12",
+   "de-thuong-13",
+   "de-thuong-14",
+   "de-thuong-15",
+   "de-thuong-16",
+   "de-thuong-17",
+   "de-thuong-18",
+   "de-thuong-19",
+   "de-thuong-20"
+  ]
+ },
+ "chu-cai": {
+  "name": "Bộ chữ cái",
+  "combos": [
+   "combo-1"
+  ],
+  "stickers": [
+   "chu-cai-01",
+   "chu-cai-02",
+   "chu-cai-03",
+   "chu-cai-04",
+   "chu-cai-05",
+   "chu-cai-06",
+   "chu-cai-07",
+   "chu-cai-08",
+   "chu-cai-09",
+   "chu-cai-10",
+   "chu-cai-11",
+   "chu-cai-12",
+   "chu-cai-13",
+   "chu-cai-14",
+   "chu-cai-15",
+   "chu-cai-16",
+   "chu-cai-17",
+   "chu-cai-18",
+   "chu-cai-19",
+   "chu-cai-20",
+   "chu-cai-21",
+   "chu-cai-22",
+   "chu-cai-23",
+   "chu-cai-24",
+   "chu-cai-25",
+   "chu-cai-26",
+   "chu-cai-27",
+   "chu-cai-28",
+   "chu-cai-29",
+   "chu-cai-30",
+   "chu-cai-31",
+   "chu-cai-32",
+   "chu-cai-33",
+   "chu-cai-34",
+   "chu-cai-35",
+   "chu-cai-36",
+   "chu-cai-37",
+   "chu-cai-38",
+   "chu-cai-39",
+   "chu-cai-40",
+   "chu-cai-41",
+   "chu-cai-42",
+   "chu-cai-43",
+   "chu-cai-44",
+   "chu-cai-45",
+   "chu-cai-46",
+   "chu-cai-47",
+   "chu-cai-48",
+   "chu-cai-49",
+   "chu-cai-50",
+   "chu-cai-51",
+   "chu-cai-52",
+   "chu-cai-53",
+   "chu-cai-54",
+   "chu-cai-55",
+   "chu-cai-56",
+   "chu-cai-57",
+   "chu-cai-58",
+   "chu-cai-59",
+   "chu-cai-60",
+   "chu-cai-61",
+   "chu-cai-62",
+   "chu-cai-63",
+   "chu-cai-64",
+   "chu-cai-65",
+   "chu-cai-66",
+   "chu-cai-67",
+   "chu-cai-68",
+   "chu-cai-69",
+   "chu-cai-70",
+   "chu-cai-71",
+   "chu-cai-72",
+   "chu-cai-73",
+   "chu-cai-74",
+   "chu-cai-75",
+   "chu-cai-76",
+   "chu-cai-77",
+   "chu-cai-78"
   ]
  }
 }
