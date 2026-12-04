@@ -21,7 +21,7 @@ const stickers = (kind, list) =>
 const pattern = (kind, set) => patternFor({ patterned: true }, kind, set)
 
 const SHOWCASE = [
-  { kind: 'ao', combo: 'combo-1', note: 'In hình của bạn', own: true },
+  { kind: 'ao', combo: 'combo-1', note: 'In hình của bạn', own: LOGO },
   {
     kind: 'tui',
     combo: 'combo-1',
@@ -104,7 +104,6 @@ function PhotoTrack({ index, onPick, group }) {
 export default function HeroShowcase() {
   const hostRef = useRef(null)
   const viewRef = useRef(null)
-  const artRef = useRef(null)
   const reduced = useReducedMotion()
   const [mode, setMode] = useState('loading') // loading | 3d | photo
   const [index, setIndex] = useState(0)
@@ -118,7 +117,6 @@ export default function HeroShowcase() {
           items: SHOWCASE,
           reduced,
           onChange: setIndex,
-          printArt: artRef.current?.querySelector('svg'),
         })
       )
       .then((v) => {
@@ -209,10 +207,6 @@ export default function HeroShowcase() {
           />
         ))}
       </div>
-      {/* hình in mẫu "hình của bạn": khung 3D chép thẻ SVG này để in lên áo */}
-      <span ref={artRef} hidden>
-        <PrintArt />
-      </span>
     </div>
   )
 }

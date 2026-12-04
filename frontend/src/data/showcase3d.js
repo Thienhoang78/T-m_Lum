@@ -69,8 +69,9 @@ const SHAPE = {
     lift: -0.1,
     neck: [0.504, 0.019, 0.108, 0.112],
     open: [
-      [0.07, 0.375, 0.215, 0.475], // tay áo trái
-      [0.93, 0.375, 0.785, 0.47], // tay áo phải
+      // tay áo: đoạn thẳng nằm đúng trên viền miệng tay áo của ảnh (viền ảnh thẳng, lệch không quá 0,001)
+      [0.065, 0.382, 0.215, 0.475], // tay áo trái
+      [0.937, 0.386, 0.788, 0.474], // tay áo phải
       [0.22, 0.93, 0.78, 0.93], // gấu áo
       // cổ sau: theo viền trên của ảnh giữa hai góc cổ
       ...polyline([
@@ -109,20 +110,6 @@ const loadImage = (src) =>
     im.src = src
   })
 
-// SVG đang có trong trang (hình in mẫu "hình của bạn") → ảnh
-async function svgImage(svg, px = 512) {
-  const clone = svg.cloneNode(true)
-  clone.setAttribute('width', px)
-  clone.setAttribute('height', px)
-  const markup = new XMLSerializer().serializeToString(clone)
-  const url = URL.createObjectURL(new Blob([markup], { type: 'image/svg+xml' }))
-  try {
-    return await loadImage(url)
-  } finally {
-    URL.revokeObjectURL(url)
-  }
-}
-
 // ---------- Ảnh phủ ----------
 // màu vải lấy mẫu ở tâm thân (điểm x, y theo 0..1 của ảnh): tô kín nền ảnh phủ để mép khối không viền tối
 function fabricOf(img, [fx, fy]) {
@@ -144,14 +131,14 @@ function paint(img, fabric) {
   return { c, g }
 }
 // mặt trước của một mẫu: ảnh thật + hoạ tiết in sẵn + sticker + hình của bạn, theo toạ độ % khung ảnh như trình phối
-async function frontArt(item, base, fabric, printArt) {
+async function frontArt(item, base, fabric) {
   const { c, g } = paint(base, fabric)
   const at = (v) => (v / 100) * TEX
   const pattern = item.patternArt
   const [patternImg, stickers, own] = await Promise.all([
     pattern ? loadImage(pattern.src) : null,
     Promise.all((item.design ?? []).map((it) => (it.src ? loadImage(it.src) : null))),
-    item.own && printArt ? svgImage(printArt) : null,
+    item.own ? loadImage(item.own) : null,
   ])
   if (patternImg) {
     const b = pattern.box
@@ -171,8 +158,9 @@ async function frontArt(item, base, fabric, printArt) {
   if (own) {
     // giữa ngực áo, cùng chỗ với trình phối mô phỏng; mực thấm vào vải (multiply)
     const w = at(24)
+    const h = w * (own.naturalHeight / own.naturalWidth)
     g.globalCompositeOperation = 'multiply'
-    g.drawImage(own, at(50) - w / 2, at(38) - w / 2, w, w)
+    g.drawImage(own, at(50) - w / 2, at(38) - h / 2, w, h)
     g.globalCompositeOperation = 'source-over'
   }
   return c
@@ -245,6 +233,7 @@ function edt(inside, w, border = true) {
 // OPEN_RIM). Dải rộng thì phần hình nhô ra ngoài mép trong dải cũng tách đôi theo hai mặt, như chân quai túi: quai trước
 // may vào mặt trước, quai sau may vào mặt sau.
 //   isOpen(x, y, extra): điểm có nằm trong dải của một mép hở (nới thêm extra ra phía ngoài) không
+//   past(x, y): điểm lọt ra ngoài đường mép hở chưa quá OPEN_RIM (viền ảnh hơi phình qua đoạn), ở mép dải hẹp
 //   flareAt(x, y, reach): độ loe 0..1, lớn nhất ở mép hở, nhạt dần vào trong thân trong tầm reach và tắt dần trong
 //   OPEN_EXT phía ngoài dải
 const smooth = (v) => (v <= 0 ? 0 : v >= 1 ? 1 : v * v * (3 - 2 * v))
@@ -263,6 +252,11 @@ function openEdges(segs, insideAt) {
       list.some((g) => {
         const [t, s] = local(g, x, y)
         return t >= 0 && t <= g.len && s >= -OPEN_IN && s <= g.rim + extra
+      }),
+    past: (x, y) =>
+      list.some((g) => {
+        const [t, s] = local(g, x, y)
+        return g.rim <= OPEN_RIM && t >= 0 && t <= g.len && s > 0 && s <= OPEN_RIM
       }),
     // điểm (x, y) nằm sát đường mép hở (không phải phần nhô ra ngoài như chân quai) → điểm chiếu thẳng lên đoạn đó, để
     // miệng tay áo, gấu, cổ sau thẳng thớm theo đoạn chứ không răng cưa theo ô lưới; không thì null
@@ -417,7 +411,9 @@ function inflate(img, { height, depth, round, tube, neck, open = [], gape = [0, 
   // khung (tâm, tỉ lệ) theo cả hình frame: thân túi và quai dựng riêng từ hai phần ảnh vẫn khớp nhau
   const fa = frame === img ? a : alphaGrid(frame, w)
   const at = (v) => Math.min(w - 1, Math.max(0, Math.round(v * w - 0.5)))
-  const { isOpen, snap, flareAt } = openEdges(open, (x, y) => a[at(y) * w + at(x)] >= 0.5)
+  const { isOpen, past, snap, flareAt } = openEdges(open, (x, y) => a[at(y) * w + at(x)] >= 0.5)
+  // điểm lưới lọt ra ngoài đường mép hở không tính là trong hình: nếu giữ, nó lòi ra ngoài các điểm viền đã kéo về
+  // đúng đoạn và miệng tay áo / gấu thành răng cưa; bỏ đi thì điểm viền mới nằm đúng đoạn, mép thẳng và mịn
   const inside = new Uint8Array(w * w)
   let x0 = w
   let x1 = -1
@@ -425,7 +421,7 @@ function inflate(img, { height, depth, round, tube, neck, open = [], gape = [0, 
   let y1 = -1
   for (let y = 0; y < w; y++)
     for (let x = 0; x < w; x++) {
-      if (a[y * w + x] >= 0.5) inside[y * w + x] = 1
+      if (a[y * w + x] >= 0.5 && !past((x + 0.5) / w, (y + 0.5) / w)) inside[y * w + x] = 1
       if (fa[y * w + x] < 0.5) continue
       x0 = Math.min(x0, x)
       x1 = Math.max(x1, x)
@@ -735,9 +731,9 @@ function radialSprite(stops, scale) {
 }
 
 // ---------- Khung cảnh ----------
-// items: [{ kind: 'ao' | 'tui', design?: [{ src, x, y, s, r }], patternArt?: { src, box }, own?: true }]
-// printArt: thẻ <svg> hình in mẫu dùng cho mẫu own (hình của bạn)
-export async function createShowcase(host, { items, reduced = false, onChange, printArt } = {}) {
+// items: [{ kind: 'ao' | 'tui', design?: [{ src, x, y, s, r }], patternArt?: { src, box }, own?: src }]
+// own: ảnh hình in mẫu "hình của bạn" (logo shop), in giữa ngực áo
+export async function createShowcase(host, { items, reduced = false, onChange } = {}) {
   const renderer = new WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' })
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
   renderer.outputColorSpace = SRGBColorSpace
@@ -807,7 +803,7 @@ export async function createShowcase(host, { items, reduced = false, onChange, p
   const models = await Promise.all(
     items.map(async (it) => {
       const k = await kindOf(it.kind)
-      const front = fabricMat(texOf(await frontArt(it, k.base, k.fabric, printArt)))
+      const front = fabricMat(texOf(await frontArt(it, k.base, k.fabric)))
       // cùng một khối: mặt ngoài phủ ảnh, mặt trong (chỉ vẽ phía lưng tam giác) là lòng áo / túi
       const model = new Group()
       const meshes = [new Mesh(k.geo, [front, k.back]), new Mesh(k.geo, k.inner)]
