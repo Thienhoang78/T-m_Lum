@@ -29,7 +29,7 @@ export function AboutSection({ full = false }) {
         <div className="section-head">
           <p className="eyebrow">Về Tùm Lum Studio</p>
           <h2 className="display-sm">
-            Good ideas, <em>brighter days</em>.
+            Good ideas <em>brighter days</em>
           </h2>
         </div>
         <div className="about-side">
@@ -70,7 +70,7 @@ export default function AboutPage() {
       <section className="section about-story">
         <div className="section-head">
           <h2 className="display-sm">
-            Từ một chiếc áo trắng <em>đến tùm lum thứ</em>.
+            Từ một chiếc áo trắng <em>đến tùm lum thứ</em>
           </h2>
           <p>
             Một chiếc áo trắng là trang giấy trắng. Bộ kit của Tùm Lum gồm áo hoặc túi tote trắng cùng bộ

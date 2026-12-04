@@ -60,7 +60,7 @@ export const CHOICES = {
   },
   'bo-sticker': {
     name: 'Bộ sticker có sẵn',
-    body: 'Chọn 1 bộ sticker của shop (Tết, Dễ thương, chữ cái…) và xếp lên áo / túi trong trình phối.',
+    body: 'Chọn 1 bộ sticker của shop (Tết, Dễ thương, chữ cái, Noel, Ăn vặt, Giáng sinh) và xếp lên áo / túi trong trình phối.',
     shape: 'heart',
     color: 'var(--pink)',
   },

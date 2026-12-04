@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import Hero3D from './landing/Hero3D.jsx'
+import HeroShowcase from './landing/HeroShowcase.jsx'
 import StickerConfetti from './landing/StickerConfetti.jsx'
 import Sparkles from './landing/Sparkles.jsx'
 import RotatingWords from './landing/RotatingWords.jsx'
@@ -8,8 +8,9 @@ import { PRICING, allowsUploads } from '../data/pricing.js'
 
 // Đầu trang "studio về đêm": nền navy tràn viền với cực quang xanh / hồng / vàng / bạc hà trôi, lưới phối cảnh,
 // hạt lấp lánh (Sparkles). Bên trái: chip khẩu hiệu, tên "TÙM LUM STUDIO DIY KITS" ba màu (chữ bật lên lần lượt,
-// "DIY Kits" lượn sóng), dòng cách làm đổi luân phiên, nút, ba cam kết. Bên phải: khu trưng bày 3D (Hero3D):
-// 3 mẫu áo thun + 3 mẫu túi tote, mũi tên để chuyển mẫu, kéo để xoay 360°; hai thẻ kính nổi ở góc trên.
+// "DIY Kits" lượn sóng), dòng cách làm đổi luân phiên, nút, ba cam kết. Bên phải: khu trưng bày (HeroShowcase):
+// 3 mẫu áo thun + 3 mẫu túi tote dựng 3D từ ảnh thật, tự xoay, mũi tên để chuyển mẫu, kéo để xoay 360°; hai thẻ kính
+// nổi ở góc trên.
 // Khi nav còn nằm trên nền tối thì nav chuyển kính tối.
 const word = (text, cls, i) => (
   <span className={`kit-word ${cls}`} style={{ '--i': i }}>
@@ -121,7 +122,7 @@ export default function KitHero() {
 
       <div className="hero-stage">
         <span className="hero-halo" aria-hidden="true" />
-        <Hero3D />
+        <HeroShowcase />
         <div className="hero-chips" aria-hidden="true">
           <span className="hero-float-chip c1">
             <span className="ic">

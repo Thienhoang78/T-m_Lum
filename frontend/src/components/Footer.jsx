@@ -58,7 +58,7 @@ export default function Footer({ onRegister }) {
           </span>
           <div className="footer-cta-copy">
             <h2 className="display-sm">
-              Ghé studio, <em>dán cho đã</em>.
+              Ghé studio <em>dán cho đã</em>
             </h2>
             <p className="lede">Tạo tài khoản để lưu combo yêu thích và theo dõi đơn in của bạn.</p>
           </div>

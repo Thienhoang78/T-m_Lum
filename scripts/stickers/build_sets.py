@@ -36,33 +36,9 @@ A5_W_CM = 14.8
 WEB_SCALE = 0.5
 
 SETS = [
-    # ---------- Combo 2: bộ sticker đi kèm (tấm A4 dọc nền trắng) ----------
-    {
-        'key': 'an-vat',
-        'name': 'Bộ Ăn vặt',
-        'combos': ['combo-2'],
-        # sticker có vùng trắng bên trong là một phần hình (kem trên bánh mì): lấp hết lỗ trắng
-        'sheets': [{'file': 'sheet.png', 'w_cm': A4_W_CM, 'mode': 'white', 'fill': [12]}],
-        'names': [
-            'Kẹo gum', 'Kẹo dẻo dâu', 'Mì ramen', 'Bánh que ly xanh', 'Bỏng ngô', 'Bánh nấm socola',
-            'Bánh que socola', 'Socola trà xanh', 'Kem ốc quế', 'Bánh mì gối', 'Cà rốt', 'Bánh mì bơ',
-            'Pancake việt quất', 'Bánh que chấm kem', 'Pudding', 'Bánh sừng bò', 'Chai nước', 'Quả đào',
-            'Hot dog', 'Bó tulip', 'Lon nước ngọt', 'Bánh kem dâu', 'Sandwich', 'Bánh xốp', 'Bánh quy xoắn',
-        ],
-    },
-    {
-        'key': 'giang-sinh',
-        'name': 'Bộ Giáng sinh',
-        'combos': ['combo-2'],
-        'sheets': [{'file': 'sheet.png', 'w_cm': A4_W_CM, 'mode': 'white'}],
-        'names': [
-            'Gấu bông áo len', 'Hộp thư Giáng sinh', 'Quả châu hồng', 'Kẹo gậy', 'Quả cầu tuyết', 'Vòng nguyệt quế',
-            'Bông tuyết đỏ', 'Nơ chấm bi', 'Găng tay len', 'Chồng quà', 'Bánh gừng', 'Ngựa gỗ',
-            'Ông già Noel', 'Tất Noel', 'Nơ đỏ nhỏ', 'Cây thông', 'Chuông vàng', 'Người tuyết',
-            'Xe chở cây thông', 'Nơ đỏ', 'Bông tuyết xanh',
-        ],
-    },
-    # ---------- Combo 1: bộ sticker có sẵn của shop (nền trong suốt) ----------
+    # ---------- Combo 1: bộ sticker có sẵn của shop (nền trong suốt / nền trắng) ----------
+    # Combo 1 chọn được mọi bộ (cả hai bộ đi kèm của Combo 2 ở cuối danh sách). Thứ tự ở đây là thứ tự hiện trên trang
+    # đặt hàng; bộ đầu tiên của Combo 2 là bộ mặc định khi khách chưa chọn.
     {
         'key': 'tet',
         'name': 'Bộ Tết',
@@ -97,6 +73,59 @@ SETS = [
             {'file': 'sheet-3.png', 'w_cm': A4_LAND, 'mode': 'alpha'},
         ],
         'names': [f'Chữ {c}' for c in list('ABCDEFGHIJKLMNOPQRSTUVWXYZ') + 'G G G G H H H G G G H H H H D D U U U H O O O O O U N N N N N T N N N N T T A A A A A T I A R S L P Y I'.split()],
+    },
+    {
+        # bộ Giáng sinh cũ của Combo 2 (gấu bông, quả châu…), nay là bộ có sẵn của Combo 1. Giữ khoá 'giang-sinh'
+        # để mã sticker trong các đơn đã đặt (giang-sinh-01…) vẫn đúng hình
+        'key': 'giang-sinh',
+        'name': 'Bộ Noel',
+        'combos': ['combo-1'],
+        'sheets': [{'file': 'sheet.png', 'w_cm': A4_W_CM, 'mode': 'white'}],
+        'names': [
+            'Gấu bông áo len', 'Hộp thư Giáng sinh', 'Quả châu hồng', 'Kẹo gậy', 'Quả cầu tuyết', 'Vòng nguyệt quế',
+            'Bông tuyết đỏ', 'Nơ chấm bi', 'Găng tay len', 'Chồng quà', 'Bánh gừng', 'Ngựa gỗ',
+            'Ông già Noel', 'Tất Noel', 'Nơ đỏ nhỏ', 'Cây thông', 'Chuông vàng', 'Người tuyết',
+            'Xe chở cây thông', 'Nơ đỏ', 'Bông tuyết xanh',
+        ],
+    },
+    # ---------- Combo 2: bộ sticker đi kèm (Combo 1 cũng chọn được) ----------
+    {
+        'key': 'an-vat',
+        'name': 'Bộ Ăn vặt',
+        'combos': ['combo-1', 'combo-2'],
+        # tấm A4 dọc nền trắng; sticker có vùng trắng bên trong là một phần hình (kem trên bánh mì): lấp hết lỗ trắng
+        'sheets': [{'file': 'sheet.png', 'w_cm': A4_W_CM, 'mode': 'white', 'fill': [12]}],
+        'names': [
+            'Kẹo gum', 'Kẹo dẻo dâu', 'Mì ramen', 'Bánh que ly xanh', 'Bỏng ngô', 'Bánh nấm socola',
+            'Bánh que socola', 'Socola trà xanh', 'Kem ốc quế', 'Bánh mì gối', 'Cà rốt', 'Bánh mì bơ',
+            'Pancake việt quất', 'Bánh que chấm kem', 'Pudding', 'Bánh sừng bò', 'Chai nước', 'Quả đào',
+            'Hot dog', 'Bó tulip', 'Lon nước ngọt', 'Bánh kem dâu', 'Sandwich', 'Bánh xốp', 'Bánh quy xoắn',
+        ],
+    },
+    {
+        # Giáng sinh phố Việt: 2 tấm A4 dọc nền trong suốt, mỗi tấm lưới 4 × 5 ô, mỗi ô một sticker (có ô gồm nhiều
+        # mảnh rời như 3 cây kẹo gậy, 3 bông tuyết: in chung một sticker)
+        'key': 'giang-sinh-pho',
+        'name': 'Bộ Giáng sinh',
+        'combos': ['combo-1', 'combo-2'],
+        'sheets': [
+            {'file': 'sheet.png', 'w_cm': A4_W_CM, 'mode': 'alpha', 'grid': (4, 5)},
+            {'file': 'sheet-2.png', 'w_cm': A4_W_CM, 'mode': 'alpha', 'grid': (4, 5)},
+        ],
+        'names': [
+            # tấm 1
+            'Xe bánh mì', 'Xe khoai lang nướng', 'Xe hạt dẻ nướng', 'Xe cà phê',
+            'Gánh hoa', 'Xích lô', 'Thuyền chở quà', 'Thúng chai',
+            'Chồng quà', 'Hộp quà nơ vàng', 'Vòng nguyệt quế', 'Tất Noel',
+            'Cây thông', 'Quả châu', 'Chuông vàng', 'Bánh gừng',
+            'Kẹo gậy', 'Hộp quà treo', 'Quả thông', 'Thiên thần, ông già Noel, người tuyết',
+            # tấm 2
+            'Cô gái cầm cà phê', 'Đôi bạn quàng khăn', 'Cậu bé áo vàng', 'Cô bé bóng bay',
+            'Chàng trai chụp ảnh', 'Cô gái áo dài', 'Ông cụ và cún con', 'Chàng trai đàn guitar',
+            'Hai bạn chụp selfie', 'Xe đạp chở cây thông', 'Đôi bạn hát mừng', 'Cô gái ôm quà',
+            'Ông già Noel', 'Người tuyết đội nón lá', 'Tuần lộc', 'Ngôi sao',
+            'Bông tuyết', 'Nơ caro chuông vàng', 'Nơ đỏ', 'Dây đèn',
+        ],
     },
 ]
 
@@ -172,12 +201,51 @@ def load_sheet(path):
     return Image.open(path).convert('RGBA')
 
 
-def cut_alpha(im, grow=4, reach_px=45):
-    """Tấm nền trong suốt → [(ảnh RGBA cắt sát, x, y)] theo thứ tự đọc; giữ nguyên kênh alpha gốc (mép mịn)."""
+def grid_labels(ink, grow, cols, rows):
+    """Tấm xếp lưới cols × rows ô, mỗi ô một sticker (có thể gồm nhiều mảnh rời: 3 cây kẹo gậy, 3 bông tuyết…).
+    Hàng tách theo dải trống nằm ngang; mỗi mảnh vào cột theo tâm của nó (ô rộng đều). Nhãn 1… theo thứ tự đọc."""
+    H, W = ink.shape
+    on = ink.any(axis=1)
+    edges = np.flatnonzero(np.diff(np.r_[0, on.astype(np.int8), 0]))
+    bands = [list(b) for b in edges.reshape(-1, 2)]
+    while len(bands) > rows:  # mẩu nhỏ đứng riêng một dải: nhập vào dải gần nhất
+        g = int(np.argmin([bands[i + 1][0] - bands[i][1] for i in range(len(bands) - 1)]))
+        bands[g:g + 2] = [[bands[g][0], bands[g + 1][1]]]
+    if len(bands) != rows:
+        sys.exit(f'tấm lưới: thấy {len(bands)} hàng, cần {rows}')
+    lab0, n0 = ndi.label(ndi.binary_dilation(ink, iterations=grow))
+    lab = np.zeros_like(lab0)
+    for i, sl in enumerate(ndi.find_objects(lab0), 1):
+        ys, xs = np.nonzero((lab0[sl] == i) & ink[sl])
+        if not len(ys):
+            continue
+        cy, cx = ys.mean() + sl[0].start, xs.mean() + sl[1].start
+        r = next(j for j, (y0, y1) in enumerate(bands) if cy < y1 or j == rows - 1)
+        c = min(cols - 1, int(cx / (W / cols)))
+        lab[sl][lab0[sl] == i] = r * cols + c + 1
+    return lab
+
+
+def cut_alpha(im, grow=4, reach_px=45, grid=None):
+    """Tấm nền trong suốt → [(ảnh RGBA cắt sát, x, y)] theo thứ tự đọc; giữ nguyên kênh alpha gốc (mép mịn).
+    grid=(cột, hàng): tấm xếp lưới, mỗi ô là một sticker (xem grid_labels)."""
     a = np.asarray(im)
     H, W = a.shape[:2]
     k = (W * H) / (1748 * 2481)  # thang diện tích so với tấm A4 1748 px
     ink = a[..., 3] > 10
+    if grid:
+        lab = grid_labels(ink, grow, *grid)
+        out = []
+        for i, sl in enumerate(ndi.find_objects(lab), 1):
+            if sl is None:
+                sys.exit(f'tấm lưới: ô {i} trống')
+            m = ndi.binary_dilation(lab[sl] == i, iterations=2)
+            piece = a[sl].copy()
+            piece[..., 3] = np.where(m, piece[..., 3], 0)
+            p = Image.fromarray(piece)
+            bx = p.getchannel('A').getbbox()
+            out.append((p.crop(bx), sl[1].start + bx[0], sl[0].start + bx[1]))
+        return out, (W, H)
     lab0, n0 = ndi.label(ndi.binary_dilation(ink, iterations=grow))
     area = ndi.sum(ink, lab0, range(1, n0 + 1))
     big = [i + 1 for i in range(n0) if area[i] >= 4000 * k]
@@ -242,7 +310,7 @@ def main():
                 preview = Image.open(src).convert('RGB')
             else:
                 im = load_sheet(src)
-                pieces, (W, H) = cut_alpha(im, sh.get('grow', 4), sh.get('reach', 45))
+                pieces, (W, H) = cut_alpha(im, sh.get('grow', 4), sh.get('reach', 45), sh.get('grid'))
                 preview = Image.new('RGB', im.size, (255, 255, 255))
                 preview.paste(im, mask=im.getchannel('A'))
             cm = sh['w_cm'] / W
@@ -283,7 +351,9 @@ def main():
         })
         api_sets[s['key']] = {'name': s['name'], 'combos': s['combos'], 'stickers': [it['id'] for it in items]}
         print(f"{s['name']}: {len(items)} sticker, {len(sheets)} tấm")
-    dump = lambda p, v: p.write_text(json.dumps(v, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+    # ghi xuống dòng LF (như .gitattributes) cả khi chạy trên Windows
+    dump = lambda p, v: p.write_text(json.dumps(v, ensure_ascii=False, indent=1) + '\n', encoding='utf-8',
+                                     newline='\n')
     dump(ROOT / 'frontend' / 'src' / 'data' / 'stickerCatalog.json', web_sets)
     dump(ROOT / 'backend' / 'lib' / 'stickerCatalog.json', api_sets)
 

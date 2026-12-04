@@ -6,7 +6,7 @@ import { printArea } from './products.js'
 // khung in A4 dọc của mặt trước, theo cùng thang cỡ với sticker. Áo và túi dùng chung hoạ tiết.
 export const PATTERNS = {
   'an-vat': { src: '/patterns/an-vat.webp', name: 'xe đẩy mua sắm' },
-  'giang-sinh': { src: '/patterns/giang-sinh.webp', name: 'cây thông Noel' },
+  'giang-sinh-pho': { src: '/patterns/giang-sinh-pho.webp', name: 'phố Giáng sinh Đà Nẵng' },
 }
 
 // Hoạ tiết hiện trên món nền: { src, name, box } (box: % khung ảnh vuông), hoặc null khi combo không in sẵn

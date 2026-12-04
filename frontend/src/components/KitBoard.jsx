@@ -10,8 +10,8 @@ import { tilt } from './landing/tilt.js'
 // Rê chuột lên thẻ: thẻ nghiêng, vệt sáng chạy theo, viền sáng xoay quanh (fx.css).
 // Nội dung lấy từ COMBO_COPY, giá lấy từ bảng giá (cùng số liệu với trang đặt hàng và backend).
 const BASIC_CARDS = [
-  { product: 'ao', title: 'Áo thun', tone: 'pink', art: '/images/kits/kit-ao.webp' },
-  { product: 'tui', title: 'Túi tote', tone: 'yellow', art: '/images/kits/kit-tui.webp' },
+  { product: 'ao', title: 'Áo thun', tone: 'pink', art: '/images/kits/kit-ao.webp', w: 443, h: 349 },
+  { product: 'tui', title: 'Túi tote', tone: 'yellow', art: '/images/kits/kit-tui.webp', w: 385, h: 350 },
 ]
 const COMBOS = ['combo-1', 'combo-2']
 // Giá viết như trên bảng giá: 299.000 VND
@@ -30,7 +30,7 @@ function KitHead({ tier }) {
   )
 }
 
-function BasicCard({ product, title, tone, art, i }) {
+function BasicCard({ product, title, tone, art, w, h, i }) {
   return (
     <article
       className={`kit-card tone-${tone}`}
@@ -41,6 +41,9 @@ function BasicCard({ product, title, tone, art, i }) {
       <span className="kit-glare" aria-hidden="true" />
       <h4 className="kit-card-name">{title}</h4>
       <div className="kit-card-body">
+        <div className="kit-art-wrap">
+          <img className="kit-art" src={art} alt="" loading="lazy" width={w} height={h} />
+        </div>
         <div className="kit-combos">
           {COMBOS.map((slug, i) => (
             <div key={slug} className="kit-combo">
@@ -49,9 +52,6 @@ function BasicCard({ product, title, tone, art, i }) {
               {allowsUploads(slug) && <span className="kit-upload-chip">Tự tải hình của bạn lên</span>}
             </div>
           ))}
-        </div>
-        <div className="kit-art-wrap">
-          <img className="kit-art" src={art} alt="" loading="lazy" width="340" height="430" />
         </div>
       </div>
       <p className="kit-price">{vndText(priceOf(product, 'combo-1'))}</p>
@@ -77,7 +77,7 @@ export default function KitBoard() {
       <div className="section-head board-head" data-reveal>
         <p className="eyebrow">Bảng giá bộ kit</p>
         <h2 className="display-sm" id="kit-board-title">
-          Chọn một bộ kit, <em>bắt đầu tùm lum</em>.
+          Chọn một bộ kit <em>bắt đầu tùm lum</em>
         </h2>
       </div>
       <div className="kit-board">
@@ -111,8 +111,8 @@ export default function KitBoard() {
                 src="/images/kits/kit-sheet.webp"
                 alt=""
                 loading="lazy"
-                width="140"
-                height="218"
+                width="386"
+                height="312"
               />
             </div>
             <ul className="kit-sheet-prices">

@@ -59,7 +59,10 @@ cho đơn từ 500.000₫ hoặc **trong bán kính 3 km quanh studio** (xem dư
 hình tự tải lên / hình vẽ đổi cỡ được, tối đa **khổ A4** (thang cỡ: ngang ngực áo tính 44 cm cho khung A4 cân đối, `widthCm` trong
 `frontend/src/data/products.js`; mặt túi 35 cm).
 
-**Bộ sticker của shop**: Bộ Ăn vặt (25 sticker) và Bộ Giáng sinh (21 sticker), cắt từ tấm A4 gốc
+**Bộ sticker của shop**: Combo 2 kèm Bộ Ăn vặt (25 sticker) hoặc Bộ Giáng sinh (40 sticker, 2 tấm, khoá `giang-sinh-pho`);
+Combo 1 chọn được mọi bộ: Tết, Dễ thương, chữ cái, Noel (bộ Giáng sinh cũ, 21 sticker, giữ khoá `giang-sinh` cho đơn cũ)
+cùng hai bộ của Combo 2. Áo / túi Combo 2 in sẵn hoạ tiết theo bộ đi kèm (`print/patterns/<khoá bộ>.png`: Ăn vặt → xe đẩy,
+Giáng sinh → phố Giáng sinh Đà Nẵng; chạy `python scripts/patterns/build_patterns.py` để tạo bản web). Sticker cắt từ tấm gốc
 `print/sticker-sets/<bộ>/sheet.png` (giữ nguyên để in; từng sticker đủ độ phân giải nền trong suốt nằm cạnh tấm). Chạy
 `python scripts/stickers/build_sets.py` (Pillow, numpy, scipy) để cắt lại và tạo ảnh WebP cho web
 (`frontend/public/stickers/`), `frontend/src/data/stickerCatalog.json` và `backend/lib/stickerCatalog.json`. Cỡ in của
