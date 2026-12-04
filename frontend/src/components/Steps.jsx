@@ -110,7 +110,7 @@ export default function Steps() {
       <div className="section-head" data-reveal>
         <p className="eyebrow">Cách làm</p>
         <h2 className="display-sm">
-          Ba bước, một món đồ <em>của riêng bạn</em>.
+          Ba bước một món đồ <em>của riêng bạn</em>
         </h2>
       </div>
       <ol className="flow">

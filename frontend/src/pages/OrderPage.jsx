@@ -130,8 +130,10 @@ function validate({ customer, delivery, address }) {
 
 // Xếp thử tối đa 4 sticker của một bộ lên mặt trước, trong khung in A4, đúng cỡ in thật, không chồng lên nhau và
 // (Combo 2) không chồng lên hoạ tiết in sẵn. Khung A4 chia lưới GRID ô; mask: ô đã có hoạ tiết (1) / trống (0).
-// seed đổi khi bấm "Tự xếp lại".
+// Hoạ tiết phủ gần kín khung (vd. phố Giáng sinh Đà Nẵng) chỉ còn chỗ cho 1, 2 sticker lẻ loi, trông như một phần
+// hoạ tiết: khi đó không xếp thử (trả về rỗng), món chỉ hiện hoạ tiết. seed đổi khi bấm "Tự xếp lại".
 const GRID = { cols: 42, rows: 60 }
+const PREVIEW_MIN = 3
 function autoLayout(set, productKey, seed, mask) {
   const area = printArea(productKey, 'front', 'doc')
   const { cols, rows } = GRID
@@ -170,6 +172,7 @@ function autoLayout(set, productKey, seed, mask) {
       for (let x = Math.max(0, best.x - 1); x < Math.min(cols, best.x + wc + 1); x++) used[y * cols + x] = 1
     placed.push({ st, cx: best.cx, cy: best.cy })
   }
+  if (placed.length < Math.min(PREVIEW_MIN, pool.length)) return []
   return placed.map(({ st, cx, cy }) => {
     const base = normalizeItem(
       {
@@ -250,7 +253,7 @@ export default function OrderPage({ combo, productKey, user, checkout = false })
   const tabs = [hasSizes ? 'Bảng size' : 'Kích thước', 'Bảo quản']
   const uid = useId()
   const choices = choicesOf(combo.slug) // Combo 1: 3 cách làm sticker, chọn đúng 1
-  const comboSets = setsFor(combo.slug) // bộ sticker của combo này (Combo 1: Tết, Dễ thương…; Combo 2: Ăn vặt…)
+  const comboSets = setsFor(combo.slug) // bộ sticker của combo này (Combo 1: mọi bộ; Combo 2: Ăn vặt, Giáng sinh)
 
   // tải lại / Back về đúng phiên thì khôi phục; vào mới (vd. từ trang chủ) thì bắt đầu trống, các effect lưu bên dưới
   // ghi đè phiên cũ
@@ -451,7 +454,7 @@ export default function OrderPage({ combo, productKey, user, checkout = false })
     )
   const visibleDesign = shownDesign.filter((it) => !it.hidden)
   const sideItems = (s) => onSide(visibleDesign, s)
-  // Combo 2: áo / túi in sẵn hoạ tiết theo bộ sticker đi kèm (Bộ Ăn vặt → xe đẩy, Bộ Giáng sinh → cây thông)
+  // Combo 2: áo / túi in sẵn hoạ tiết theo bộ sticker đi kèm (Bộ Ăn vặt → xe đẩy, Bộ Giáng sinh → phố Giáng sinh Đà Nẵng)
   const patternArt = patternFor(combo, productKey, setKey)
   // Live mặc thử áo (chỉ mở trong trình phối): Anywear (AI của Decart) nếu nạp được widget, không thì áo 3D tự làm
   const hasFront = !!patternArt || sideItems('front').length > 0
@@ -1889,20 +1892,22 @@ function SetPicker({ sets, value, onPick, onZoom }) {
             aria-checked={value === st.key}
             onClick={() => onPick(st.key)}
           >
-            <span className="tee-set-sheets">
-              {st.sheets.map((sh, i) => (
-                <img
-                  key={sh.src}
-                  className="tee-set-sheet"
-                  src={sh.src}
-                  alt={st.sheets.length > 1 ? `${st.name}, tấm ${i + 1}` : `Cả tấm ${st.name}`}
-                  width="700"
-                  height={Math.round((700 * sh.h) / sh.w)}
-                  style={{ aspectRatio: `${sh.w} / ${sh.h}` }}
-                  loading="lazy"
-                  draggable={false}
-                />
-              ))}
+            {/* thẻ chỉ hiện tấm đầu cho mọi thẻ cùng cỡ; bộ nhiều tấm có mép giấy phía sau, xem đủ các tấm ở kính lúp */}
+            <span className={`tee-set-sheets${st.sheets.length > 1 ? ' is-stack' : ''}`}>
+              <img
+                className="tee-set-sheet"
+                src={st.sheet.src}
+                alt={
+                  st.sheets.length > 1
+                    ? `${st.name}, tấm 1 trong ${st.sheets.length} tấm`
+                    : `Cả tấm ${st.name}`
+                }
+                width="700"
+                height={Math.round((700 * st.sheet.h) / st.sheet.w)}
+                style={{ aspectRatio: `${st.sheet.w} / ${st.sheet.h}` }}
+                loading="lazy"
+                draggable={false}
+              />
             </span>
             <span className="tee-set-name">{st.name}</span>
             <span className="tee-set-price">{setSizeText(st)}</span>
@@ -1932,8 +1937,9 @@ function SetPicker({ sets, value, onPick, onZoom }) {
 }
 
 // "25 sticker · tấm A4", "78 sticker · 3 tấm A4"
+// (khoảng trắng không ngắt dòng: "2 tấm A4" luôn nằm cùng một dòng trên thẻ hẹp)
 const setSizeText = (st) =>
-  `${st.stickers.length} sticker · ${st.sheets.length > 1 ? `${st.sheets.length} tấm` : 'tấm'} ${paperOf(st.sheet)}`
+  `${st.stickers.length}\u00a0sticker · ${st.sheets.length > 1 ? `${st.sheets.length}\u00a0tấm` : 'tấm'}\u00a0${paperOf(st.sheet)}`
 
 const cm = (v) => v.toFixed(1).replace('.', ',')
 // Xem to cả tấm (hoặc các tấm) của một bộ, kèm cỡ in thật của từng sticker

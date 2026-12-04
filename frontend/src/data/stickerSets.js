@@ -1,5 +1,5 @@
-// Bộ sticker của shop. Mỗi combo có bộ riêng (combos): Combo 1 chọn 1 bộ có sẵn (Tết, Dễ thương, chữ cái…),
-// Combo 2 chọn 1 bộ đi kèm (Ăn vặt, Giáng sinh); tấm mua thêm in đúng bộ đã chọn.
+// Bộ sticker của shop; mỗi bộ ghi combo nào chọn được (combos): Combo 1 chọn 1 bộ có sẵn trong mọi bộ (Tết, Dễ thương,
+// chữ cái, Noel, Ăn vặt, Giáng sinh), Combo 2 chọn 1 bộ đi kèm (Ăn vặt, Giáng sinh); tấm mua thêm in đúng bộ đã chọn.
 // Hình cắt từ tấm gốc print/sticker-sets/<bộ>/ bằng scripts/stickers/build_sets.py;
 // danh mục (tên, ảnh, cỡ in thật) nằm ở stickerCatalog.json do script tạo ra, không sửa tay.
 // Mỗi bộ: { key, name, combos, sheet, sheets: [{ src, w, h }], stickers: [{ id, name, src, w, h, sheet, x, y }] }

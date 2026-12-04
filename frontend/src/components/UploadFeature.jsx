@@ -101,7 +101,7 @@ export default function UploadFeature() {
         <div className="section-head" data-reveal>
           <p className="eyebrow">Tính năng tự tạo hình</p>
           <h2 className="display-sm">
-            Hình của bạn, <em>in{'\u00a0'}lên đồ của bạn</em>.
+            Hình của bạn <em>in{'\u00a0'}lên đồ của bạn</em>
           </h2>
           <p className="section-lede">
             Chỉ có ở <strong>Combo 1</strong> của bộ kit cơ bản (áo thun trơn và túi tote trơn).

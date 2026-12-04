@@ -1,66 +1,4 @@
 {
- "an-vat": {
-  "name": "Bộ Ăn vặt",
-  "combos": [
-   "combo-2"
-  ],
-  "stickers": [
-   "an-vat-01",
-   "an-vat-02",
-   "an-vat-03",
-   "an-vat-04",
-   "an-vat-05",
-   "an-vat-06",
-   "an-vat-07",
-   "an-vat-08",
-   "an-vat-09",
-   "an-vat-10",
-   "an-vat-11",
-   "an-vat-12",
-   "an-vat-13",
-   "an-vat-14",
-   "an-vat-15",
-   "an-vat-16",
-   "an-vat-17",
-   "an-vat-18",
-   "an-vat-19",
-   "an-vat-20",
-   "an-vat-21",
-   "an-vat-22",
-   "an-vat-23",
-   "an-vat-24",
-   "an-vat-25"
-  ]
- },
- "giang-sinh": {
-  "name": "Bộ Giáng sinh",
-  "combos": [
-   "combo-2"
-  ],
-  "stickers": [
-   "giang-sinh-01",
-   "giang-sinh-02",
-   "giang-sinh-03",
-   "giang-sinh-04",
-   "giang-sinh-05",
-   "giang-sinh-06",
-   "giang-sinh-07",
-   "giang-sinh-08",
-   "giang-sinh-09",
-   "giang-sinh-10",
-   "giang-sinh-11",
-   "giang-sinh-12",
-   "giang-sinh-13",
-   "giang-sinh-14",
-   "giang-sinh-15",
-   "giang-sinh-16",
-   "giang-sinh-17",
-   "giang-sinh-18",
-   "giang-sinh-19",
-   "giang-sinh-20",
-   "giang-sinh-21"
-  ]
- },
  "tet": {
   "name": "Bộ Tết",
   "combos": [
@@ -195,6 +133,118 @@
    "chu-cai-76",
    "chu-cai-77",
    "chu-cai-78"
+  ]
+ },
+ "giang-sinh": {
+  "name": "Bộ Noel",
+  "combos": [
+   "combo-1"
+  ],
+  "stickers": [
+   "giang-sinh-01",
+   "giang-sinh-02",
+   "giang-sinh-03",
+   "giang-sinh-04",
+   "giang-sinh-05",
+   "giang-sinh-06",
+   "giang-sinh-07",
+   "giang-sinh-08",
+   "giang-sinh-09",
+   "giang-sinh-10",
+   "giang-sinh-11",
+   "giang-sinh-12",
+   "giang-sinh-13",
+   "giang-sinh-14",
+   "giang-sinh-15",
+   "giang-sinh-16",
+   "giang-sinh-17",
+   "giang-sinh-18",
+   "giang-sinh-19",
+   "giang-sinh-20",
+   "giang-sinh-21"
+  ]
+ },
+ "an-vat": {
+  "name": "Bộ Ăn vặt",
+  "combos": [
+   "combo-1",
+   "combo-2"
+  ],
+  "stickers": [
+   "an-vat-01",
+   "an-vat-02",
+   "an-vat-03",
+   "an-vat-04",
+   "an-vat-05",
+   "an-vat-06",
+   "an-vat-07",
+   "an-vat-08",
+   "an-vat-09",
+   "an-vat-10",
+   "an-vat-11",
+   "an-vat-12",
+   "an-vat-13",
+   "an-vat-14",
+   "an-vat-15",
+   "an-vat-16",
+   "an-vat-17",
+   "an-vat-18",
+   "an-vat-19",
+   "an-vat-20",
+   "an-vat-21",
+   "an-vat-22",
+   "an-vat-23",
+   "an-vat-24",
+   "an-vat-25"
+  ]
+ },
+ "giang-sinh-pho": {
+  "name": "Bộ Giáng sinh",
+  "combos": [
+   "combo-1",
+   "combo-2"
+  ],
+  "stickers": [
+   "giang-sinh-pho-01",
+   "giang-sinh-pho-02",
+   "giang-sinh-pho-03",
+   "giang-sinh-pho-04",
+   "giang-sinh-pho-05",
+   "giang-sinh-pho-06",
+   "giang-sinh-pho-07",
+   "giang-sinh-pho-08",
+   "giang-sinh-pho-09",
+   "giang-sinh-pho-10",
+   "giang-sinh-pho-11",
+   "giang-sinh-pho-12",
+   "giang-sinh-pho-13",
+   "giang-sinh-pho-14",
+   "giang-sinh-pho-15",
+   "giang-sinh-pho-16",
+   "giang-sinh-pho-17",
+   "giang-sinh-pho-18",
+   "giang-sinh-pho-19",
+   "giang-sinh-pho-20",
+   "giang-sinh-pho-21",
+   "giang-sinh-pho-22",
+   "giang-sinh-pho-23",
+   "giang-sinh-pho-24",
+   "giang-sinh-pho-25",
+   "giang-sinh-pho-26",
+   "giang-sinh-pho-27",
+   "giang-sinh-pho-28",
+   "giang-sinh-pho-29",
+   "giang-sinh-pho-30",
+   "giang-sinh-pho-31",
+   "giang-sinh-pho-32",
+   "giang-sinh-pho-33",
+   "giang-sinh-pho-34",
+   "giang-sinh-pho-35",
+   "giang-sinh-pho-36",
+   "giang-sinh-pho-37",
+   "giang-sinh-pho-38",
+   "giang-sinh-pho-39",
+   "giang-sinh-pho-40"
   ]
  }
 }

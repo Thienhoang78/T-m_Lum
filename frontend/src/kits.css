@@ -199,14 +199,22 @@
   text-align: center;
   text-transform: uppercase;
 }
+/* ảnh bộ kit rộng hết thẻ ở trên, Combo 1 / Combo 2 thành hai cột bên dưới (thẳng hai nút chọn combo) */
 .kit-card-body {
   display: grid;
-  grid-template-columns: 1fr 0.9fr;
-  align-items: center;
-  gap: 8px;
+  align-content: start;
+  gap: 10px;
+}
+/* cùng một khung cho ảnh áo và ảnh túi để hàng Combo của hai thẻ thẳng nhau */
+.kit-card-body .kit-art {
+  max-width: 440px;
+  aspect-ratio: 1.2;
+  object-fit: contain;
+  margin-inline: auto;
 }
 .kit-combos {
   display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: 14px;
   align-content: start;
 }
@@ -241,11 +249,11 @@
   font-weight: 700;
 }
 .kit-art {
+  display: block;
   width: 100%;
   height: auto;
-  border-radius: 16px;
-  /* mờ dần mép hình vào nền thẻ */
-  mask-image: radial-gradient(ellipse 72% 70% at 50% 50%, #000 70%, transparent 100%);
+  /* ảnh nền trong suốt: bóng đổ theo đúng viền áo / túi / tấm sticker */
+  filter: drop-shadow(0 10px 14px rgba(15, 31, 92, 0.14));
 }
 .kit-price {
   margin: 0;
@@ -401,14 +409,12 @@
     display: none;
   }
 }
-@media (max-width: 440px) {
-  .kit-card-body {
+@media (max-width: 400px) {
+  .kit-combos {
     grid-template-columns: 1fr;
   }
-  .kit-card-body .kit-art {
-    max-width: 220px;
-    justify-self: center;
-  }
+}
+@media (max-width: 440px) {
   .kit-method {
     white-space: normal;
   }
@@ -594,15 +600,9 @@
 
 /* thẻ tấm sticker mua thêm */
 .kit-card.is-sheets .kit-art-sheet {
-  width: auto;
-  max-height: 210px;
-  justify-self: center;
+  width: 100%;
+  max-width: 320px;
   margin-inline: auto;
-  display: block;
-  rotate: -4deg;
-  mask-image: none;
-  border-radius: 10px;
-  box-shadow: 0 12px 24px rgba(15, 31, 92, 0.12);
 }
 .kit-sheet-prices {
   list-style: none;

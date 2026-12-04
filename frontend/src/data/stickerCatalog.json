@@ -1,507 +1,5 @@
 [
  {
-  "key": "an-vat",
-  "name": "Bộ Ăn vặt",
-  "combos": [
-   "combo-2"
-  ],
-  "sheet": {
-   "src": "/stickers/an-vat/sheet.webp",
-   "w": 21.0,
-   "h": 29.81
-  },
-  "sheets": [
-   {
-    "src": "/stickers/an-vat/sheet.webp",
-    "w": 21.0,
-    "h": 29.81
-   }
-  ],
-  "stickers": [
-   {
-    "id": "an-vat-01",
-    "name": "Kẹo gum",
-    "src": "/stickers/an-vat/01.webp",
-    "w": 5.62,
-    "h": 2.16,
-    "sheet": 0,
-    "x": 3.09,
-    "y": 1.85
-   },
-   {
-    "id": "an-vat-02",
-    "name": "Kẹo dẻo dâu",
-    "src": "/stickers/an-vat/02.webp",
-    "w": 4.85,
-    "h": 1.98,
-    "sheet": 0,
-    "x": 32.49,
-    "y": 2.94
-   },
-   {
-    "id": "an-vat-03",
-    "name": "Mì ramen",
-    "src": "/stickers/an-vat/03.webp",
-    "w": 4.41,
-    "h": 3.86,
-    "sheet": 0,
-    "x": 57.95,
-    "y": 1.89
-   },
-   {
-    "id": "an-vat-04",
-    "name": "Bánh que ly xanh",
-    "src": "/stickers/an-vat/04.webp",
-    "w": 4.07,
-    "h": 7.75,
-    "sheet": 0,
-    "x": 79.58,
-    "y": 3.39
-   },
-   {
-    "id": "an-vat-05",
-    "name": "Bỏng ngô",
-    "src": "/stickers/an-vat/05.webp",
-    "w": 6.03,
-    "h": 7.39,
-    "sheet": 0,
-    "x": 3.72,
-    "y": 10.28
-   },
-   {
-    "id": "an-vat-06",
-    "name": "Bánh nấm socola",
-    "src": "/stickers/an-vat/06.webp",
-    "w": 3.83,
-    "h": 2.22,
-    "sheet": 0,
-    "x": 31.41,
-    "y": 12.29
-   },
-   {
-    "id": "an-vat-07",
-    "name": "Bánh que socola",
-    "src": "/stickers/an-vat/07.webp",
-    "w": 5.35,
-    "h": 7.41,
-    "sheet": 0,
-    "x": 50.63,
-    "y": 16.16
-   },
-   {
-    "id": "an-vat-08",
-    "name": "Socola trà xanh",
-    "src": "/stickers/an-vat/08.webp",
-    "w": 5.11,
-    "h": 5.77,
-    "sheet": 0,
-    "x": 29.86,
-    "y": 22.69
-   },
-   {
-    "id": "an-vat-09",
-    "name": "Kem ốc quế",
-    "src": "/stickers/an-vat/09.webp",
-    "w": 2.27,
-    "h": 7.06,
-    "sheet": 0,
-    "x": 83.64,
-    "y": 30.11
-   },
-   {
-    "id": "an-vat-10",
-    "name": "Bánh mì gối",
-    "src": "/stickers/an-vat/10.webp",
-    "w": 2.9,
-    "h": 5.54,
-    "sheet": 0,
-    "x": 2.17,
-    "y": 33.98
-   },
-   {
-    "id": "an-vat-11",
-    "name": "Cà rốt",
-    "src": "/stickers/an-vat/11.webp",
-    "w": 2.35,
-    "h": 5.44,
-    "sheet": 0,
-    "x": 71.22,
-    "y": 36.4
-   },
-   {
-    "id": "an-vat-12",
-    "name": "Bánh mì bơ",
-    "src": "/stickers/an-vat/12.webp",
-    "w": 4.13,
-    "h": 4.9,
-    "sheet": 0,
-    "x": 17.85,
-    "y": 43.13
-   },
-   {
-    "id": "an-vat-13",
-    "name": "Pancake việt quất",
-    "src": "/stickers/an-vat/13.webp",
-    "w": 3.57,
-    "h": 3.42,
-    "sheet": 0,
-    "x": 41.48,
-    "y": 41.11
-   },
-   {
-    "id": "an-vat-14",
-    "name": "Bánh que chấm kem",
-    "src": "/stickers/an-vat/14.webp",
-    "w": 2.11,
-    "h": 3.21,
-    "sheet": 0,
-    "x": 59.61,
-    "y": 42.2
-   },
-   {
-    "id": "an-vat-15",
-    "name": "Pudding",
-    "src": "/stickers/an-vat/15.webp",
-    "w": 5.84,
-    "h": 5.6,
-    "sheet": 0,
-    "x": 49.6,
-    "y": 54.53
-   },
-   {
-    "id": "an-vat-16",
-    "name": "Bánh sừng bò",
-    "src": "/stickers/an-vat/16.webp",
-    "w": 3.38,
-    "h": 2.91,
-    "sheet": 0,
-    "x": 81.98,
-    "y": 57.8
-   },
-   {
-    "id": "an-vat-17",
-    "name": "Chai nước",
-    "src": "/stickers/an-vat/17.webp",
-    "w": 2.64,
-    "h": 6.18,
-    "sheet": 0,
-    "x": 1.54,
-    "y": 61.31
-   },
-   {
-    "id": "an-vat-18",
-    "name": "Quả đào",
-    "src": "/stickers/an-vat/18.webp",
-    "w": 4.64,
-    "h": 2.67,
-    "sheet": 0,
-    "x": 28.78,
-    "y": 60.38
-   },
-   {
-    "id": "an-vat-19",
-    "name": "Hot dog",
-    "src": "/stickers/an-vat/19.webp",
-    "w": 2.1,
-    "h": 3.8,
-    "sheet": 0,
-    "x": 16.65,
-    "y": 64.49
-   },
-   {
-    "id": "an-vat-20",
-    "name": "Bó tulip",
-    "src": "/stickers/an-vat/20.webp",
-    "w": 6.38,
-    "h": 7.86,
-    "sheet": 0,
-    "x": 67.68,
-    "y": 70.25
-   },
-   {
-    "id": "an-vat-21",
-    "name": "Lon nước ngọt",
-    "src": "/stickers/an-vat/21.webp",
-    "w": 2.74,
-    "h": 3.6,
-    "sheet": 0,
-    "x": 26.83,
-    "y": 71.14
-   },
-   {
-    "id": "an-vat-22",
-    "name": "Bánh kem dâu",
-    "src": "/stickers/an-vat/22.webp",
-    "w": 4.25,
-    "h": 2.62,
-    "sheet": 0,
-    "x": 42.73,
-    "y": 74.32
-   },
-   {
-    "id": "an-vat-23",
-    "name": "Sandwich",
-    "src": "/stickers/an-vat/23.webp",
-    "w": 4.11,
-    "h": 3.93,
-    "sheet": 0,
-    "x": 5.26,
-    "y": 84.08
-   },
-   {
-    "id": "an-vat-24",
-    "name": "Bánh xốp",
-    "src": "/stickers/an-vat/24.webp",
-    "w": 5.03,
-    "h": 3.48,
-    "sheet": 0,
-    "x": 31.52,
-    "y": 85.21
-   },
-   {
-    "id": "an-vat-25",
-    "name": "Bánh quy xoắn",
-    "src": "/stickers/an-vat/25.webp",
-    "w": 3.33,
-    "h": 2.88,
-    "sheet": 0,
-    "x": 60.18,
-    "y": 87.55
-   }
-  ]
- },
- {
-  "key": "giang-sinh",
-  "name": "Bộ Giáng sinh",
-  "combos": [
-   "combo-2"
-  ],
-  "sheet": {
-   "src": "/stickers/giang-sinh/sheet.webp",
-   "w": 21.0,
-   "h": 29.81
-  },
-  "sheets": [
-   {
-    "src": "/stickers/giang-sinh/sheet.webp",
-    "w": 21.0,
-    "h": 29.81
-   }
-  ],
-  "stickers": [
-   {
-    "id": "giang-sinh-01",
-    "name": "Gấu bông áo len",
-    "src": "/stickers/giang-sinh/01.webp",
-    "w": 5.85,
-    "h": 6.48,
-    "sheet": 0,
-    "x": 4.18,
-    "y": 1.81
-   },
-   {
-    "id": "giang-sinh-02",
-    "name": "Hộp thư Giáng sinh",
-    "src": "/stickers/giang-sinh/02.webp",
-    "w": 4.54,
-    "h": 4.63,
-    "sheet": 0,
-    "x": 32.55,
-    "y": 1.57
-   },
-   {
-    "id": "giang-sinh-03",
-    "name": "Quả châu hồng",
-    "src": "/stickers/giang-sinh/03.webp",
-    "w": 1.89,
-    "h": 2.57,
-    "sheet": 0,
-    "x": 59.38,
-    "y": 5.88
-   },
-   {
-    "id": "giang-sinh-04",
-    "name": "Kẹo gậy",
-    "src": "/stickers/giang-sinh/04.webp",
-    "w": 5.03,
-    "h": 5.59,
-    "sheet": 0,
-    "x": 73.34,
-    "y": 2.66
-   },
-   {
-    "id": "giang-sinh-05",
-    "name": "Quả cầu tuyết",
-    "src": "/stickers/giang-sinh/05.webp",
-    "w": 5.47,
-    "h": 5.54,
-    "sheet": 0,
-    "x": 50.11,
-    "y": 17.98
-   },
-   {
-    "id": "giang-sinh-06",
-    "name": "Vòng nguyệt quế",
-    "src": "/stickers/giang-sinh/06.webp",
-    "w": 6.37,
-    "h": 7.12,
-    "sheet": 0,
-    "x": 1.43,
-    "y": 24.91
-   },
-   {
-    "id": "giang-sinh-07",
-    "name": "Bông tuyết đỏ",
-    "src": "/stickers/giang-sinh/07.webp",
-    "w": 2.51,
-    "h": 2.52,
-    "sheet": 0,
-    "x": 34.9,
-    "y": 24.63
-   },
-   {
-    "id": "giang-sinh-08",
-    "name": "Nơ chấm bi",
-    "src": "/stickers/giang-sinh/08.webp",
-    "w": 2.92,
-    "h": 2.86,
-    "sheet": 0,
-    "x": 80.03,
-    "y": 22.69
-   },
-   {
-    "id": "giang-sinh-09",
-    "name": "Găng tay len",
-    "src": "/stickers/giang-sinh/09.webp",
-    "w": 3.36,
-    "h": 4.52,
-    "sheet": 0,
-    "x": 81.18,
-    "y": 34.38
-   },
-   {
-    "id": "giang-sinh-10",
-    "name": "Chồng quà",
-    "src": "/stickers/giang-sinh/10.webp",
-    "w": 5.25,
-    "h": 5.06,
-    "sheet": 0,
-    "x": 29.18,
-    "y": 40.27
-   },
-   {
-    "id": "giang-sinh-11",
-    "name": "Bánh gừng",
-    "src": "/stickers/giang-sinh/11.webp",
-    "w": 2.81,
-    "h": 3.03,
-    "sheet": 0,
-    "x": 56.46,
-    "y": 39.14
-   },
-   {
-    "id": "giang-sinh-12",
-    "name": "Ngựa gỗ",
-    "src": "/stickers/giang-sinh/12.webp",
-    "w": 3.92,
-    "h": 4.28,
-    "sheet": 0,
-    "x": 4.69,
-    "y": 51.27
-   },
-   {
-    "id": "giang-sinh-13",
-    "name": "Ông già Noel",
-    "src": "/stickers/giang-sinh/13.webp",
-    "w": 6.92,
-    "h": 10.15,
-    "sheet": 0,
-    "x": 64.36,
-    "y": 46.55
-   },
-   {
-    "id": "giang-sinh-14",
-    "name": "Tất Noel",
-    "src": "/stickers/giang-sinh/14.webp",
-    "w": 3.11,
-    "h": 4.48,
-    "sheet": 0,
-    "x": 46.22,
-    "y": 62.72
-   },
-   {
-    "id": "giang-sinh-15",
-    "name": "Nơ đỏ nhỏ",
-    "src": "/stickers/giang-sinh/15.webp",
-    "w": 1.29,
-    "h": 1.67,
-    "sheet": 0,
-    "x": 3.83,
-    "y": 70.13
-   },
-   {
-    "id": "giang-sinh-16",
-    "name": "Cây thông",
-    "src": "/stickers/giang-sinh/16.webp",
-    "w": 4.79,
-    "h": 8.36,
-    "sheet": 0,
-    "x": 4.63,
-    "y": 70.13
-   },
-   {
-    "id": "giang-sinh-17",
-    "name": "Chuông vàng",
-    "src": "/stickers/giang-sinh/17.webp",
-    "w": 3.87,
-    "h": 3.88,
-    "sheet": 0,
-    "x": 24.66,
-    "y": 64.61
-   },
-   {
-    "id": "giang-sinh-18",
-    "name": "Người tuyết",
-    "src": "/stickers/giang-sinh/18.webp",
-    "w": 3.74,
-    "h": 4.57,
-    "sheet": 0,
-    "x": 30.78,
-    "y": 79.12
-   },
-   {
-    "id": "giang-sinh-19",
-    "name": "Xe chở cây thông",
-    "src": "/stickers/giang-sinh/19.webp",
-    "w": 8.4,
-    "h": 5.51,
-    "sheet": 0,
-    "x": 58.98,
-    "y": 80.05
-   },
-   {
-    "id": "giang-sinh-20",
-    "name": "Nơ đỏ",
-    "src": "/stickers/giang-sinh/20.webp",
-    "w": 1.96,
-    "h": 2.03,
-    "sheet": 0,
-    "x": 85.47,
-    "y": 78.68
-   },
-   {
-    "id": "giang-sinh-21",
-    "name": "Bông tuyết xanh",
-    "src": "/stickers/giang-sinh/21.webp",
-    "w": 2.09,
-    "h": 2.11,
-    "sheet": 0,
-    "x": 50.17,
-    "y": 85.65
-   }
-  ]
- },
- {
   "key": "tet",
   "name": "Bộ Tết",
   "combos": [
@@ -1691,6 +1189,936 @@
     "sheet": 2,
     "x": 90.21,
     "y": 75.71
+   }
+  ]
+ },
+ {
+  "key": "giang-sinh",
+  "name": "Bộ Noel",
+  "combos": [
+   "combo-1"
+  ],
+  "sheet": {
+   "src": "/stickers/giang-sinh/sheet.webp",
+   "w": 21.0,
+   "h": 29.81
+  },
+  "sheets": [
+   {
+    "src": "/stickers/giang-sinh/sheet.webp",
+    "w": 21.0,
+    "h": 29.81
+   }
+  ],
+  "stickers": [
+   {
+    "id": "giang-sinh-01",
+    "name": "Gấu bông áo len",
+    "src": "/stickers/giang-sinh/01.webp",
+    "w": 5.85,
+    "h": 6.48,
+    "sheet": 0,
+    "x": 4.18,
+    "y": 1.81
+   },
+   {
+    "id": "giang-sinh-02",
+    "name": "Hộp thư Giáng sinh",
+    "src": "/stickers/giang-sinh/02.webp",
+    "w": 4.54,
+    "h": 4.63,
+    "sheet": 0,
+    "x": 32.55,
+    "y": 1.57
+   },
+   {
+    "id": "giang-sinh-03",
+    "name": "Quả châu hồng",
+    "src": "/stickers/giang-sinh/03.webp",
+    "w": 1.89,
+    "h": 2.57,
+    "sheet": 0,
+    "x": 59.38,
+    "y": 5.88
+   },
+   {
+    "id": "giang-sinh-04",
+    "name": "Kẹo gậy",
+    "src": "/stickers/giang-sinh/04.webp",
+    "w": 5.03,
+    "h": 5.59,
+    "sheet": 0,
+    "x": 73.34,
+    "y": 2.66
+   },
+   {
+    "id": "giang-sinh-05",
+    "name": "Quả cầu tuyết",
+    "src": "/stickers/giang-sinh/05.webp",
+    "w": 5.47,
+    "h": 5.54,
+    "sheet": 0,
+    "x": 50.11,
+    "y": 17.98
+   },
+   {
+    "id": "giang-sinh-06",
+    "name": "Vòng nguyệt quế",
+    "src": "/stickers/giang-sinh/06.webp",
+    "w": 6.37,
+    "h": 7.12,
+    "sheet": 0,
+    "x": 1.43,
+    "y": 24.91
+   },
+   {
+    "id": "giang-sinh-07",
+    "name": "Bông tuyết đỏ",
+    "src": "/stickers/giang-sinh/07.webp",
+    "w": 2.51,
+    "h": 2.52,
+    "sheet": 0,
+    "x": 34.9,
+    "y": 24.63
+   },
+   {
+    "id": "giang-sinh-08",
+    "name": "Nơ chấm bi",
+    "src": "/stickers/giang-sinh/08.webp",
+    "w": 2.92,
+    "h": 2.86,
+    "sheet": 0,
+    "x": 80.03,
+    "y": 22.69
+   },
+   {
+    "id": "giang-sinh-09",
+    "name": "Găng tay len",
+    "src": "/stickers/giang-sinh/09.webp",
+    "w": 3.36,
+    "h": 4.52,
+    "sheet": 0,
+    "x": 81.18,
+    "y": 34.38
+   },
+   {
+    "id": "giang-sinh-10",
+    "name": "Chồng quà",
+    "src": "/stickers/giang-sinh/10.webp",
+    "w": 5.25,
+    "h": 5.06,
+    "sheet": 0,
+    "x": 29.18,
+    "y": 40.27
+   },
+   {
+    "id": "giang-sinh-11",
+    "name": "Bánh gừng",
+    "src": "/stickers/giang-sinh/11.webp",
+    "w": 2.81,
+    "h": 3.03,
+    "sheet": 0,
+    "x": 56.46,
+    "y": 39.14
+   },
+   {
+    "id": "giang-sinh-12",
+    "name": "Ngựa gỗ",
+    "src": "/stickers/giang-sinh/12.webp",
+    "w": 3.92,
+    "h": 4.28,
+    "sheet": 0,
+    "x": 4.69,
+    "y": 51.27
+   },
+   {
+    "id": "giang-sinh-13",
+    "name": "Ông già Noel",
+    "src": "/stickers/giang-sinh/13.webp",
+    "w": 6.92,
+    "h": 10.15,
+    "sheet": 0,
+    "x": 64.36,
+    "y": 46.55
+   },
+   {
+    "id": "giang-sinh-14",
+    "name": "Tất Noel",
+    "src": "/stickers/giang-sinh/14.webp",
+    "w": 3.11,
+    "h": 4.48,
+    "sheet": 0,
+    "x": 46.22,
+    "y": 62.72
+   },
+   {
+    "id": "giang-sinh-15",
+    "name": "Nơ đỏ nhỏ",
+    "src": "/stickers/giang-sinh/15.webp",
+    "w": 1.29,
+    "h": 1.67,
+    "sheet": 0,
+    "x": 3.83,
+    "y": 70.13
+   },
+   {
+    "id": "giang-sinh-16",
+    "name": "Cây thông",
+    "src": "/stickers/giang-sinh/16.webp",
+    "w": 4.79,
+    "h": 8.36,
+    "sheet": 0,
+    "x": 4.63,
+    "y": 70.13
+   },
+   {
+    "id": "giang-sinh-17",
+    "name": "Chuông vàng",
+    "src": "/stickers/giang-sinh/17.webp",
+    "w": 3.87,
+    "h": 3.88,
+    "sheet": 0,
+    "x": 24.66,
+    "y": 64.61
+   },
+   {
+    "id": "giang-sinh-18",
+    "name": "Người tuyết",
+    "src": "/stickers/giang-sinh/18.webp",
+    "w": 3.74,
+    "h": 4.57,
+    "sheet": 0,
+    "x": 30.78,
+    "y": 79.12
+   },
+   {
+    "id": "giang-sinh-19",
+    "name": "Xe chở cây thông",
+    "src": "/stickers/giang-sinh/19.webp",
+    "w": 8.4,
+    "h": 5.51,
+    "sheet": 0,
+    "x": 58.98,
+    "y": 80.05
+   },
+   {
+    "id": "giang-sinh-20",
+    "name": "Nơ đỏ",
+    "src": "/stickers/giang-sinh/20.webp",
+    "w": 1.96,
+    "h": 2.03,
+    "sheet": 0,
+    "x": 85.47,
+    "y": 78.68
+   },
+   {
+    "id": "giang-sinh-21",
+    "name": "Bông tuyết xanh",
+    "src": "/stickers/giang-sinh/21.webp",
+    "w": 2.09,
+    "h": 2.11,
+    "sheet": 0,
+    "x": 50.17,
+    "y": 85.65
+   }
+  ]
+ },
+ {
+  "key": "an-vat",
+  "name": "Bộ Ăn vặt",
+  "combos": [
+   "combo-1",
+   "combo-2"
+  ],
+  "sheet": {
+   "src": "/stickers/an-vat/sheet.webp",
+   "w": 21.0,
+   "h": 29.81
+  },
+  "sheets": [
+   {
+    "src": "/stickers/an-vat/sheet.webp",
+    "w": 21.0,
+    "h": 29.81
+   }
+  ],
+  "stickers": [
+   {
+    "id": "an-vat-01",
+    "name": "Kẹo gum",
+    "src": "/stickers/an-vat/01.webp",
+    "w": 5.62,
+    "h": 2.16,
+    "sheet": 0,
+    "x": 3.09,
+    "y": 1.85
+   },
+   {
+    "id": "an-vat-02",
+    "name": "Kẹo dẻo dâu",
+    "src": "/stickers/an-vat/02.webp",
+    "w": 4.85,
+    "h": 1.98,
+    "sheet": 0,
+    "x": 32.49,
+    "y": 2.94
+   },
+   {
+    "id": "an-vat-03",
+    "name": "Mì ramen",
+    "src": "/stickers/an-vat/03.webp",
+    "w": 4.41,
+    "h": 3.86,
+    "sheet": 0,
+    "x": 57.95,
+    "y": 1.89
+   },
+   {
+    "id": "an-vat-04",
+    "name": "Bánh que ly xanh",
+    "src": "/stickers/an-vat/04.webp",
+    "w": 4.07,
+    "h": 7.75,
+    "sheet": 0,
+    "x": 79.58,
+    "y": 3.39
+   },
+   {
+    "id": "an-vat-05",
+    "name": "Bỏng ngô",
+    "src": "/stickers/an-vat/05.webp",
+    "w": 6.03,
+    "h": 7.39,
+    "sheet": 0,
+    "x": 3.72,
+    "y": 10.28
+   },
+   {
+    "id": "an-vat-06",
+    "name": "Bánh nấm socola",
+    "src": "/stickers/an-vat/06.webp",
+    "w": 3.83,
+    "h": 2.22,
+    "sheet": 0,
+    "x": 31.41,
+    "y": 12.29
+   },
+   {
+    "id": "an-vat-07",
+    "name": "Bánh que socola",
+    "src": "/stickers/an-vat/07.webp",
+    "w": 5.35,
+    "h": 7.41,
+    "sheet": 0,
+    "x": 50.63,
+    "y": 16.16
+   },
+   {
+    "id": "an-vat-08",
+    "name": "Socola trà xanh",
+    "src": "/stickers/an-vat/08.webp",
+    "w": 5.11,
+    "h": 5.77,
+    "sheet": 0,
+    "x": 29.86,
+    "y": 22.69
+   },
+   {
+    "id": "an-vat-09",
+    "name": "Kem ốc quế",
+    "src": "/stickers/an-vat/09.webp",
+    "w": 2.27,
+    "h": 7.06,
+    "sheet": 0,
+    "x": 83.64,
+    "y": 30.11
+   },
+   {
+    "id": "an-vat-10",
+    "name": "Bánh mì gối",
+    "src": "/stickers/an-vat/10.webp",
+    "w": 2.9,
+    "h": 5.54,
+    "sheet": 0,
+    "x": 2.17,
+    "y": 33.98
+   },
+   {
+    "id": "an-vat-11",
+    "name": "Cà rốt",
+    "src": "/stickers/an-vat/11.webp",
+    "w": 2.35,
+    "h": 5.44,
+    "sheet": 0,
+    "x": 71.22,
+    "y": 36.4
+   },
+   {
+    "id": "an-vat-12",
+    "name": "Bánh mì bơ",
+    "src": "/stickers/an-vat/12.webp",
+    "w": 4.13,
+    "h": 4.9,
+    "sheet": 0,
+    "x": 17.85,
+    "y": 43.13
+   },
+   {
+    "id": "an-vat-13",
+    "name": "Pancake việt quất",
+    "src": "/stickers/an-vat/13.webp",
+    "w": 3.57,
+    "h": 3.42,
+    "sheet": 0,
+    "x": 41.48,
+    "y": 41.11
+   },
+   {
+    "id": "an-vat-14",
+    "name": "Bánh que chấm kem",
+    "src": "/stickers/an-vat/14.webp",
+    "w": 2.11,
+    "h": 3.21,
+    "sheet": 0,
+    "x": 59.61,
+    "y": 42.2
+   },
+   {
+    "id": "an-vat-15",
+    "name": "Pudding",
+    "src": "/stickers/an-vat/15.webp",
+    "w": 5.84,
+    "h": 5.6,
+    "sheet": 0,
+    "x": 49.6,
+    "y": 54.53
+   },
+   {
+    "id": "an-vat-16",
+    "name": "Bánh sừng bò",
+    "src": "/stickers/an-vat/16.webp",
+    "w": 3.38,
+    "h": 2.91,
+    "sheet": 0,
+    "x": 81.98,
+    "y": 57.8
+   },
+   {
+    "id": "an-vat-17",
+    "name": "Chai nước",
+    "src": "/stickers/an-vat/17.webp",
+    "w": 2.64,
+    "h": 6.18,
+    "sheet": 0,
+    "x": 1.54,
+    "y": 61.31
+   },
+   {
+    "id": "an-vat-18",
+    "name": "Quả đào",
+    "src": "/stickers/an-vat/18.webp",
+    "w": 4.64,
+    "h": 2.67,
+    "sheet": 0,
+    "x": 28.78,
+    "y": 60.38
+   },
+   {
+    "id": "an-vat-19",
+    "name": "Hot dog",
+    "src": "/stickers/an-vat/19.webp",
+    "w": 2.1,
+    "h": 3.8,
+    "sheet": 0,
+    "x": 16.65,
+    "y": 64.49
+   },
+   {
+    "id": "an-vat-20",
+    "name": "Bó tulip",
+    "src": "/stickers/an-vat/20.webp",
+    "w": 6.38,
+    "h": 7.86,
+    "sheet": 0,
+    "x": 67.68,
+    "y": 70.25
+   },
+   {
+    "id": "an-vat-21",
+    "name": "Lon nước ngọt",
+    "src": "/stickers/an-vat/21.webp",
+    "w": 2.74,
+    "h": 3.6,
+    "sheet": 0,
+    "x": 26.83,
+    "y": 71.14
+   },
+   {
+    "id": "an-vat-22",
+    "name": "Bánh kem dâu",
+    "src": "/stickers/an-vat/22.webp",
+    "w": 4.25,
+    "h": 2.62,
+    "sheet": 0,
+    "x": 42.73,
+    "y": 74.32
+   },
+   {
+    "id": "an-vat-23",
+    "name": "Sandwich",
+    "src": "/stickers/an-vat/23.webp",
+    "w": 4.11,
+    "h": 3.93,
+    "sheet": 0,
+    "x": 5.26,
+    "y": 84.08
+   },
+   {
+    "id": "an-vat-24",
+    "name": "Bánh xốp",
+    "src": "/stickers/an-vat/24.webp",
+    "w": 5.03,
+    "h": 3.48,
+    "sheet": 0,
+    "x": 31.52,
+    "y": 85.21
+   },
+   {
+    "id": "an-vat-25",
+    "name": "Bánh quy xoắn",
+    "src": "/stickers/an-vat/25.webp",
+    "w": 3.33,
+    "h": 2.88,
+    "sheet": 0,
+    "x": 60.18,
+    "y": 87.55
+   }
+  ]
+ },
+ {
+  "key": "giang-sinh-pho",
+  "name": "Bộ Giáng sinh",
+  "combos": [
+   "combo-1",
+   "combo-2"
+  ],
+  "sheet": {
+   "src": "/stickers/giang-sinh-pho/sheet.webp",
+   "w": 21.0,
+   "h": 29.65
+  },
+  "sheets": [
+   {
+    "src": "/stickers/giang-sinh-pho/sheet.webp",
+    "w": 21.0,
+    "h": 29.65
+   },
+   {
+    "src": "/stickers/giang-sinh-pho/sheet-2.webp",
+    "w": 21.0,
+    "h": 29.65
+   }
+  ],
+  "stickers": [
+   {
+    "id": "giang-sinh-pho-01",
+    "name": "Xe bánh mì",
+    "src": "/stickers/giang-sinh-pho/01.webp",
+    "w": 4.27,
+    "h": 5.36,
+    "sheet": 0,
+    "x": 3.35,
+    "y": 2.21
+   },
+   {
+    "id": "giang-sinh-pho-02",
+    "name": "Xe khoai lang nướng",
+    "src": "/stickers/giang-sinh-pho/02.webp",
+    "w": 3.97,
+    "h": 5.32,
+    "sheet": 0,
+    "x": 28.24,
+    "y": 2.17
+   },
+   {
+    "id": "giang-sinh-pho-03",
+    "name": "Xe hạt dẻ nướng",
+    "src": "/stickers/giang-sinh-pho/03.webp",
+    "w": 3.92,
+    "h": 5.44,
+    "sheet": 0,
+    "x": 52.12,
+    "y": 2.04
+   },
+   {
+    "id": "giang-sinh-pho-04",
+    "name": "Xe cà phê",
+    "src": "/stickers/giang-sinh-pho/04.webp",
+    "w": 4.51,
+    "h": 5.93,
+    "sheet": 0,
+    "x": 75.59,
+    "y": 1.46
+   },
+   {
+    "id": "giang-sinh-pho-05",
+    "name": "Gánh hoa",
+    "src": "/stickers/giang-sinh-pho/05.webp",
+    "w": 5.18,
+    "h": 5.02,
+    "sheet": 0,
+    "x": 0.94,
+    "y": 21.38
+   },
+   {
+    "id": "giang-sinh-pho-06",
+    "name": "Xích lô",
+    "src": "/stickers/giang-sinh-pho/06.webp",
+    "w": 4.72,
+    "h": 4.67,
+    "sheet": 0,
+    "x": 27.06,
+    "y": 21.96
+   },
+   {
+    "id": "giang-sinh-pho-07",
+    "name": "Thuyền chở quà",
+    "src": "/stickers/giang-sinh-pho/07.webp",
+    "w": 5.21,
+    "h": 4.03,
+    "sheet": 0,
+    "x": 51.82,
+    "y": 24.04
+   },
+   {
+    "id": "giang-sinh-pho-08",
+    "name": "Thúng chai",
+    "src": "/stickers/giang-sinh-pho/08.webp",
+    "w": 4.34,
+    "h": 4.03,
+    "sheet": 0,
+    "x": 77.94,
+    "y": 24.54
+   },
+   {
+    "id": "giang-sinh-pho-09",
+    "name": "Chồng quà",
+    "src": "/stickers/giang-sinh-pho/09.webp",
+    "w": 3.43,
+    "h": 4.52,
+    "sheet": 0,
+    "x": 4.94,
+    "y": 40.04
+   },
+   {
+    "id": "giang-sinh-pho-10",
+    "name": "Hộp quà nơ vàng",
+    "src": "/stickers/giang-sinh-pho/10.webp",
+    "w": 4.25,
+    "h": 4.22,
+    "sheet": 0,
+    "x": 29.41,
+    "y": 40.88
+   },
+   {
+    "id": "giang-sinh-pho-11",
+    "name": "Vòng nguyệt quế",
+    "src": "/stickers/giang-sinh-pho/11.webp",
+    "w": 4.2,
+    "h": 4.1,
+    "sheet": 0,
+    "x": 53.59,
+    "y": 40.71
+   },
+   {
+    "id": "giang-sinh-pho-12",
+    "name": "Tất Noel",
+    "src": "/stickers/giang-sinh-pho/12.webp",
+    "w": 3.59,
+    "h": 4.58,
+    "sheet": 0,
+    "x": 79.35,
+    "y": 40.25
+   },
+   {
+    "id": "giang-sinh-pho-13",
+    "name": "Cây thông",
+    "src": "/stickers/giang-sinh-pho/13.webp",
+    "w": 3.97,
+    "h": 5.42,
+    "sheet": 0,
+    "x": 4.06,
+    "y": 56.46
+   },
+   {
+    "id": "giang-sinh-pho-14",
+    "name": "Quả châu",
+    "src": "/stickers/giang-sinh-pho/14.webp",
+    "w": 5.1,
+    "h": 3.19,
+    "sheet": 0,
+    "x": 27.18,
+    "y": 59.33
+   },
+   {
+    "id": "giang-sinh-pho-15",
+    "name": "Chuông vàng",
+    "src": "/stickers/giang-sinh-pho/15.webp",
+    "w": 4.39,
+    "h": 4.22,
+    "sheet": 0,
+    "x": 53.18,
+    "y": 59.17
+   },
+   {
+    "id": "giang-sinh-pho-16",
+    "name": "Bánh gừng",
+    "src": "/stickers/giang-sinh-pho/16.webp",
+    "w": 4.61,
+    "h": 4.16,
+    "sheet": 0,
+    "x": 76.06,
+    "y": 59.13
+   },
+   {
+    "id": "giang-sinh-pho-17",
+    "name": "Kẹo gậy",
+    "src": "/stickers/giang-sinh-pho/17.webp",
+    "w": 4.53,
+    "h": 3.94,
+    "sheet": 0,
+    "x": 3.12,
+    "y": 77.92
+   },
+   {
+    "id": "giang-sinh-pho-18",
+    "name": "Hộp quà treo",
+    "src": "/stickers/giang-sinh-pho/18.webp",
+    "w": 5.15,
+    "h": 3.92,
+    "sheet": 0,
+    "x": 27.18,
+    "y": 78.21
+   },
+   {
+    "id": "giang-sinh-pho-19",
+    "name": "Quả thông",
+    "src": "/stickers/giang-sinh-pho/19.webp",
+    "w": 4.25,
+    "h": 4.82,
+    "sheet": 0,
+    "x": 53.18,
+    "y": 75.71
+   },
+   {
+    "id": "giang-sinh-pho-20",
+    "name": "Thiên thần, ông già Noel, người tuyết",
+    "src": "/stickers/giang-sinh-pho/20.webp",
+    "w": 5.1,
+    "h": 4.09,
+    "sheet": 0,
+    "x": 74.94,
+    "y": 77.42
+   },
+   {
+    "id": "giang-sinh-pho-21",
+    "name": "Cô gái cầm cà phê",
+    "src": "/stickers/giang-sinh-pho/21.webp",
+    "w": 3.47,
+    "h": 5.58,
+    "sheet": 1,
+    "x": 4.29,
+    "y": 1.33
+   },
+   {
+    "id": "giang-sinh-pho-22",
+    "name": "Đôi bạn quàng khăn",
+    "src": "/stickers/giang-sinh-pho/22.webp",
+    "w": 4.77,
+    "h": 5.6,
+    "sheet": 1,
+    "x": 28.53,
+    "y": 1.29
+   },
+   {
+    "id": "giang-sinh-pho-23",
+    "name": "Cậu bé áo vàng",
+    "src": "/stickers/giang-sinh-pho/23.webp",
+    "w": 3.43,
+    "h": 5.09,
+    "sheet": 1,
+    "x": 56.24,
+    "y": 2.79
+   },
+   {
+    "id": "giang-sinh-pho-24",
+    "name": "Cô bé bóng bay",
+    "src": "/stickers/giang-sinh-pho/24.webp",
+    "w": 3.92,
+    "h": 5.77,
+    "sheet": 1,
+    "x": 77.76,
+    "y": 1.0
+   },
+   {
+    "id": "giang-sinh-pho-25",
+    "name": "Chàng trai chụp ảnh",
+    "src": "/stickers/giang-sinh-pho/25.webp",
+    "w": 3.05,
+    "h": 5.57,
+    "sheet": 1,
+    "x": 5.71,
+    "y": 21.0
+   },
+   {
+    "id": "giang-sinh-pho-26",
+    "name": "Cô gái áo dài",
+    "src": "/stickers/giang-sinh-pho/26.webp",
+    "w": 4.06,
+    "h": 5.53,
+    "sheet": 1,
+    "x": 29.35,
+    "y": 21.29
+   },
+   {
+    "id": "giang-sinh-pho-27",
+    "name": "Ông cụ và cún con",
+    "src": "/stickers/giang-sinh-pho/27.webp",
+    "w": 4.69,
+    "h": 5.11,
+    "sheet": 1,
+    "x": 53.65,
+    "y": 21.71
+   },
+   {
+    "id": "giang-sinh-pho-28",
+    "name": "Chàng trai đàn guitar",
+    "src": "/stickers/giang-sinh-pho/28.webp",
+    "w": 3.89,
+    "h": 5.18,
+    "sheet": 1,
+    "x": 79.24,
+    "y": 22.17
+   },
+   {
+    "id": "giang-sinh-pho-29",
+    "name": "Hai bạn chụp selfie",
+    "src": "/stickers/giang-sinh-pho/29.webp",
+    "w": 4.53,
+    "h": 5.14,
+    "sheet": 1,
+    "x": 2.76,
+    "y": 41.33
+   },
+   {
+    "id": "giang-sinh-pho-30",
+    "name": "Xe đạp chở cây thông",
+    "src": "/stickers/giang-sinh-pho/30.webp",
+    "w": 4.81,
+    "h": 5.3,
+    "sheet": 1,
+    "x": 28.06,
+    "y": 40.71
+   },
+   {
+    "id": "giang-sinh-pho-31",
+    "name": "Đôi bạn hát mừng",
+    "src": "/stickers/giang-sinh-pho/31.webp",
+    "w": 4.26,
+    "h": 5.19,
+    "sheet": 1,
+    "x": 55.0,
+    "y": 41.33
+   },
+   {
+    "id": "giang-sinh-pho-32",
+    "name": "Cô gái ôm quà",
+    "src": "/stickers/giang-sinh-pho/32.webp",
+    "w": 3.63,
+    "h": 5.3,
+    "sheet": 1,
+    "x": 80.65,
+    "y": 40.92
+   },
+   {
+    "id": "giang-sinh-pho-33",
+    "name": "Ông già Noel",
+    "src": "/stickers/giang-sinh-pho/33.webp",
+    "w": 4.58,
+    "h": 4.93,
+    "sheet": 1,
+    "x": 4.06,
+    "y": 60.17
+   },
+   {
+    "id": "giang-sinh-pho-34",
+    "name": "Người tuyết đội nón lá",
+    "src": "/stickers/giang-sinh-pho/34.webp",
+    "w": 4.32,
+    "h": 4.94,
+    "sheet": 1,
+    "x": 29.71,
+    "y": 60.12
+   },
+   {
+    "id": "giang-sinh-pho-35",
+    "name": "Tuần lộc",
+    "src": "/stickers/giang-sinh-pho/35.webp",
+    "w": 3.77,
+    "h": 5.46,
+    "sheet": 1,
+    "x": 55.12,
+    "y": 59.54
+   },
+   {
+    "id": "giang-sinh-pho-36",
+    "name": "Ngôi sao",
+    "src": "/stickers/giang-sinh-pho/36.webp",
+    "w": 3.97,
+    "h": 4.72,
+    "sheet": 1,
+    "x": 78.71,
+    "y": 61.0
+   },
+   {
+    "id": "giang-sinh-pho-37",
+    "name": "Bông tuyết",
+    "src": "/stickers/giang-sinh-pho/37.webp",
+    "w": 5.4,
+    "h": 3.17,
+    "sheet": 1,
+    "x": 2.12,
+    "y": 80.54
+   },
+   {
+    "id": "giang-sinh-pho-38",
+    "name": "Nơ caro chuông vàng",
+    "src": "/stickers/giang-sinh-pho/38.webp",
+    "w": 4.21,
+    "h": 3.97,
+    "sheet": 1,
+    "x": 29.71,
+    "y": 80.17
+   },
+   {
+    "id": "giang-sinh-pho-39",
+    "name": "Nơ đỏ",
+    "src": "/stickers/giang-sinh-pho/39.webp",
+    "w": 4.36,
+    "h": 4.04,
+    "sheet": 1,
+    "x": 52.0,
+    "y": 80.21
+   },
+   {
+    "id": "giang-sinh-pho-40",
+    "name": "Dây đèn",
+    "src": "/stickers/giang-sinh-pho/40.webp",
+    "w": 4.76,
+    "h": 2.26,
+    "sheet": 1,
+    "x": 75.35,
+    "y": 81.38
    }
   ]
  }

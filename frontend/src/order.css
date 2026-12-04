@@ -450,7 +450,8 @@ body:has(.tee-page) {
   transform: scale(1.08);
   color: var(--brand-strong);
 }
-/* bộ nhiều tấm (vd. Bộ chữ cái: 3 tấm A4 ngang): các tấm xếp chồng trong thẻ và khi xem to; tỉ lệ theo từng tấm */
+/* bộ nhiều tấm (vd. Bộ Giáng sinh 2 tấm A4): thẻ chọn bộ chỉ hiện tấm đầu, phía sau lộ mép một tấm giấy như một xấp;
+   khi xem to thì các tấm xếp chồng theo tỉ lệ từng tấm */
 .tee-set-sheets,
 .sheet-zoom-sheets {
   display: grid;
@@ -462,6 +463,21 @@ body:has(.tee-page) {
 }
 .tee-set-sheets .tee-set-sheet {
   margin-bottom: 0;
+}
+.tee-set-sheets.is-stack {
+  position: relative;
+  isolation: isolate;
+}
+.tee-set-sheets.is-stack::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: #fff;
+  box-shadow: 0 4px 10px rgba(13, 43, 69, 0.08);
+  transform: translate(5px, -5px) rotate(2.5deg);
 }
 
 /* Combo 1 bước 3: đã chọn cách làm → ô báo đã có gì + nút mở trình phối (tải hình / chọn bộ / vẽ làm trong đó) */
