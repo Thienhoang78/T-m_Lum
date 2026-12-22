@@ -33,11 +33,11 @@ const SHOWCASE = [
     combo: 'combo-1',
     note: 'Bộ sticker có sẵn',
     design: stickers('ao', [
-      ['de-thuong-01', 39, 31, -10],
-      ['de-thuong-10', 61, 31, 8],
-      ['de-thuong-09', 50, 42, -3],
-      ['de-thuong-06', 40, 53, -6],
-      ['de-thuong-16', 60, 53, 7],
+      ['de-thuong-01', 42.5, 31, -10],
+      ['de-thuong-10', 57.5, 30, 8],
+      ['de-thuong-09', 50, 41.5, -3],
+      ['de-thuong-06', 42, 52, -6],
+      ['de-thuong-16', 58, 52, 7],
     ]),
   },
   {

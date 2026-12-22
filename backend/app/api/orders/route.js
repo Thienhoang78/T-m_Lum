@@ -1,9 +1,9 @@
 import { connectDB } from '@/lib/mongodb'
 import { getSessionUserId } from '@/lib/auth'
 import {
+  CHECKOUT_PAYMENTS,
   DELIVERY,
   PATTERN_COLOR,
-  PAYMENTS,
   PRICING,
   PRODUCT_RULES,
   STICKER_SETS,
@@ -56,7 +56,9 @@ export async function POST(req) {
   const qty = int(b.qty)
   if (!(qty >= 1 && qty <= 999)) return bad('Số lượng từ 1 đến 999.')
   if (!(b.delivery in DELIVERY)) return bad('Chọn hình thức nhận hàng.')
-  if (!(b.payment in PAYMENTS)) return bad('Chọn phương thức thanh toán.')
+  if (b.payment === 'cod')
+    return bad('Studio không nhận thanh toán khi nhận hàng (COD), vui lòng chọn chuyển khoản.')
+  if (!CHECKOUT_PAYMENTS.includes(b.payment)) return bad('Chọn phương thức thanh toán.')
 
   // Giao tận nơi: địa chỉ có cấu trúc như sổ địa chỉ (người nhận, tỉnh → phường / xã → số nhà, vị trí ghim;
   // ở tỉnh của studio bắt buộc ghim vì phí giao tính theo khoảng cách). Nhận tại studio: chỉ cần tên + số điện thoại.
@@ -209,7 +211,7 @@ export async function POST(req) {
   const frameOf = (v) => (v === 'ngang' ? 'ngang' : 'doc')
   const printFrame = { front: frameOf(b.printFrame?.front), back: frameOf(b.printFrame?.back) }
 
-  // Ảnh mockup mặt trước / mặt sau kèm sticker (đã tải lên qua /api/uploads) để studio biết vị trí ép
+  // Ảnh mockup mặt trước / mặt sau kèm sticker (đã tải lên qua /api/uploads) để studio xem bản phối của khách
   const previews = {}
   for (const key of ['preview', 'previewBack']) {
     const id = b[key]

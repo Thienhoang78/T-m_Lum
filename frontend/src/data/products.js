@@ -19,10 +19,12 @@ export const PRODUCTS = {
     cutout: '/images/ao-trang-cat.webp', // cùng ảnh, khoét hẳn vùng cổ: dùng cho live mặc thử
     // Tâm thân áo theo % khung ảnh vuông: đường căn giữa và chỗ đặt sticker mới khi phối
     center: { x: 50, y: 55 },
-    // Thang cỡ trên ảnh áo: ngang ngực theo bảng size là 54 cm, nhưng tính 25 cm để khung A4 dọc phủ gần hết
-    // thân áo trước (rộng ~82% thân, từ dưới cổ xuống gần gấu) cho dễ phối (chủ shop chọn). Khung A4 ngang khi đó
-    // rộng hơn thân áo một chút. Đổi số này là đổi cỡ khung A4, hoạ tiết in sẵn, sticker và giới hạn hình trên áo.
-    widthCm: 25,
+    // Thang cỡ trên ảnh áo: ngang ngực theo bảng size là 54 cm, nhưng tính 33 cm để khung A4 to nhất mà khung
+    // ngang (29,7 cm) vẫn nằm gọn trong thân áo (~92% bề ngang thân, chỗ hẹp nhất dưới nách), giống cách làm với
+    // túi; khung A4 dọc khi đó rộng ~64% thân, từ dưới cổ xuống quá nửa thân. Trước đây tính 25 cm thì khung dọc
+    // to hơn nhưng khung ngang tràn ra tay áo. Đổi số này là đổi cỡ khung A4, hoạ tiết in sẵn, sticker và giới
+    // hạn hình trên áo.
+    widthCm: 33,
     bodyFrac: 0.536,
     // Mặt sau dựng từ ảnh mặt trước (xem data/design.js): vùng cổ theo toạ độ 0..1 của ảnh
     backNeck: {

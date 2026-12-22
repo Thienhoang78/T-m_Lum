@@ -7,6 +7,7 @@ import {
   DELIVERY,
   PAYMENTS,
   PRICING,
+  PROVINCES,
   SERVICE,
   STUDIO,
   choicesOf,
@@ -303,30 +304,22 @@ export default function OrderPage({ combo, productKey, user, checkout = false })
   const [addrId, setAddrId] = useState(null)
   const address = book.list.find((a) => a.id === addrId) ?? book.list.find((a) => a.isDefault) ?? null
   const shipTo = delivery === 'giao-hang' ? address : null
-  const [payment, setPaymentState] = useState('cod')
-  // Cài đặt nhận chuyển khoản thật của studio (tải khi mở trang thanh toán): đã cài tài khoản thì chuyển khoản lên
-  // đầu và chọn sẵn (trừ khi khách đã tự chọn), câu mô tả nói đúng có tự xác nhận khi tiền về hay không
+  // Studio không nhận COD: đơn mới chỉ thanh toán chuyển khoản (VietQR)
+  const [payment, setPayment] = useState('chuyen-khoan')
+  // Cài đặt nhận chuyển khoản thật của studio (tải khi mở trang thanh toán): câu mô tả nói đúng có mã QR, có tự
+  // xác nhận khi tiền về hay không
   const [payCfg, setPayCfg] = useState(null)
-  const payTouched = useRef(false)
-  const setPayment = (k) => {
-    payTouched.current = true
-    setPaymentState(k)
-  }
   useEffect(() => {
     if (!checkout || payCfg) return
     let alive = true
     paymentConfig().then((c) => {
-      if (!alive) return
-      setPayCfg(c)
-      if (c.transfer && !payTouched.current) setPaymentState('chuyen-khoan')
+      if (alive) setPayCfg(c)
     })
     return () => {
       alive = false
     }
   }, [checkout, payCfg])
-  const payList = PAYMENTS.filter((p) => p.checkout !== false).sort((a, b) =>
-    payCfg?.transfer ? (b.key === 'chuyen-khoan') - (a.key === 'chuyen-khoan') : 0
-  )
+  const payList = PAYMENTS.filter((p) => p.checkout !== false)
   const paymentHint = (p) =>
     p.key !== 'chuyen-khoan' || !payCfg
       ? p.hint
@@ -678,7 +671,7 @@ export default function OrderPage({ combo, productKey, user, checkout = false })
     if (focusFirst(e, ['address', 'name', 'phone'])) return
     setBusy(true)
     try {
-      // Ảnh mockup mặt trước / mặt sau kèm sticker gửi kèm đơn để studio biết vị trí ép (lỗi vẫn đặt hàng được)
+      // Ảnh mockup mặt trước / mặt sau kèm sticker gửi kèm đơn để studio xem bản phối (lỗi vẫn đặt hàng được)
       const preview = await uploadMockup(
         exportRefs.front.current,
         sideItems('front'),
@@ -1166,8 +1159,8 @@ export default function OrderPage({ combo, productKey, user, checkout = false })
                     <p>
                       <strong>Studio gọi xác nhận trước khi in</strong>
                       <span>
-                        Đặt xong, studio liên hệ số điện thoại của bạn để xác nhận đơn, rồi ép đúng vị trí bạn
-                        đã xếp.
+                        Đặt xong, studio liên hệ số điện thoại của bạn để xác nhận đơn rồi mới in sticker.
+                        Nhận bộ kit, bạn tự ủi sticker lên theo bản phối đã xếp.
                       </span>
                     </p>
                   </div>
@@ -1222,7 +1215,7 @@ export default function OrderPage({ combo, productKey, user, checkout = false })
                 <Check /> Xem trước bản phối trước khi đặt
               </li>
               <li>
-                <Check /> Trả tiền khi nhận hàng (COD)
+                <Check /> Studio gọi xác nhận đơn trước khi in
               </li>
               <li>
                 <Check /> Miễn phí giao từ {vnd(PRICING.freeShipFrom)}
@@ -1254,9 +1247,7 @@ export default function OrderPage({ combo, productKey, user, checkout = false })
                 <span className="pp-view-tag">Bản phối của bạn</span>
               ) : (
                 autoPreview.length > 0 &&
-                side === 'front' && (
-                  <span className="pp-view-tag">Xếp thử {previewSet.name}</span>
-                )
+                side === 'front' && <span className="pp-view-tag">Xếp thử {previewSet.name}</span>
               )}
               <div className="side-switch" role="group" aria-label="Xem mặt">
                 {SIDES.map(([k, label]) => (
@@ -1513,7 +1504,7 @@ export default function OrderPage({ combo, productKey, user, checkout = false })
                               ? 'mặt sau'
                               : 'mặt trước'}
                         </strong>
-                        <span>Studio ép đúng vị trí bạn xếp.</span>
+                        <span>Nhận bộ kit, bạn tự ủi theo đúng vị trí đã xếp.</span>
                       </p>
                       <button type="button" className="btn btn-dark btn-sm" onClick={openStudio}>
                         Sửa thiết kế
@@ -1788,7 +1779,10 @@ function Step({ n, title, done, note, id, children }) {
   )
 }
 
-// Bảng phí giao (bấm để mở): cùng số liệu với PRICING
+// Bảng phí giao (bấm để mở): cùng số liệu với PRICING. Vùng "miền Trung" ghi rõ tên từng tỉnh (theo PROVINCES).
+const CENTRAL = PROVINCES.filter((p) => p.zone === 'mien-trung')
+  .map((p) => p.name)
+  .join(', ')
 function ShipTable() {
   const home = provinceOf(STUDIO.province)?.name
   const range = (t) =>
@@ -1812,7 +1806,10 @@ function ShipTable() {
             </tr>
           ))}
           <tr>
-            <th scope="row">Các tỉnh miền Trung khác</th>
+            <th scope="row">
+              Miền Trung, Tây Nguyên
+              <small>{CENTRAL}</small>
+            </th>
             <td>{fee(PRICING.shipping['mien-trung'])}</td>
           </tr>
           <tr>
@@ -2001,7 +1998,7 @@ function SheetZoom({ set, onClose }) {
 }
 
 // Đặt xong. Chuyển khoản (đã cài tài khoản): đơn được giữ, mã VietQR lên đầu, trang tự kiểm tra tới khi tiền về
-// rồi đổi sang "Đã thanh toán". COD / chưa cài tài khoản: báo đặt thành công như cũ.
+// rồi đổi sang "Đã thanh toán". Chưa cài tài khoản (hoặc đơn COD cũ): báo đặt thành công như cũ.
 function OrderPlaced({ placed, panelRef, onAgain }) {
   const t = placed.totals
   const access = useMemo(() => ({ k: placed.key }), [placed.key])

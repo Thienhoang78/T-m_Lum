@@ -130,6 +130,24 @@ function paint(img, fabric) {
   g.drawImage(img, 0, 0, TEX, TEX)
   return { c, g }
 }
+// Hoạ tiết in sẵn là nét mực mảnh (vd. phố Giáng sinh): thu nhỏ vào ảnh phủ TEX px thì nét chỉ còn một phần điểm
+// ảnh, mờ thành xám nhạt. Thu nhỏ trước đúng cỡ sẽ vẽ rồi nhân độ phủ mực lên (mực đen, chỉ đổi kênh alpha) để nét
+// đậm như in thật; vùng mực đặc vốn đã đủ đậm nên không đổi.
+const INK_GAIN = 4
+function inkBoost(img, w, h) {
+  const c = document.createElement('canvas')
+  c.width = Math.max(1, Math.round(w))
+  c.height = Math.max(1, Math.round(h))
+  const g = c.getContext('2d', { willReadFrequently: true })
+  g.imageSmoothingQuality = 'high'
+  g.drawImage(img, 0, 0, c.width, c.height)
+  const d = g.getImageData(0, 0, c.width, c.height)
+  const px = d.data
+  for (let i = 3; i < px.length; i += 4) px[i] = Math.min(255, px[i] * INK_GAIN)
+  g.putImageData(d, 0, 0)
+  return c
+}
+
 // mặt trước của một mẫu: ảnh thật + hoạ tiết in sẵn + sticker + hình của bạn, theo toạ độ % khung ảnh như trình phối
 async function frontArt(item, base, fabric) {
   const { c, g } = paint(base, fabric)
@@ -142,7 +160,7 @@ async function frontArt(item, base, fabric) {
   ])
   if (patternImg) {
     const b = pattern.box
-    g.drawImage(patternImg, at(b.x), at(b.y), at(b.w), at(b.h))
+    g.drawImage(inkBoost(patternImg, at(b.w), at(b.h)), at(b.x), at(b.y), at(b.w), at(b.h))
   }
   item.design?.forEach((it, i) => {
     const im = stickers[i]

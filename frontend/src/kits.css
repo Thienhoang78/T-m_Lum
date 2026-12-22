@@ -683,10 +683,12 @@
   border-radius: 4px;
   pointer-events: none;
 }
+/* nhãn nằm giữa, đè lên nét viền trên: khung hẹp (A4 dọc) thì nhãn tràn đều hai bên thay vì lệch ra ngoài thân */
 .draw-a4-frame small {
   position: absolute;
-  left: 4px;
-  top: 2px;
+  left: 50%;
+  top: 0;
+  translate: -50% -50%;
   padding: 0 6px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.9);
