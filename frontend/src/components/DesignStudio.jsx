@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   FRAMES,
   PRODUCTS,
@@ -13,7 +13,6 @@ import { stickerArt } from '../data/stickerSets.js'
 import { vnd } from '../data/pricing.js'
 import { MAX_CUSTOM_STICKERS } from '../data/consent.js'
 import { renderMockup } from '../data/mockup.js'
-import { ANYWEAR_NOTE, ANYWEAR_PRIVACY_URL, anywearEnabled, releaseAnywear } from '../data/anywear.js'
 import ProductVisual from './ProductVisual.jsx'
 import Sticker from './Sticker.jsx'
 import { DrawTray, DrawingPad } from './DrawingTools.jsx'
@@ -53,7 +52,6 @@ const SIDES = [
 ]
 const SNAP = 1.2 // % khoảng hút vào đường giữa
 const HISTORY = 60
-const LIVE_OK_KEY = 'tl-anywear-ok' // đã đọc thông báo quyền riêng tư của Mặc thử live trong phiên này
 
 let nextId = 1
 const fmtCm = (v) => v.toFixed(1).replace('.', ',')
@@ -110,10 +108,8 @@ export default function DesignStudio({
   onFrames,
   total,
   onOrder,
-  // Live mặc thử áo do trang đặt hàng lo (useAnywearTryOn): onLive(hộp thoại) mở widget Anywear ngay trong trình phối
+  // Mặc thử live do trang đặt hàng lo: onLive() mở phòng thử AI (hoặc áo 3D) chồng lên trình phối
   onLive,
-  liveBusy = false,
-  liveNotice = null,
   // Combo 1 chưa chọn cách làm sticker: cho chọn ngay trong bảng bắt đầu, khỏi phải quay lại trang đặt hàng
   choices = [], // [{ key, name }]
   onChoice,
@@ -147,14 +143,6 @@ export default function DesignStudio({
   const [draw, setDraw] = useState(null)
   const [brush, setBrush] = useState(initialBrush)
   const [saving, setSaving] = useState(false)
-  // Mặc thử live chỉ có trong trình phối. Dùng Anywear (hình camera xử lý trên máy chủ Decart) thì lần đầu trong
-  // phiên hiện thẻ báo trước kèm chính sách riêng tư, khách bấm đồng ý mới mở camera
-  const [liveAsk, setLiveAsk] = useState(false)
-  const liveBtnRef = useRef(null)
-  const liveOkRef = useRef(null)
-  useEffect(() => {
-    if (liveAsk) liveOkRef.current?.focus()
-  }, [liveAsk])
   const items = hist.present
   const sel = items.find((it) => it.id === selected)
 
@@ -229,13 +217,6 @@ export default function DesignStudio({
     pushed.current = false
     then?.()
   }
-
-  // Widget Anywear đang nằm trong trình phối thì trả về body trước khi hộp thoại bị gỡ
-  // (layout effect: dọn trước khi React gỡ DOM, useEffect thì đã muộn)
-  useLayoutEffect(() => {
-    const d = dialogRef.current
-    return () => releaseAnywear(d)
-  }, [])
 
   // Combo 1 chọn "Tự vẽ": mở trình phối là vào luôn chế độ vẽ
   const autoDraw = useRef(allowDraw)
@@ -594,20 +575,6 @@ export default function DesignStudio({
   function close() {
     dialogRef.current?.close() // sự kiện close gọi onClose
   }
-  function tryLive() {
-    let ok = !anywearEnabled // áo 3D tự làm: hình camera chỉ xử lý trên máy, không cần báo trước
-    try {
-      ok ||= sessionStorage.getItem(LIVE_OK_KEY) === '1'
-    } catch {
-      // trình duyệt chặn lưu trữ: hỏi mỗi lần
-    }
-    if (ok) onLive(dialogRef.current)
-    else setLiveAsk(true)
-  }
-  function closeLiveAsk() {
-    setLiveAsk(false)
-    liveBtnRef.current?.focus()
-  }
   // Chọn bộ trong Thư viện (Combo 1): đổi bộ thì bỏ các sticker của bộ cũ khỏi bản phối
   function pickSetHere(key) {
     if (key === activeSet) return
@@ -681,8 +648,7 @@ export default function DesignStudio({
       }}
       onCancel={(e) => {
         e.preventDefault()
-        if (liveAsk) closeLiveAsk()
-        else if (draw) setDraw(null)
+        if (draw) setDraw(null)
         else if (selected != null) setSelected(null)
         else close()
       }}
@@ -722,58 +688,14 @@ export default function DesignStudio({
         </div>
         {productKey === 'ao' && (
           <button
-            ref={liveBtnRef}
             type="button"
             className="studio-live"
-            title={anywearEnabled ? ANYWEAR_NOTE : undefined}
-            onClick={tryLive}
-            disabled={liveBusy}
-            aria-busy={liveBusy}
-            aria-expanded={anywearEnabled ? liveAsk : undefined}
-            aria-controls={anywearEnabled ? 'studio-live-ask' : undefined}
+            title="Mặc thử áo bằng camera"
+            onClick={() => onLive()}
           >
             <Icon d="M4 8h3l2-3h6l2 3h3v11H4zM12 17a4 4 0 100-8 4 4 0 000 8z" size={18} />
-            <span>{liveBusy ? 'Đang mở…' : 'Mặc thử live'}</span>
+            <span>Mặc thử live</span>
           </button>
-        )}
-        {liveAsk && (
-          <div
-            className="studio-live-ask"
-            id="studio-live-ask"
-            role="dialog"
-            aria-labelledby="studio-live-ask-h"
-          >
-            <p className="studio-live-ask-h" id="studio-live-ask-h">
-              Mặc thử live bằng camera
-            </p>
-            <p>
-              {ANYWEAR_NOTE}{' '}
-              <a href={ANYWEAR_PRIVACY_URL} target="_blank" rel="noopener noreferrer">
-                Xem chính sách riêng tư
-              </a>
-            </p>
-            <div className="studio-live-ask-actions">
-              <button type="button" className="btn btn-glass btn-sm" onClick={closeLiveAsk}>
-                Để sau
-              </button>
-              <button
-                ref={liveOkRef}
-                type="button"
-                className="btn btn-brand btn-sm"
-                onClick={() => {
-                  try {
-                    sessionStorage.setItem(LIVE_OK_KEY, '1')
-                  } catch {
-                    // trình duyệt chặn lưu trữ: lần sau hỏi lại
-                  }
-                  setLiveAsk(false)
-                  onLive(dialogRef.current)
-                }}
-              >
-                Bật camera thử
-              </button>
-            </div>
-          </div>
         )}
         <p className="studio-total">
           <small>Tổng tạm tính</small>
@@ -1332,9 +1254,9 @@ export default function DesignStudio({
             />
           )}
 
-          {(liveNotice || frameNote) && (
+          {frameNote && (
             <p className="a4-note" role="status">
-              {liveNotice || frameNote}
+              {frameNote}
             </p>
           )}
 

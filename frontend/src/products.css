@@ -2337,14 +2337,6 @@
   opacity: 0.6;
   cursor: progress;
 }
-/* Widget Anywear (data/anywear.js): ẩn nút nổi và nút "Try-On" trên ảnh mà widget tự chèn vào trang,
-   chỉ mở bằng nút Live của trang. Khung widget hiện khi đang mở hoặc đã có iframe phòng thử. */
-html:not(.anywear-opening) #__decart-tryon-widget:not(:has(iframe)) {
-  display: none !important;
-}
-.vton-btn {
-  display: none !important;
-}
 .live {
   position: fixed;
   inset: 0;
@@ -2516,6 +2508,46 @@ html:not(.anywear-opening) #__decart-tryon-widget:not(:has(iframe)) {
   background: var(--brand-soft);
   color: var(--brand-deep);
 }
+/* Mặc thử AI (AiTryOn.jsx): camera và hình đã thay áo phủ kín sân khấu, lật ngang như soi gương
+   (Anywear trả hình không lật) */
+.live-ai-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #0b1f33;
+  transform: scaleX(-1);
+}
+.live-ai-video[hidden] {
+  display: none;
+}
+.live-ai-out {
+  background: transparent;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.live-ai-out.is-on {
+  opacity: 1;
+}
+.live-timer {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  padding: 0.3em 0.75em;
+  border-radius: 999px;
+  background: var(--brand-soft);
+  color: var(--brand-deep);
+}
+.live-card .live-quota {
+  color: var(--navy);
+}
+.live-card .live-warn {
+  color: #b54708;
+  font-weight: 600;
+}
+.live-ai .live-card .btn {
+  width: 100%;
+}
 @media (max-width: 760px) {
   .studio-live span {
     display: none;
@@ -2539,7 +2571,8 @@ html:not(.anywear-opening) #__decart-tryon-widget:not(:has(iframe)) {
     flex: none;
     min-width: 2.6em;
   }
-  .live-canvas {
+  .live-canvas,
+  .live-ai-video {
     object-fit: cover;
   }
   .live-hint {

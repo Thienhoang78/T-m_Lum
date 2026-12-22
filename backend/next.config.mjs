@@ -3,8 +3,7 @@ const nextConfig = {
   async headers() {
     return [
       {
-        // trừ ảnh live mặc thử /api/tryon/<mã>: widget Anywear ở tên miền khác cần đọc được (route tự đặt CORS "*")
-        source: '/api/:path((?!tryon/).*)',
+        source: '/api/:path*',
         headers: [
           {
             key: 'Access-Control-Allow-Origin',
