@@ -18,7 +18,7 @@ const VALUES = [
   {
     icon: 'zap',
     title: 'Dễ bắt đầu',
-    body: 'Không cần máy móc hay kinh nghiệm in ấn: sticker in chuyển nhiệt, áo và túi trắng có sẵn trong bộ kit.',
+    body: 'Chỉ cần một chiếc bàn ủi ở nhà, không cần kinh nghiệm in ấn: sticker in chuyển nhiệt, áo và túi trắng có sẵn trong bộ kit.',
   },
 ]
 

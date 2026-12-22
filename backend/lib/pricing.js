@@ -130,11 +130,9 @@ export const setsForCombo = (slug) =>
   Object.keys(CATALOG).filter((k) => CATALOG[k].combos?.includes(slug) ?? true)
 
 export const DELIVERY = { 'giao-hang': 'Giao tận nơi', studio: 'Nhận tại studio' }
-export const PAYMENTS = {
-  cod: 'Thanh toán khi nhận hàng (COD)',
-  'chuyen-khoan': 'Chuyển khoản ngân hàng (VietQR)',
-  'vi-dien-tu': 'Ví MoMo / ZaloPay',
-}
+// Cách thanh toán nhận cho đơn mới: chuyển khoản / ví (cùng quét VietQR). Studio không nhận COD; đơn COD cũ vẫn
+// hợp lệ trong models/Order.js và trang quản lý.
+export const CHECKOUT_PAYMENTS = ['chuyen-khoan', 'vi-dien-tu']
 
 // Size và màu hợp lệ của từng món nền: áo và túi đều màu trắng
 // ('hoa-tiet' = nền trắng in sẵn hoạ tiết đen, chỉ dùng cho combo hoạ tiết)

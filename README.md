@@ -56,8 +56,8 @@ tay đã gồm trong giá combo). Mua thêm **tấm sticker A5 20.000₫ / A4 30
 Combo 2 mặc định in bộ đi kèm, đổi sang bộ khác của shop cho từng khổ được (đơn lưu `choice`, `sheets`, `sheetSets`). **Phí giao** theo tỉnh
 (34 tỉnh, thành sau sắp xếp 2025, bảng `PROVINCES`): Đà Nẵng 15.000₫, miền Trung 20.000₫, tỉnh khác 25.000₫, miễn phí
 cho đơn từ 500.000₫ hoặc **trong bán kính 3 km quanh studio** (xem dưới); nhận tại studio không tính phí. Sticker thư viện có **cỡ in cố định** (chỉ đổi vị trí, góc xoay);
-hình tự tải lên / hình vẽ đổi cỡ được, tối đa **khổ A4** (thang cỡ: ngang ngực áo tính 44 cm cho khung A4 cân đối, `widthCm` trong
-`frontend/src/data/products.js`; mặt túi 35 cm).
+hình tự tải lên / hình vẽ đổi cỡ được, tối đa **khổ A4** (thang cỡ: ngang ngực áo tính 33 cm, mặt túi 32 cm, để khung A4 ngang vẫn nằm gọn trong thân áo / mặt túi; `widthCm` trong
+`frontend/src/data/products.js`).
 
 **Bộ sticker của shop**: Combo 2 kèm Bộ Ăn vặt (25 sticker) hoặc Bộ Giáng sinh (40 sticker, 2 tấm, khoá `giang-sinh-pho`);
 Combo 1 chọn được mọi bộ: Tết, Dễ thương, chữ cái, Noel (bộ Giáng sinh cũ, 21 sticker, giữ khoá `giang-sinh` cho đơn cũ)
@@ -104,7 +104,8 @@ công cụ trái gồm Sản phẩm (đổi áo / túi, Combo 1 / 2, màu túi),
 đó được thêm vào đơn), Tải lên (ảnh của khách, chọn Tách nền / Giữ ảnh gốc) và Lớp (sắp xếp kéo thả, ẩn, khoá, nhân bản,
 xoá). Trên áo đặt sticker ở đâu cũng được, có đường căn giữa, kéo / đổi cỡ / xoay bằng tay nắm, hai ngón trên điện thoại, hoàn tác /
 làm lại (Ctrl+Z / Ctrl+Y), tải mockup PNG. Bản phối lưu trong sessionStorage; khi đặt hàng, đơn lưu bản phối (thứ tự lớp,
-vị trí, cỡ, góc xoay, nguồn sticker) và ảnh mockup PNG để studio biết vị trí ép.
+vị trí, cỡ, góc xoay, nguồn sticker) và ảnh mockup PNG để studio xem bản phối. Studio chỉ in sticker và gửi bộ kit; khách tự ủi sticker lên áo / túi theo
+bản phối (chỉ cần bàn ủi ở nhà).
 
 **Live mặc thử áo** (nút trên trang đặt áo và trong trình phối, chỉ với áo) dùng widget **Anywear** của Decart
 (`frontend/src/data/anywear.js`): AI của Decart dựng lại hình khách đang mặc đúng chiếc áo theo thời gian thực. Bấm nút
@@ -158,13 +159,14 @@ Trang quản lý nhắc khi vị trí còn là vị trí tạm.
 
 ## Thanh toán
 
-Khách chọn 1 trong 3 cách ở trang đặt hàng (`PAYMENTS` trong `frontend/src/data/pricing.js`):
+Studio **không nhận COD**: đơn mới chỉ thanh toán chuyển khoản (`PAYMENTS` trong `frontend/src/data/pricing.js`, backend
+chỉ nhận `CHECKOUT_PAYMENTS` trong `backend/lib/pricing.js`). Đơn COD cũ vẫn hiện và thu tiền đúng như trước trong trang
+quản lý (chuyển đơn sang **Hoàn tất** thì tự ghi nhận đã thu đủ).
 
-| Cách                           | Sau khi đặt                                                                                 |
-| ------------------------------ | ------------------------------------------------------------------------------------------- |
-| Thanh toán khi nhận hàng (COD) | Studio chuyển đơn sang **Hoàn tất** thì trang quản lý tự ghi nhận đã thu đủ tiền            |
-| Chuyển khoản ngân hàng         | Hiện **mã VietQR** có sẵn số tiền và nội dung (mã đơn bỏ gạch ngang, vd. `TL251114AB12`)    |
-| Ví MoMo / ZaloPay              | Cùng mã VietQR đó: app MoMo / ZaloPay quét được mã VietQR để chuyển vào tài khoản ngân hàng |
+| Cách                   | Sau khi đặt                                                                                 |
+| ---------------------- | ------------------------------------------------------------------------------------------- |
+| Chuyển khoản ngân hàng | Hiện **mã VietQR** có sẵn số tiền và nội dung (mã đơn bỏ gạch ngang, vd. `TL251114AB12`)    |
+| Ví MoMo / ZaloPay      | Cùng mã VietQR đó: app MoMo / ZaloPay quét được mã VietQR để chuyển vào tài khoản ngân hàng |
 
 Mã VietQR được tạo ngay trên server theo chuẩn EMVCo của NAPAS (`backend/lib/vietqr.js`, thư viện `qrcode`), không gọi
 dịch vụ ngoài. Khách thấy mã ở màn hình đặt hàng thành công và ở **trang theo dõi đơn** `/don-hang/<mã đơn>?k=<mã bí mật>`
@@ -196,9 +198,8 @@ tiền thật thì giả lập SePay (đặt đơn chuyển khoản trước, th
 curl -X POST http://localhost:3001/api/payments/sepay -H "Content-Type: application/json"   -H "Authorization: Apikey <SEPAY_API_KEY>"   -d '{"id":1,"gateway":"Vietcombank","transactionDate":"2026-12-03 11:20:00","accountNumber":"<BANK_ACCOUNT>","content":"TL261203AB12","transferType":"in","transferAmount":299000,"referenceCode":"FT1"}'
 ```
 
-Trang thanh toán (`/basic/<món>/thanh-toan`) hỏi `GET /api/payments/config`: đã cài tài khoản thì **Chuyển khoản ngân hàng
-(VietQR)** lên đầu và được chọn sẵn, câu mô tả nói đúng có tự xác nhận hay không; chưa cài thì vẫn chọn được, studio gửi số
-tài khoản sau. Đặt xong, khung kết quả hiện mã QR (đúng định dạng VietQR của NAPAS, tạo ngay trên server) và tự đổi sang
+Trang thanh toán (`/basic/<món>/thanh-toan`) hỏi `GET /api/payments/config`: **Chuyển khoản ngân hàng (VietQR)** luôn được
+chọn sẵn, câu mô tả nói đúng có mã QR, có tự xác nhận hay không; chưa cài tài khoản thì studio gửi số tài khoản sau. Đặt xong, khung kết quả hiện mã QR (đúng định dạng VietQR của NAPAS, tạo ngay trên server) và tự đổi sang
 **Đã thanh toán** khi tiền về.
 
 Tiền vào có mã đơn trong nội dung thì đơn tự chuyển sang **Đã thanh toán** (trả thiếu thì **Đã trả một phần**, mã QR hiện

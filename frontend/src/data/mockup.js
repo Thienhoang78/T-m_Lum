@@ -1,5 +1,5 @@
 // Xuất ảnh mockup PNG (áo / túi + sticker) từ khối ProductVisual đang hiển thị.
-// Dùng cho nút "Tải xuống" trong trình phối và ảnh xem trước gửi kèm đơn để studio biết vị trí ép.
+// Dùng cho nút "Tải xuống" trong trình phối và ảnh xem trước gửi kèm đơn để studio xem bản phối của khách.
 // Sticker là SVG dùng biến màu CSS (var(--sun)...), nên khi xuất phải thay bằng màu thật.
 const rootStyle = () => getComputedStyle(document.documentElement)
 const resolveVars = (text) =>

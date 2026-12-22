@@ -426,6 +426,14 @@
   font-weight: 500;
   color: var(--navy);
 }
+.ship-table th small {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.78rem;
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--muted);
+}
 .ship-table td {
   text-align: right;
   white-space: nowrap;

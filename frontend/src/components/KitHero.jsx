@@ -109,7 +109,7 @@ export default function KitHero() {
         </div>
         <ul className="hero-proof">
           <li>
-            <Check /> Không cần máy móc
+            <Check /> Chỉ cần bàn ủi ở nhà
           </li>
           <li>
             <Check /> Xếp thử lên áo trước khi đặt
