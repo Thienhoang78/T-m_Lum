@@ -120,14 +120,27 @@ export const adminApi = {
 // Ảnh khách tải lên / mockup đơn (chỉ tài khoản quản lý xem được)
 export const uploadUrl = (id) => `${API}/api/uploads/${id}`
 
-// Lưu tạm ảnh áo cho live mặc thử Anywear, trả về link công khai đầy đủ (widget chỉ nhận link http/https)
-export async function uploadTryOnImage(blob) {
+// Mặc thử AI (Anywear Studio): { enabled, seconds, perDay, left }; lỗi mạng thì coi như tắt (dùng áo 3D)
+export const tryOnConfig = () =>
+  fetch(`${API}/api/tryon/live`, { credentials: 'include' })
+    .then((res) => res.json())
+    .catch(() => ({ enabled: false, seconds: 0, perDay: 0, left: 0 }))
+
+// Mở một lượt mặc thử AI với ảnh mặt trước áo (Blob). Trả về { liveId, seconds, token, renderUid, clientSecret,
+// left }. Lỗi có .code: off | limit | shop-limit | busy | credits | error | bad | offline
+export async function startTryOnLive(blob) {
   const body = new FormData()
-  body.append('file', blob, 'tryon.jpg')
-  const res = await fetch(`${API}/api/tryon`, { method: 'POST', body })
+  body.append('file', blob, 'ao.jpg')
+  let res
+  try {
+    res = await fetch(`${API}/api/tryon/live`, { method: 'POST', credentials: 'include', body })
+  } catch {
+    throw Object.assign(new OfflineError('Chưa kết nối được máy chủ.'), { code: 'offline' })
+  }
   const data = await res.json().catch(() => ({}))
-  if (!res.ok || !data.path) throw new Error(data.error || 'Chưa tải được ảnh áo, thử lại sau.')
-  return new URL(data.path, API || location.origin).href
+  if (!res.ok)
+    throw Object.assign(new Error(data.error || 'Phòng thử AI tạm nghỉ.'), { code: data.code || 'error' })
+  return data
 }
 
 // Tải 1 sticker khách tự làm lên server, trả về { id, name, size, type }

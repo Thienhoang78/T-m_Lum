@@ -107,19 +107,23 @@ làm lại (Ctrl+Z / Ctrl+Y), tải mockup PNG. Bản phối lưu trong sessionS
 vị trí, cỡ, góc xoay, nguồn sticker) và ảnh mockup PNG để studio xem bản phối. Studio chỉ in sticker và gửi bộ kit; khách tự ủi sticker lên áo / túi theo
 bản phối (chỉ cần bàn ủi ở nhà).
 
-**Live mặc thử áo** (nút trên trang đặt áo và trong trình phối, chỉ với áo) dùng widget **Anywear** của Decart
-(`frontend/src/data/anywear.js`): AI của Decart dựng lại hình khách đang mặc đúng chiếc áo theo thời gian thực. Bấm nút
-thì widget mở camera ngay tại chỗ (trong trình phối thì widget nằm trong hộp thoại trình phối, trình phối vẫn mở; đóng
-trình phối thì widget được trả về trang); ảnh mặt trước áo kèm bản phối (JPEG 1000 px, nền trắng) được lưu tạm qua
-`POST /api/tryon` (tự xoá sau 1 giờ, link công khai khó đoán) rồi gửi link vào widget. Mặt trước chưa có hình / chữ thì
-nhắc thêm trước. **Hình camera của khách được gửi lên máy chủ Decart** (xem chính sách riêng tư của Decart). Nút nổi
-mặc định của widget bị ẩn (`products.css`), chỉ mở bằng nút của trang. Cần đăng ký tên miền tại
-https://anywear.decart.ai/business (gói miễn phí chỉ để dùng thử; mở cho mọi khách thì liên hệ Decart). Cách gửi ảnh vào
-widget theo giao thức nội bộ của widget (không có tài liệu), Decart đổi widget thì có thể phải sửa `anywear.js`. Ở
-localhost máy chủ Decart có thể không tải được ảnh áo, nên thử trên tên miền thật. Biến `VITE_ANYWEAR_DOMAIN` (frontend): tên
-miền đã đăng ký (trống = tên miền đang chạy), `off` = tắt Anywear.
+**Mặc thử live** (nút trong trình phối, chỉ với áo) mở **Mặc thử AI** của Anywear Studio (https://anywear.studio/developers,
+`frontend/src/components/AiTryOn.jsx`, `frontend/src/data/anywear.js`): AI vẽ chiếc áo khách đang thiết kế lên người qua
+camera theo thời gian thực. Khách bấm **Bắt đầu thử** mới mở camera; ảnh mặt trước áo kèm bản phối
+(JPEG 1000 px, nền trắng) gửi lên `POST /api/tryon/live` (`backend/app/api/tryon/live/route.js`), backend dùng
+`ANYWEAR_API_KEY` tạo một lượt trên Anywear và trả về mã vào kênh video (Alibaba Cloud RTC, thư viện `aliyun-rtc-sdk`, chỉ tải khi
+khách bấm thử) cùng `client_secret` sống 10 phút; khoá API không bao giờ ra trình duyệt. Trình duyệt đẩy camera (không có tiếng)
+vào kênh, nối WebSocket điều khiển của Anywear (gửi `conn_init`, Anywear bắt đầu tính tiền khi trả success) rồi hiện hình đã
+thay áo, lật ngang như soi gương. **Hình camera của khách được gửi tới máy chủ Anywear Studio** (qua Alibaba Cloud).
 
-Không tải được widget (bị chặn, mất mạng) hoặc `VITE_ANYWEAR_DOMAIN=off` thì nút Live dùng **áo 3D tự làm** (`LiveTryOn.jsx`,
+Chi phí: 1 credit / giây (tối thiểu 10 giây, tối đa 120 giây một lượt), mỗi tài khoản tối đa 2 lượt chạy cùng lúc. Để không
+cháy credit: mỗi lượt dài `TRYON_MAX_SECONDS` giây (mặc định 30, trình duyệt tự ngắt khi hết giờ, khi bấm Kết thúc / Đóng),
+mỗi khách `TRYON_PER_DAY` lượt / ngày (theo tài khoản đã đăng nhập, không thì theo cookie thiết bị `tl_dev`) và cả shop
+`TRYON_SHOP_PER_DAY` lượt / ngày (giờ Việt Nam, đếm trong collection `tryonlives`, tự xoá sau 3 ngày). Phòng thử đang đầy
+(2 lượt) hoặc Anywear bận thì báo "Phòng thử AI đang bận"; hết credit thì báo tạm nghỉ và ghi lỗi ở log backend. Lượt đã tạo mà
+chưa chạy (khách tắt trang) Anywear tự huỷ sau khoảng 1 phút, không tính tiền. Thiếu `ANYWEAR_API_KEY` thì nút Live mở thẳng áo 3D.
+
+Backend chưa bật mặc thử AI, hoặc khách bấm **Thử áo 3D** trong phòng thử AI, thì dùng **áo 3D tự làm** (`LiveTryOn.jsx`,
 chạy hẳn trên máy khách): mở camera, nhận dạng dáng người bằng MediaPipe Pose Landmarker lite (`frontend/public/models/pose_landmarker_lite.task`, Apache-2.0, ~5,5 MB) chạy bằng
 `@mediapipe/tasks-vision` (Apache-2.0) ngay trên trình duyệt; hình camera không gửi đi đâu. Khung người hướng dẫn nhắc lùi
 xa / lại gần / đứng giữa; đứng đủ đầu, vai, hông trong khung khoảng nửa giây thì áo (ảnh `ao-trang-cat.webp` đã cắt nền +
@@ -333,6 +337,8 @@ Vercel → Add New → Project → chọn repo → **Root Directory: `backend`**
 | `ADMIN_TOKEN`                                                | (tuỳ chọn) mã bí mật để tạo / sửa combo qua API                         |
 | `BANK_BIN`, `BANK_NAME`, `BANK_ACCOUNT`, `BANK_ACCOUNT_NAME` | tài khoản nhận chuyển khoản (mã VietQR), xem mục Thanh toán             |
 | `SEPAY_API_KEY`                                              | (tuỳ chọn) bật tự xác nhận chuyển khoản qua webhook SePay               |
+| `ANYWEAR_API_KEY`                                            | (tuỳ chọn) bật Mặc thử AI, khoá lấy ở https://anywear.studio/account    |
+| `TRYON_MAX_SECONDS`, `TRYON_PER_DAY`, `TRYON_SHOP_PER_DAY`   | (tuỳ chọn) giây mỗi lượt / lượt mỗi khách / lượt cả shop mỗi ngày       |
 
 Deploy xong, mở `https://<domain-backend>/api/health` để kiểm tra kết nối database.
 

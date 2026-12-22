@@ -46,7 +46,7 @@ const elementImage = (el) => {
 // visualEl: phần tử .tee-visual; design: danh sách sticker đang hiện (cùng thứ tự với DOM)
 // transparent: bỏ nền trắng; baseSrc: dùng ảnh nền khác (vd. áo đã cắt nền cho live mặc thử);
 // base: false: chỉ xuất lớp sticker (áo 3D tự vẽ thân áo, chỉ cần bản phối để in lên ngực)
-// type / quality: định dạng ảnh xuất (vd. 'image/jpeg', 0.9 cho ảnh gửi live mặc thử Anywear)
+// type / quality: định dạng ảnh xuất (vd. 'image/jpeg', 0.9 cho ảnh áo gửi mặc thử AI)
 export async function renderMockup(
   visualEl,
   design,

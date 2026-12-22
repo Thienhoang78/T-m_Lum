@@ -616,52 +616,6 @@ body:has(.tee-page) {
   color: var(--brand-strong);
 }
 
-/* trình phối: thẻ báo trước quyền riêng tư khi bấm Mặc thử live lần đầu (Anywear của Decart), nằm ngay dưới thanh trên */
-.studio-top {
-  position: relative;
-}
-.studio-live-ask {
-  position: absolute;
-  top: calc(100% + 8px);
-  right: 16px;
-  z-index: 30;
-  width: min(380px, calc(100vw - 32px));
-  display: grid;
-  gap: 10px;
-  padding: 16px;
-  border-radius: var(--op-radius-sm);
-  border: 1px solid var(--line);
-  background: var(--surface);
-  box-shadow: 0 24px 48px -20px rgba(13, 43, 69, 0.35);
-  font-size: 0.88rem;
-  line-height: 1.5;
-  color: var(--muted);
-}
-.studio-live-ask p {
-  margin: 0;
-}
-.studio-live-ask .studio-live-ask-h {
-  font-size: 1rem;
-  font-weight: 700;
-  color: var(--navy);
-}
-.studio-live-ask a {
-  color: var(--brand-deep);
-  font-weight: 600;
-}
-.studio-live-ask-actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 8px;
-}
-@media (max-width: 760px) {
-  .studio-live-ask {
-    left: 12px;
-    right: 12px;
-    width: auto;
-  }
-}
 .tee-page > .pp-grid .kit-upload-off {
   padding: 0;
   border: 0;

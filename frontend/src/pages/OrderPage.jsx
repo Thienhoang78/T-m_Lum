@@ -33,7 +33,7 @@ import ProductVisual from '../components/ProductVisual.jsx'
 import DesignStudio from '../components/DesignStudio.jsx'
 import LiveTryOn from '../components/LiveTryOn.jsx'
 import { renderMockup } from '../data/mockup.js'
-import { useAnywearTryOn } from '../data/anywear.js'
+import AiTryOn from '../components/AiTryOn.jsx'
 import CustomStickers from '../components/CustomStickers.jsx'
 
 // Trang đặt hàng áo hoặc túi (trắng) trong bộ kit cơ bản – in chuyển nhiệt (Combo 1 / Combo 2).
@@ -339,7 +339,7 @@ export default function OrderPage({ combo, productKey, user, checkout = false })
   const [designs, setDesigns] = useState(() => (restore ? loadDesigns(tier.key) : {}))
   const [frames, setFramesAll] = useState(() => (restore ? loadFrames(tier.key) : {}))
   const [studio, setStudio] = useState(false)
-  const [live, setLive] = useState(false) // live mặc thử áo bằng camera
+  const [live, setLive] = useState(false) // mặc thử áo bằng camera: false | 'ai' (Anywear Studio) | '3d' (tự làm)
   const visualRef = useRef(null)
   const exportRefs = { front: useRef(null), back: useRef(null) } // khối ẩn để xuất mockup từng mặt
   const [busy, setBusy] = useState(false)
@@ -449,19 +449,8 @@ export default function OrderPage({ combo, productKey, user, checkout = false })
   const sideItems = (s) => onSide(visibleDesign, s)
   // Combo 2: áo / túi in sẵn hoạ tiết theo bộ sticker đi kèm (Bộ Ăn vặt → xe đẩy, Bộ Giáng sinh → phố Giáng sinh Đà Nẵng)
   const patternArt = patternFor(combo, productKey, setKey)
-  // Live mặc thử áo (chỉ mở trong trình phối): Anywear (AI của Decart) nếu nạp được widget, không thì áo 3D tự làm
+  // Live mặc thử áo (chỉ mở trong trình phối): AI của Anywear Studio nếu backend đã bật, không thì áo 3D tự làm
   const hasFront = !!patternArt || sideItems('front').length > 0
-  const tryOn = useAnywearTryOn({
-    enabled: productKey === 'ao',
-    hasDesign: hasFront,
-    makeImage: () =>
-      renderMockup(exportRefs.front.current.querySelector('.tee-visual'), sideItems('front'), 1000, {
-        baseSrc: product.cutout,
-        type: 'image/jpeg',
-        quality: 0.9,
-      }),
-    onFallback: () => setLive(true),
-  })
   const v = findVoucher(voucher)
   const visual = { productKey, color, pattern: combo.patterned, patternArt }
 
@@ -1685,7 +1674,21 @@ export default function OrderPage({ combo, productKey, user, checkout = false })
         ))}
       </div>
 
-      {live && (
+      {live === 'ai' && (
+        <AiTryOn
+          hasDesign={hasFront}
+          makeImage={() =>
+            renderMockup(exportRefs.front.current.querySelector('.tee-visual'), sideItems('front'), 1000, {
+              baseSrc: product.cutout,
+              type: 'image/jpeg',
+              quality: 0.9,
+            })
+          }
+          onFallback={() => setLive('3d')}
+          onClose={() => setLive(false)}
+        />
+      )}
+      {live === '3d' && (
         <LiveTryOn
           makeTexture={(opts) =>
             renderMockup(exportRefs.front.current.querySelector('.tee-visual'), sideItems('front'), 800, {
@@ -1724,9 +1727,7 @@ export default function OrderPage({ combo, productKey, user, checkout = false })
           initialFrames={printFrame}
           onFrames={setPrintFrame}
           total={q.total}
-          onLive={(host) => tryOn.start(host)}
-          liveBusy={tryOn.busy}
-          liveNotice={tryOn.notice}
+          onLive={() => setLive('ai')}
           choices={choices.map((k) => ({ key: k, name: CHOICES[k].name }))}
           onChoice={(k) => {
             setChoice(k)

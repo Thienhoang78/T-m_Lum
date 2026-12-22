@@ -1,187 +1,163 @@
-import { useEffect, useState } from 'react'
-import { uploadTryOnImage } from '../api.js'
+// Mặc thử AI bằng camera qua Anywear Studio (https://anywear.studio/developers): AI vẽ lại người đang mặc đúng chiếc
+// áo khách đang thiết kế, theo thời gian thực. Khoá API nằm ở backend (app/api/tryon/live): backend tạo "live" và
+// đưa về mã vào kênh video (Alibaba Cloud RTC), mã của luồng video đã thay áo (renderUid) và client_secret cho
+// WebSocket điều khiển. Ở đây: mở camera, vào kênh, đẩy camera lên, nối WebSocket gửi conn_init (Anywear bắt đầu
+// tính tiền khi trả success), rồi hiện luồng video đã thay áo. Thư viện RTC (~1,5 MB) chỉ tải khi khách bấm thử.
 
-// Live mặc thử áo bằng Anywear (Decart): widget nhúng ngoài, AI của Decart dựng lại hình khách đang mặc đúng chiếc áo
-// theo thời gian thực. Hình camera của khách được gửi lên máy chủ Decart (khác áo 3D tự làm, chỉ xử lý trên máy).
-// Trang chỉ làm: nạp widget, mở widget ngay trong cú bấm của khách, lưu tạm ảnh áo qua /api/tryon để có link công khai,
-// rồi gửi link đó vào iframe của widget bằng postMessage, đúng giao thức nút "Try-On" của chính widget:
-//   gửi  DECART_IMAGE_BTN_CLICK { url, camera, imgNaturalW, imgNaturalH }
-//   nhận DECART_IMAGE_BTN_ACK { action }: sent = áo đã vào phiên thử, reload = widget giữ áo cho phiên sau,
-//        ignored = khách chưa bật camera (gửi lại), blocked = widget từ chối.
-// Giao thức này không có tài liệu chính thức: Decart đổi widget thì có thể phải sửa ở đây.
-// VITE_ANYWEAR_DOMAIN: tên miền đã đăng ký với Anywear (trống = tên miền đang chạy); "off" = tắt, nút Live dùng áo 3D.
-const SCRIPT = 'https://anywear.decart.ai/widget/latest/anywear.js'
-const ORIGIN = new URL(SCRIPT).origin
-const ROOT_ID = '__decart-tryon-widget'
-const SETTING = (import.meta.env.VITE_ANYWEAR_DOMAIN ?? '').trim()
-export const anywearEnabled = SETTING !== 'off'
-// Ghi chú quyền riêng tư hiện cạnh nút Live khi dùng Anywear (khác áo 3D tự làm: hình camera chỉ xử lý trên máy)
-export const ANYWEAR_PRIVACY_URL = 'https://docs.platform.decart.ai/resources/privacy-policy'
-export const ANYWEAR_NOTE =
-  'Live mặc thử do Anywear của Decart cung cấp: hình camera được xử lý trên máy chủ Decart trong lúc thử, theo chính sách riêng tư của Decart.'
+const WS_URL = 'wss://api.anywear.studio/live/ws/live/connect'
+const START_MS = 45000 // live chưa chạy sau chừng này thì bỏ (Anywear không tính tiền live chưa bắt đầu)
+const RETRY_MS = 1000 // conn_init bị trả NOT_READY (chưa thấy hình camera) thì gửi lại sau
+const CAMERA = 1 // AliRtcVideoTrack.AliRtcVideoTrackCamera
+const FRONT = 1 // AliRtcCameraDirection.CAMERA_FRONT
 
-const IMAGE_SIZE = 1000 // cạnh ảnh áo gửi widget (px)
-const LOAD_MS = 15000
-const DELIVER_MS = 120000 // chờ khách cho phép camera
-const CLOSED_MS = 1500 // iframe biến mất lâu hơn mức này = khách đã đóng widget (lúc cho phép camera iframe có thể bị thay)
-const NO_DESIGN = 'Hãy thêm hình hoặc chữ lên mặt trước áo trước khi thử trực tiếp.'
-const OPEN_FAILED = 'Chưa mở được phòng thử trực tiếp, bạn thử lại nhé.'
+// Loại khung WebSocket (tài liệu Anywear)
+const T = { CONN_INIT: 1, CONN_INIT_ACK: 2, HANGUP: 5, HANGUP_BY_SERVER: 6, SWITCH_FAILED: 14 }
 
-let script = null
-let loading = null
-let ready = null // window.DecartWidget sau khi đã init
+// Một lượt thử. localView / outputView: thẻ <video> cho hình camera của khách và hình đã thay áo.
+// on.output(): luồng đã thay áo bắt đầu chạy. on.end(reason): live kết thúc (hết giờ, khách đóng, server ngắt...).
+export function createLiveSession({ localView, outputView, on = {} }) {
+  let engine = null
+  let ws = null
+  let stopped = false
+  let started = false
+  let seq = -1 // khung đầu seq_id 1; Anywear trả lời bằng seq_id + 1
+  let retry = 0
+  let timer = 0 // hạn vào phòng thử
+  let live = null
 
-// Nạp widget một lần. anywear.js nạp tiếp vài file; widget-core.js tạo window.DecartWidget rồi mới init
-// (init tạo khung #__decart-tryon-widget), nên chờ thấy khung hoặc thêm nửa giây.
-export function loadAnywear() {
-  if (ready) return Promise.resolve(ready)
-  if (!anywearEnabled) return Promise.reject(new Error('Anywear đang tắt'))
-  loading ??= new Promise((resolve, reject) => {
-    let done = false
-    const fail = (message) => {
-      if (done) return
-      done = true
-      loading = null
-      reject(new Error(message))
-    }
-    if (!script) {
-      script = document.createElement('script')
-      script.src = `${SCRIPT}?domain=${encodeURIComponent(SETTING || location.hostname)}`
-      script.async = true
-      script.onerror = () => {
-        script.remove()
-        script = null
-        fail('Không tải được widget Anywear')
-      }
-      document.body.appendChild(script)
-    }
-    const started = Date.now()
-    let seenAt = 0
-    const check = () => {
-      if (done) return
-      const widget = window.DecartWidget
-      if (widget) {
-        seenAt ||= Date.now()
-        if (document.getElementById(ROOT_ID) || Date.now() - seenAt > 500) {
-          done = true
-          ready = widget
-          return resolve(widget)
-        }
-      } else if (Date.now() - started > LOAD_MS) return fail('Widget Anywear chưa sẵn sàng')
-      setTimeout(check, 100)
-    }
-    check()
-  })
-  return loading
-}
-
-// Gửi link ảnh áo vào iframe của widget, gửi lại tới khi widget báo đã nhận
-function deliver(url) {
-  return new Promise((resolve, reject) => {
-    const started = Date.now()
-    let timer = 0
-    let seenFrame = false
-    let missingSince = 0
-    const finish = (err) => {
-      clearTimeout(timer)
-      window.removeEventListener('message', onAck)
-      if (err) reject(err)
-      else resolve()
-    }
-    function send() {
-      const frame = document.querySelector(`#${ROOT_ID} iframe`)
-      if (frame) {
-        seenFrame = true
-        missingSince = 0
-      } else if (seenFrame) {
-        missingSince ||= Date.now()
-        if (Date.now() - missingSince > CLOSED_MS) return finish() // khách đã đóng widget
-      }
-      if (Date.now() - started > DELIVER_MS) return finish(new Error('Widget không nhận ảnh áo'))
-      // iframe chưa tải xong trang của widget thì tin nhắn bị bỏ qua (khác origin), lần gửi sau sẽ tới
-      frame?.contentWindow?.postMessage(
-        {
-          type: 'DECART_IMAGE_BTN_CLICK',
-          url,
-          camera: 'user',
-          imgNaturalW: IMAGE_SIZE,
-          imgNaturalH: IMAGE_SIZE,
-        },
-        ORIGIN
-      )
-      timer = setTimeout(send, frame ? 1500 : 200)
-    }
-    function onAck(e) {
-      if (e.origin !== ORIGIN || e.data?.type !== 'DECART_IMAGE_BTN_ACK') return
-      const { action } = e.data
-      if (action === 'sent' || action === 'reload') return finish()
-      if (action === 'blocked') return finish(new Error('Widget từ chối ảnh áo'))
-      // ignored: widget đang chờ khách bật camera, gửi lại sau
-      clearTimeout(timer)
-      timer = setTimeout(send, 700)
-    }
-    window.addEventListener('message', onAck)
-    send()
-  })
-}
-
-// Đặt khung widget vào host. Mở từ trình phối thì host là hộp thoại của trình phối: hộp thoại modal che và khoá
-// mọi thứ nằm ngoài nó, nên widget phải nằm bên trong. Chuyển iframe đi chỗ khác thì iframe tải lại (widget tự nối lại).
-function placeWidget(host) {
-  const root = document.getElementById(ROOT_ID)
-  if (root && root.parentElement !== host) host.appendChild(root)
-}
-
-// Trả widget về body trước khi host bị gỡ khỏi trang (đóng trình phối). Widget không có hàm đóng:
-// để nó bị gỡ theo thì widget kẹt ở trạng thái đang mở, không mở lại được tới khi tải lại trang.
-export function releaseAnywear(host) {
-  const root = document.getElementById(ROOT_ID)
-  if (root && host?.contains(root)) document.body.appendChild(root)
-}
-
-// Nút "Live mặc thử áo": dùng Anywear nếu nạp được widget, không thì mở áo 3D tự làm (onFallback).
-// enabled: món đang xem có live (áo). hasDesign: mặt trước đã có hình / chữ. makeImage(): Blob ảnh mặt trước áo.
-// start(host): host = phần tử chứa widget (mặc định body; trình phối truyền hộp thoại của nó).
-export function useAnywearTryOn({ enabled, hasDesign, makeImage, onFallback }) {
-  const [busy, setBusy] = useState(false)
-  const [notice, setNotice] = useState(null)
-
-  // Nạp sẵn để cú bấm mở được widget ngay: trình duyệt điện thoại chỉ cho xin camera trong cú bấm của khách
-  useEffect(() => {
-    if (enabled) loadAnywear().catch(() => {})
-  }, [enabled])
-
-  useEffect(() => {
-    if (!notice) return
-    const t = setTimeout(() => setNotice(null), 5000)
-    return () => clearTimeout(t)
-  }, [notice])
-
-  async function start(host = document.body) {
-    if (busy) return
-    setNotice(null)
-    const widget = ready ?? (await loadAnywear().catch(() => null))
-    if (!widget) return onFallback()
-    if (!hasDesign) return setNotice(NO_DESIGN)
-    setBusy(true)
-    // CSS ẩn khung widget khi chưa có iframe (nút nổi mặc định của widget); lúc đang mở thì cho hiện
-    const html = document.documentElement
-    html.classList.add('anywear-opening')
-    try {
-      placeWidget(host) // khung có sẵn từ lúc widget init
-      widget.open({ mobileCamera: 'user' })
-      // chưa có khung thì open() tự tạo trong body; iframe được tạo sau vài bước chờ (await) nên chuyển lúc này vẫn kịp
-      placeWidget(host)
-      const blob = await makeImage()
-      if (!blob) throw new Error('Không xuất được ảnh áo')
-      await deliver(await uploadTryOnImage(blob))
-    } catch {
-      setNotice(OPEN_FAILED)
-    } finally {
-      html.classList.remove('anywear-opening')
-      setBusy(false)
-    }
+  const end = (reason) => {
+    if (stopped) return
+    stop(reason)
+    on.end?.(reason)
   }
 
-  return { start, busy, notice }
+  // Bước 1 (trong cú bấm của khách): mở camera, hiện hình xem trước. Lỗi = khách chặn camera / máy không có camera.
+  async function openCamera() {
+    const { default: AliRtcEngine } = await import('aliyun-rtc-sdk')
+    if (stopped) return
+    engine = AliRtcEngine.getInstance()
+    // chỉ cần hình: không xin micro, không nhận tiếng
+    engine.setDefaultSubscribeAllRemoteAudioStreams(false)
+    await engine.publishLocalAudioStream(false)
+    await engine.setCameraCapturerConfiguration({
+      width: 1280,
+      height: 720,
+      frameRate: 30,
+      cameraDirection: FRONT,
+    })
+    await engine.setLocalViewConfig(localView, CAMERA)
+    await engine.startPreview()
+  }
+
+  // Bước 2: vào phòng thử với thông tin backend vừa tạo. Xong khi Anywear báo live đã chạy (bắt đầu tính tiền).
+  function start(creds) {
+    live = creds
+    return new Promise((resolve, reject) => {
+      timer = setTimeout(() => fail('timeout'), START_MS)
+      function fail(reason) {
+        clearTimeout(timer)
+        if (started) return end(reason)
+        stop(reason)
+        reject(Object.assign(new Error('Chưa vào được phòng thử'), { code: reason }))
+      }
+
+      engine.on('remoteTrackAvailableNotify', (uid, _audio, video) => {
+        if (uid !== creds.renderUid || !video) return
+        engine.setRemoteViewConfig(outputView, uid, CAMERA)
+        outputView.play().catch(() => {})
+      })
+      engine.on('remoteUserOffLineNotify', (uid) => {
+        if (uid === creds.renderUid && started) end('render-offline')
+      })
+      engine.on('bye', () => fail('rtc-bye'))
+      outputView.addEventListener('playing', () => on.output?.(), { once: true })
+
+      engine
+        .joinChannel(creds.token, 'Khach Tum Lum')
+        .catch(() => Promise.reject('rtc-join'))
+        .then(async () => {
+          if (stopped) return
+          // thư viện có lúc nhả camera lúc vào kênh: mở lại và đẩy lên, không thì Anywear không có hình để vẽ áo
+          if (!engine.isCameraOn()) {
+            await engine.publishLocalVideoStream(true).catch(() => Promise.reject('camera'))
+            await engine.startPreview().catch(() => {})
+          }
+          if (stopped) return
+          const connId = `tl-${Math.random().toString(36).slice(2, 12)}`
+          const q = new URLSearchParams({
+            live_id: creds.liveId,
+            conn_id: connId,
+            client_secret: creds.clientSecret,
+          })
+          ws = new WebSocket(`${WS_URL}?${q}`)
+          const send = (type, payload) =>
+            ws?.readyState === WebSocket.OPEN &&
+            ws.send(
+              JSON.stringify({ type, live_id: creds.liveId, conn_id: connId, seq_id: (seq += 2), payload })
+            )
+          const init = () => send(T.CONN_INIT, { conn_init: { version: 1 } })
+          live.send = send
+          ws.onopen = init
+          ws.onmessage = (e) => {
+            let msg
+            try {
+              msg = JSON.parse(e.data)
+            } catch {
+              return
+            }
+            const p = msg.payload ?? {}
+            if (msg.type === T.CONN_INIT_ACK) {
+              const ack = p.conn_init_ack ?? p
+              const code = msg.error_code ?? p.error_code ?? ack.error_code
+              if (ack.success === true) {
+                started = true
+                clearTimeout(timer)
+                return resolve()
+              }
+              // camera chưa tới máy chủ: chờ rồi gửi lại
+              if (!code || code === 'NOT_READY') {
+                clearTimeout(retry)
+                retry = setTimeout(init, RETRY_MS)
+                return
+              }
+              return fail(code)
+            }
+            if (msg.type === T.HANGUP_BY_SERVER)
+              return fail(p.hangup?.hangup_reason ?? p.hangup_reason ?? 'server-hangup')
+            if (import.meta.env.DEV && msg.type !== T.SWITCH_FAILED) console.debug('[anywear]', msg)
+          }
+          ws.onclose = (e) => {
+            ws = null
+            if (!stopped) fail(e.reason || `ws-${e.code}`)
+          }
+        })
+        .catch((reason) => fail(typeof reason === 'string' ? reason : 'rtc-join'))
+    })
+  }
+
+  // Ngắt hết: báo Anywear dừng tính tiền, rời kênh, tắt camera. Gọi bao nhiêu lần cũng được.
+  function stop() {
+    if (stopped) return
+    stopped = true
+    clearTimeout(retry)
+    clearTimeout(timer)
+    try {
+      live?.send?.(T.HANGUP, { hangup: { hangup_reason: 'user_end' } })
+      ws?.close(1000)
+    } catch {
+      // socket đã đóng
+    }
+    ws = null
+    const e = engine
+    engine = null
+    if (e)
+      e.leaveChannel()
+        .catch(() => {})
+        .then(() => e.stopPreview())
+        .catch(() => {})
+        .then(() => e.destroy())
+        .catch(() => {})
+  }
+
+  return { openCamera, start, stop }
 }
