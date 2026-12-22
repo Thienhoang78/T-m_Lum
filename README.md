@@ -56,7 +56,7 @@ tay đã gồm trong giá combo). Mua thêm **tấm sticker A5 20.000₫ / A4 30
 Combo 2 mặc định in bộ đi kèm, đổi sang bộ khác của shop cho từng khổ được (đơn lưu `choice`, `sheets`, `sheetSets`). **Phí giao** theo tỉnh
 (34 tỉnh, thành sau sắp xếp 2025, bảng `PROVINCES`): Đà Nẵng 15.000₫, miền Trung 20.000₫, tỉnh khác 25.000₫, miễn phí
 cho đơn từ 500.000₫ hoặc **trong bán kính 3 km quanh studio** (xem dưới); nhận tại studio không tính phí. Sticker thư viện có **cỡ in cố định** (chỉ đổi vị trí, góc xoay);
-hình tự tải lên / hình vẽ đổi cỡ được, tối đa **khổ A4** (thang cỡ: ngang ngực áo tính 33 cm, mặt túi 32 cm, để khung A4 ngang vẫn nằm gọn trong thân áo / mặt túi; `widthCm` trong
+hình tự tải lên / hình vẽ đổi cỡ được, tối đa **khổ A4** (thang cỡ: ngang ngực áo tính 31,5 cm, mặt túi 32 cm, để khung A4 ngang vẫn nằm gọn trong thân áo / mặt túi; `widthCm` trong
 `frontend/src/data/products.js`).
 
 **Bộ sticker của shop**: Combo 2 kèm Bộ Ăn vặt (25 sticker) hoặc Bộ Giáng sinh (40 sticker, 2 tấm, khoá `giang-sinh-pho`);
